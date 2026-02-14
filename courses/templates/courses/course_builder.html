@@ -1,0 +1,1058 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div id="course-builder-app" class="container-fluid py-4 bg-light" style="min-height: 100vh;" v-cloak>
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-0 text-gray-800">Course Builder</h1>
+                <p class="text-muted mb-0">[[ course.title ]]</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <div class="form-check form-switch me-3" title="Bloquea los módulos hasta que se complete el anterior">
+                    <input class="form-check-input" type="checkbox" id="sequentialSwitch" v-model="course.is_sequential"
+                        @change="updateSettings">
+                    <label class="form-check-label" for="sequentialSwitch">Modo Secuencial</label>
+                </div>
+                <div class="d-flex align-items-center me-3 border-start ps-3">
+                    <div class="form-check form-switch me-3" title="Impide adelantar videos">
+                        <input class="form-check-input" type="checkbox" id="strictVideoSwitch"
+                            v-model="course.is_video_strict" @change="updateSettings">
+                        <label class="form-check-label" for="strictVideoSwitch">Video Estricto</label>
+                    </div>
+                    <div class="d-flex align-items-center" title="Porcentaje mínimo para completar">
+                        <label class="form-label mb-0 me-2 small">Min %</label>
+                        <input type="number" class="form-control form-control-sm" style="width: 70px;" min="0" max="100"
+                            v-model.number="course.min_video_percentage" @change="updateSettings">
+                    </div>
+                </div>
+                <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-eye"></i> View Course
+                </a>
+                <button class="btn btn-primary" @click="addModule">
+                    <i class="fas fa-plus"></i> Apply New Module
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div v-if="loading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Modules List -->
+        <div v-else class="accordion" id="modulesList" ref="modulesContainer">
+            <div v-if="modules.length === 0" class="text-center p-5 bg-white rounded shadow-sm">
+                <p class="mb-0 text-muted">No modules yet. Click "Apply New Module" to start.</p>
+            </div>
+
+            <div v-for="(module, mIndex) in modules" :key="module.id" :data-id="module.id"
+                class="accordion-item mb-3 border-0 shadow-sm rounded overflow-hidden module-item">
+                <h2 class="accordion-header bg-white border-bottom" :id="'heading'+module.id">
+                    <div class="d-flex align-items-center w-100 p-3">
+                        <!-- Drag Handle -->
+                        <div class="me-3 cursor-move handle-module text-muted">
+                            <i class="fas fa-grip-lines"></i>
+                        </div>
+
+                        <!-- Title (Editable) -->
+                        <div class="flex-grow-1 me-3">
+                            <div v-if="editingModuleId === module.id" class="d-flex gap-2">
+                                <input type="text" v-model="tempModuleTitle" @keyup.enter="saveModuleTitle(module)"
+                                    class="form-control form-control-sm" ref="moduleInput">
+                                <button class="btn btn-sm btn-success" @click="saveModuleTitle(module)"><i
+                                        class="fas fa-check"></i></button>
+                                <button class="btn btn-sm btn-secondary" @click="cancelEditModule"><i
+                                        class="fas fa-times"></i></button>
+                            </div>
+                            <div v-else class="d-flex align-items-center">
+                                <span class="fw-bold text-dark me-2" style="cursor: pointer;"
+                                    @click="editModule(module)">[[ module.title ]]</span>
+                                <span class="badge bg-light text-secondary rounded-pill">[[ module.lessons.length ]]
+                                    Lessons</span>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-link text-secondary" @click="editModule(module)"
+                                title="Edit Name">
+                                <i class="fas fa-pencil-alt"></i>
+                            </button>
+                            <button class="btn btn-sm btn-link text-danger" @click="deleteModule(module)"
+                                title="Delete Module">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            <button class="btn btn-sm btn-link text-secondary" type="button" data-bs-toggle="collapse"
+                                :data-bs-target="'#collapse'+module.id">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                        </div>
+                    </div>
+                </h2>
+
+                <div :id="'collapse'+module.id" class="accordion-collapse collapse show">
+                    <div class="accordion-body bg-light p-3">
+                        <div class="list-group lesson-list" :data-module-id="module.id" ref="lessonContainers">
+                            <div v-for="lesson in module.lessons" :key="lesson.id" :data-id="lesson.id"
+                                class="list-group-item border-0 mb-2 rounded d-flex align-items-center justify-content-between shadow-sm lesson-item">
+                                <div class="d-flex align-items-center overflow-hidden">
+                                    <div class="me-3 cursor-move handle-lesson text-muted">
+                                        <i class="fas fa-grip-vertical"></i>
+                                    </div>
+                                    <div class="me-3 text-center" style="width: 24px;">
+                                        <i v-if="lesson.type === 'video'" class="fas fa-play-circle text-primary"></i>
+                                        <i v-else-if="lesson.type === 'quiz'"
+                                            class="fas fa-question-circle text-warning"></i>
+                                        <i v-else class="fas fa-file-alt text-info"></i>
+                                    </div>
+                                    <div class="text-truncate">
+                                        <span class="fw-medium">[[ lesson.title ]]</span>
+                                        <div class="d-flex gap-2 mt-1">
+                                            <span v-if="lesson.days_after_enrollment" class="badge bg-warning text-dark"
+                                                style="font-size: 0.7rem;">
+                                                <i class="fas fa-clock me-1"></i> Drip: [[ lesson.days_after_enrollment
+                                                ]] days
+                                            </span>
+                                            <span v-if="lesson.release_date" class="badge bg-info text-dark"
+                                                style="font-size: 0.7rem;">
+                                                <i class="fas fa-calendar me-1"></i> [[ formatDate(lesson.release_date)
+                                                ]]
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <button v-if="lesson.type === 'quiz' && lesson.quiz_id"
+                                        class="btn btn-sm btn-light text-warning"
+                                        @click.stop="openQuizEditor(lesson.quiz_id)" title="Edit Quiz">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-light text-secondary"
+                                        @click="openLessonModal(module, lesson)">
+                                        <i class="fas fa-cog"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-light text-danger"
+                                        @click="deleteLesson(module, lesson)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-sm btn-outline-dashed w-100 mt-2 text-primary dashed-btn"
+                            @click="openLessonModal(module, null)">
+                            <i class="fas fa-plus-circle me-1"></i> Add Lesson
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson Modal -->
+        <div class="modal fade" id="lessonModal" tabindex="-1" ref="lessonModal">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">[[ currentLesson.id ? 'Edit Lesson' : 'Add New Lesson' ]]</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" v-model="currentLesson.title">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Type</label>
+                            <select class="form-select" v-model="currentLesson.type">
+                                <option value="article">Article (Text)</option>
+                                <option value="video">Video</option>
+                                <option value="quiz">Quiz</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3" v-if="currentLesson.type === 'video'">
+                            <label class="form-label">Video URL</label>
+                            <input type="text" class="form-control" v-model="currentLesson.video_url"
+                                placeholder="YouTube or Vimeo URL">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Content / Description</label>
+                            <textarea class="form-control" rows="4" v-model="currentLesson.content"></textarea>
+                        </div>
+
+                        <hr>
+                        <h6 class="text-primary"><i class="fas fa-lock me-2"></i>Content Drip Settings</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Unlock on Specific Date</label>
+                                <input type="datetime-local" class="form-control" v-model="currentLesson.release_date">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Unlock X Days After Enrollment</label>
+                                <input type="number" class="form-control" v-model="currentLesson.days_after_enrollment"
+                                    min="0">
+                                <small class="text-muted">Currently: [[ currentLesson.days_after_enrollment || 0 ]]
+                                    days</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" @click="saveLesson">Save Lesson</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quiz Editor Modal -->
+    <div class="modal fade" id="quizEditorModal" ref="quizEditorModal" data-bs-focus="false">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Quiz Editor — [[ quizData.title ]]</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+
+                    <!-- Tabs -->
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab"
+                                data-bs-target="#quiz-settings-tab">Configuración</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#quiz-questions-tab">
+                                Preguntas <span class="badge bg-secondary ms-1">[[ quizData.questions ?
+                                    quizData.questions.length : 0 ]]</span>
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Settings Tab -->
+                        <div class="tab-pane fade show active" id="quiz-settings-tab">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Título</label>
+                                    <input type="text" class="form-control" v-model="quizData.title">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Aprobación (%)</label>
+                                    <input type="number" class="form-control" v-model.number="quizData.pass_mark"
+                                        min="0" max="100">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Descripción <small class="text-muted">(Opcional - Úselo solo
+                                        si necesita dar instrucciones especiales)</small></label>
+                                <!-- Replaced with TinyMCE target -->
+                                <textarea id="quiz-description-editor" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Tiempo Límite (Minutos)</label>
+                                    <input type="number" class="form-control" v-model.number="quizData.time_limit"
+                                        min="0">
+                                    <small class="text-muted">Ejemplo: 60 = 1 hora completa. (0 = sin límite)</small>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Máx. Intentos</label>
+                                    <input type="number" class="form-control" v-model.number="quizData.max_attempts"
+                                        min="0">
+                                    <small class="text-muted">0 = ilimitados</small>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Máx. Preguntas (Azar)</label>
+                                    <input type="number" class="form-control" v-model.number="quizData.max_questions"
+                                        min="0">
+                                    <small class="text-muted">¿Cuántas preguntas al azar se mostrarán? (0 =
+                                        todas)</small>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Diseño</label>
+                                    <select class="form-select" v-model="quizData.question_layout">
+                                        <option value="one_by_one">Una a la vez</option>
+                                        <option value="all_at_once">Todas juntas</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" v-model="quizData.randomize_questions">
+                                <label class="form-check-label">Randomizar orden de preguntas</label>
+                            </div>
+                            <button class="btn btn-primary" @click="saveQuizSettings">Guardar Configuración</button>
+                        </div>
+
+                        <!-- Questions Tab -->
+                        <div class="tab-pane fade" id="quiz-questions-tab">
+                            <div v-if="!quizData.questions || quizData.questions.length === 0"
+                                class="text-center text-muted p-4">
+                                No hay preguntas. Agrega una nueva pregunta.
+                            </div>
+
+                            <div v-for="(q, qi) in quizData.questions" :key="q.id || qi" class="card mb-3">
+                                <div class="card-header d-flex justify-content-between align-items-center py-2">
+                                    <strong>Pregunta [[ qi + 1 ]] — [[ qTypeLabel(q.question_type) ]]</strong>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" @click="toggleEditQuestion(qi)">
+                                            <i class="fas"
+                                                :class="editingQuestionIndex === qi ? 'fa-chevron-up' : 'fa-pencil-alt'"></i>
+                                        </button>
+                                        <button class="btn btn-outline-danger" @click="deleteQuestion(q)">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body" v-if="editingQuestionIndex !== qi">
+                                    <p class="mb-1">[[ q.text ]]</p>
+                                    <small class="text-muted">[[ q.points ]] pts | [[ q.answers ? q.answers.length : 0
+                                        ]] respuestas</small>
+                                </div>
+                                <!-- Edit Mode -->
+                                <div class="card-body" v-if="editingQuestionIndex === qi">
+                                    <div class="row mb-2">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label form-label-sm">Tipo</label>
+                                            <select class="form-select form-select-sm" v-model="q.question_type"
+                                                @change="onTypeChange(q)">
+                                                <option value="single">Selección Única</option>
+                                                <option value="multiple">Selección Múltiple</option>
+                                                <option value="true_false">Verdadero / Falso</option>
+                                                <option value="fill_in_the_blank">Completar</option>
+                                                <option value="short_answer">Respuesta Corta</option>
+                                                <option value="open_ended">Respuesta Abierta</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 mb-2">
+                                            <label class="form-label form-label-sm">Puntos</label>
+                                            <input type="number" class="form-control form-control-sm"
+                                                v-model.number="q.points" min="1">
+                                        </div>
+                                        <div class="col-md-3 mb-2 d-flex align-items-end">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox"
+                                                    v-model="q.answer_required">
+                                                <label class="form-check-label small">Obligatoria</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label form-label-sm">Pregunta</label>
+                                        <input type="text" class="form-control form-control-sm" v-model="q.text">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label form-label-sm">Descripción (opcional)</label>
+                                        <textarea :id="'question-editor-' + qi" class="form-control form-control-sm"
+                                            rows="2"></textarea>
+                                    </div>
+
+                                    <!-- Answers (for choice types) -->
+                                    <div v-if="['single','multiple','true_false'].includes(q.question_type)">
+                                        <label class="form-label form-label-sm">Respuestas</label>
+                                        <div v-for="(a, ai) in q.answers" :key="ai"
+                                            class="input-group input-group-sm mb-1"
+                                            :class="{'answer-correct': a.is_correct}">
+                                            <div class="input-group-text bg-white" style="cursor: pointer;"
+                                                @click="a.is_correct = !a.is_correct; onAnswerCorrectChange(q, a)"
+                                                title="Marcar como correcta">
+                                                <!-- Custom friendly checkbox: Green tick on white/transparent bg -->
+                                                <i class="fas fa-check text-success fs-5" v-if="a.is_correct"></i>
+                                                <i class="far fa-square text-muted fs-5" v-else></i>
+                                            </div>
+                                            <input type="text" class="form-control" v-model="a.text"
+                                                placeholder="Texto de la respuesta">
+                                            <button class="btn btn-outline-danger" @click="q.answers.splice(ai, 1)"
+                                                v-if="q.question_type !== 'true_false'">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                        <button v-if="q.question_type !== 'true_false'"
+                                            class="btn btn-sm btn-outline-secondary mt-1" @click="addAnswer(q)">
+                                            <i class="fas fa-plus me-1"></i>Agregar Respuesta
+                                        </button>
+                                    </div>
+
+                                    <!-- Fill in blank correct text -->
+                                    <div v-if="q.question_type === 'fill_in_the_blank'" class="mt-2">
+                                        <label class="form-label form-label-sm">Respuesta Correcta</label>
+                                        <input type="text" class="form-control form-control-sm" v-model="q._fill_answer"
+                                            placeholder="Texto correcto">
+                                    </div>
+
+                                    <button class="btn btn-sm btn-primary mt-3" @click="saveQuestion(q)">
+                                        <i class="fas fa-save me-1"></i>Guardar Pregunta
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-outline-primary w-100" @click="addQuestion">
+                                <i class="fas fa-plus-circle me-1"></i> Agregar Pregunta
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<style>
+    /* [v-cloak] { display: none; } Remove v-cloak for debugging */
+    .cursor-move {
+        cursor: move;
+    }
+
+    .dashed-btn {
+        border: 2px dashed #cbd5e0;
+        background: white;
+    }
+
+    .dashed-btn:hover {
+        border-color: #3E64DE;
+        background: #f8fafc;
+    }
+
+    .lesson-item {
+        transition: all 0.2s;
+    }
+
+    .lesson-item:hover {
+        transform: translateX(5px);
+    }
+
+    /* Custom highlight for correct answers */
+    .answer-correct {
+        background-color: #f0fff4 !important;
+        /* Extremely light friendly green (Honeydew) */
+        border: 1px solid #bbf7d0 !important;
+        border-radius: 6px;
+    }
+
+    /* TinyMCE Z-Index Fix for Bootstrap Modal */
+    .tox-tinymce-aux {
+        z-index: 1300 !important;
+    }
+
+    /* Hide TinyMCE Branding */
+    .tox-statusbar__branding {
+        display: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Vue 3 & SortableJS -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<!-- TinyMCE CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.2/tinymce.min.js" referrerpolicy="origin"></script>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        delimiters: ['[[', ']]'],
+        data() {
+            return {
+                course: { title: 'Loading...', slug: '{{ course.slug }}' },
+                modules: [],
+                loading: true,
+                editingModuleId: null,
+                tempModuleTitle: '',
+                currentLesson: {},
+                currentModuleId: null, // For adding new lesson
+                lessonModal: null,
+                // Quiz Editor
+                quizEditorModal: null,
+                quizData: {},
+                editingQuestionIndex: null,
+                tinyMceInitialized: false,
+            }
+        },
+        mounted() {
+            this.fetchData();
+            // Initialize Bootstrap Modal safely
+            const modalEl = this.$refs.lessonModal;
+            if (modalEl && window.bootstrap) {
+                this.lessonModal = new bootstrap.Modal(modalEl);
+            } else {
+                console.error("Bootstrap or Modal element not found");
+                setTimeout(() => {
+                    if (window.bootstrap && modalEl) {
+                        this.lessonModal = new bootstrap.Modal(modalEl);
+                    }
+                }, 500);
+            }
+            // Quiz Editor Modal
+            const quizModalEl = this.$refs.quizEditorModal;
+            if (quizModalEl && window.bootstrap) {
+                this.quizEditorModal = new bootstrap.Modal(quizModalEl);
+            }
+        },
+        methods: {
+            async fetchData() {
+                try {
+                    const slug = this.course.slug;
+                    if (!slug) {
+                        console.error("No slug found");
+                        return;
+                    }
+                    const res = await fetch(`/courses/api/${slug}/structure/`);
+                    if (!res.ok) throw new Error("API Error " + res.status);
+
+                    const data = await res.json();
+                    this.course = data.course;
+                    this.modules = data.modules;
+                    this.loading = false;
+
+                    this.$nextTick(() => {
+                        this.initSortable();
+                    });
+                } catch (e) {
+                    console.error(e);
+                    // alert("Error loading course data: " + e.message);
+                    this.course.title = "Error: " + e.message;
+                }
+            },
+            initSortable() {
+                // Modules Sortable
+                if (this.$refs.modulesContainer) {
+                    new Sortable(this.$refs.modulesContainer, {
+                        handle: '.handle-module',
+                        animation: 150,
+                        onEnd: (evt) => {
+                            this.reorderModules();
+                        }
+                    });
+                }
+
+                // Lessons Sortable (Multiple instances)
+                const containers = this.$refs.lessonContainers;
+                if (containers) {
+                    // If multiple modules, containers is array. If one, it might be element.
+                    // Actually ref in v-for gives array.
+                    const list = Array.isArray(containers) ? containers : [containers];
+                    list.forEach(el => {
+                        new Sortable(el, {
+                            group: 'lessons', // Allow dragging between modules
+                            handle: '.handle-lesson',
+                            animation: 150,
+                            onEnd: (evt) => {
+                                this.reorderLessons();
+                            }
+                        });
+                    });
+                }
+            },
+            async reorderModules() {
+                // Construct new order from DOM or just trust Vue?
+                // Sortable modifies DOM. Vue's array is out of sync technically until we fix it.
+                // Best way: read IDs from DOM.
+                const ids = Array.from(this.$refs.modulesContainer.children).map(el => el.dataset.id).filter(id => id);
+                // Update API
+                await fetch('/courses/api/reorder/', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        modules: ids.map((id, index) => ({ id: id, order: index }))
+                    })
+                });
+            },
+            async reorderLessons() {
+                // We need to scan ALL modules because lessons might have moved between them.
+                const lessonUpdates = [];
+                const modulesEls = document.querySelectorAll('.lesson-list');
+                modulesEls.forEach(modEl => {
+                    const moduleId = modEl.dataset.moduleId;
+                    Array.from(modEl.children).forEach((lessonEl, index) => {
+                        lessonUpdates.push({
+                            id: lessonEl.dataset.id,
+                            module_id: moduleId,
+                            order: index
+                        });
+                    });
+                });
+
+                await fetch('/courses/api/reorder/', {
+                    method: 'POST',
+                    body: JSON.stringify({ lessons: lessonUpdates })
+                });
+            },
+            async addModule() {
+                const title = prompt("Enter Module Title:");
+                if (!title) return;
+
+                const res = await fetch(`/courses/api/${this.course.slug}/module/create/`, {
+                    method: 'POST',
+                    body: JSON.stringify({ title: title })
+                });
+                if (res.ok) {
+                    this.fetchData(); // Reload to refresh list and sortables
+                }
+            },
+            editModule(module) {
+                this.editingModuleId = module.id;
+                this.tempModuleTitle = module.title;
+                // Focus input
+                this.$nextTick(() => {
+                    // Try to find the specific input
+                });
+            },
+            cancelEditModule() {
+                this.editingModuleId = null;
+            },
+            async saveModuleTitle(module) {
+                await fetch(`/courses/api/module/${module.id}/update/`, {
+                    method: 'POST',
+                    body: JSON.stringify({ title: this.tempModuleTitle })
+                });
+                module.title = this.tempModuleTitle;
+                this.editingModuleId = null;
+            },
+            async deleteModule(module) {
+                if (!confirm(`Delete module "${module.title}"?`)) return;
+                await fetch(`/courses/api/module/${module.id}/delete/`, { method: 'POST' });
+                this.fetchData();
+            },
+            openLessonModal(module, lesson) {
+                this.currentModuleId = module.id;
+                if (lesson) {
+                    this.currentLesson = { ...lesson }; // Clone
+                } else {
+                    this.currentLesson = {
+                        title: '', type: 'video', video_url: '', content: '',
+                        release_date: '', days_after_enrollment: 0
+                    };
+                }
+                this.lessonModal.show();
+            },
+            async saveLesson() {
+                const isNew = !this.currentLesson.id;
+                const url = isNew
+                    ? `/courses/api/module/${this.currentModuleId}/lesson/create/`
+                    : `/courses/api/lesson/${this.currentLesson.id}/update/`;
+
+                const res = await fetch(url, {
+                    method: 'POST',
+                    body: JSON.stringify(this.currentLesson)
+                });
+
+                if (res.ok) {
+                    this.lessonModal.hide();
+                    this.fetchData();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Error al guardar la lección'
+                    });
+                }
+            },
+            async deleteLesson(module, lesson) {
+                const result = await Swal.fire({
+                    title: '¿Eliminar lección?',
+                    text: "Esta acción no se puede deshacer",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                });
+                if (!result.isConfirmed) return;
+                await fetch(`/courses/api/lesson/${lesson.id}/delete/`, { method: 'POST' });
+                this.fetchData();
+            },
+            async updateSettings() {
+                try {
+                    const res = await fetch(`/courses/api/${this.course.slug}/settings/`, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            is_sequential: this.course.is_sequential,
+                            min_video_percentage: this.course.min_video_percentage,
+                            is_video_strict: this.course.is_video_strict
+                        })
+                    });
+                    if (!res.ok) throw new Error("Failed");
+                } catch (e) {
+                    console.error(e);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Error actualizando configuración'
+                    });
+                    this.course.is_sequential = !this.course.is_sequential; // Revert
+                }
+            },
+            formatDate(dateStr) {
+                if (!dateStr) return '';
+                return new Date(dateStr).toLocaleString();
+            },
+
+            // ===== QUIZ EDITOR =====
+            async openQuizEditor(lesson) {
+                if (!lesson.quiz_id) return;
+                try {
+                    const res = await fetch(`/quizzes/api/${lesson.quiz_id}/`);
+                    if (!res.ok) throw new Error('API Error');
+                    this.quizData = await res.json();
+                    // Prepare fill_in_the_blank helper
+                    this.quizData.questions.forEach(q => {
+                        if (q.question_type === 'fill_in_the_blank' && q.answers.length > 0) {
+                            q._fill_answer = q.answers[0].text_answer || '';
+                        } else {
+                            q._fill_answer = '';
+                        }
+                    });
+                    this.editingQuestionIndex = null;
+                    if (!this.quizEditorModal) {
+                        const el = this.$refs.quizEditorModal;
+                        if (el && window.bootstrap) {
+                            this.quizEditorModal = new bootstrap.Modal(el);
+                        }
+                    }
+                    this.quizEditorModal.show();
+                } catch (e) {
+                    console.error(e);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Error cargando datos del cuestionario'
+                    });
+                }
+            },
+
+            initTinyMCE() {
+                // Always remove existing instance first to avoid ID conflicts
+                if (tinymce.get('quiz-description-editor')) {
+                    tinymce.remove('#quiz-description-editor');
+                }
+
+                tinymce.init({
+                    selector: '#quiz-description-editor',
+                    language: 'es',
+                    language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@26.2.9/langs/es.js',
+                    height: 300,
+                    menubar: false,
+                    toolbar_mode: 'wrap',
+                    help_accessibility: false,
+                    plugins: [
+                        'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+                        'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+                        'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount'
+                    ],
+                    toolbar: [
+                        'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify',
+                        'bullist numlist outdent indent | removeformat | image media link | help'
+                    ],
+                    promotion: false,
+                    content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px }',
+                    // Enable image pasting (Base64)
+                    paste_data_images: true,
+                    setup: (editor) => {
+                        editor.on('Change KeyUp', () => {
+                            this.quizData.description = editor.getContent();
+                        });
+                        // Set initial content
+                        editor.on('init', () => {
+                            if (this.quizData.description) {
+                                editor.setContent(this.quizData.description);
+                            }
+                        });
+                    }
+                });
+            },
+
+            initQuestionEditor(index, content) {
+                const editorId = `question-editor-${index}`;
+                // Cleanup existing instance by ID
+                const existing = tinymce.get(editorId);
+                if (existing) {
+                    existing.remove();
+                }
+
+                tinymce.init({
+                    selector: `#${editorId}`,
+                    language: 'es',
+                    language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@26.2.9/langs/es.js',
+                    height: 300,
+                    menubar: false,
+                    toolbar_mode: 'wrap',
+                    help_accessibility: false,
+                    plugins: [
+                        'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+                        'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+                        'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount'
+                    ],
+                    toolbar: [
+                        'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify',
+                        'bullist numlist outdent indent | removeformat | image media link | help'
+                    ],
+                    promotion: false,
+                    content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px }',
+                    paste_data_images: true,
+                    setup: (editor) => {
+                        editor.on('init', () => {
+                            editor.setContent(content || '');
+                        });
+                        editor.on('Change KeyUp', () => {
+                            if (this.quizData.questions && this.quizData.questions[index]) {
+                                this.quizData.questions[index].description = editor.getContent();
+                            }
+                        });
+                    }
+                });
+            },
+
+            openQuizEditor(quizId) {
+                console.log("Opening Quiz Editor for ID:", quizId);
+                // Fetch full Quiz Data including questions
+                fetch(`/quizzes/api/${quizId}/`)
+                    .then(r => {
+                        if (!r.ok) throw new Error(`HTTP error! status: ${r.status}`);
+                        return r.json();
+                    })
+                    .then(data => {
+                        console.log("Quiz data loaded:", data);
+                        this.quizData = data;
+
+                        // Initialize Modal if not already done
+                        if (!this.quizEditorModal) {
+                            const el = this.$refs.quizEditorModal;
+                            if (el && window.bootstrap) {
+                                this.quizEditorModal = new bootstrap.Modal(el);
+                            } else {
+                                console.error("Bootstrap modal element or library missing");
+                            }
+                        }
+
+                        if (this.quizEditorModal) {
+                            this.quizEditorModal.show();
+
+                            // FIX: Allow focus in TinyMCE dialogs inside Bootstrap modal
+                            const el = this.$refs.quizEditorModal;
+                            el.addEventListener('focusin', (e) => {
+                                if (e.target.closest(".tox-tinymce-aux, .moxman-window, .tam-assetmanager-root") !== null) {
+                                    e.stopImmediatePropagation();
+                                }
+                            });
+
+                            // Initialize TinyMCE after modal is shown
+                            this.$nextTick(() => {
+                                try {
+                                    this.initTinyMCE();
+                                } catch (err) {
+                                    console.error("TinyMCE Init Error:", err);
+                                }
+                            });
+                        } else {
+                            console.error("Modal element not found or Bootstrap missing");
+                            Swal.fire('Error', 'Error: Bootstrap Modal no disponible (quizEditorModal)', 'error');
+                        }
+                    })
+                    .catch(e => {
+                        console.error("Error fetching quiz:", e);
+                        Swal.fire('Error', 'No se pudo cargar el cuestionario: ' + e.message, 'error');
+                    });
+            },
+
+            async saveQuizSettings() {
+                // Ensure TinyMCE content is synced to the textarea/model
+                if (tinymce.get('quiz-description-editor')) {
+                    this.quizData.description = tinymce.get('quiz-description-editor').getContent();
+                }
+
+                const res = await fetch(`/quizzes/api/${this.quizData.id}/update/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrf() },
+                    body: JSON.stringify({
+                        title: this.quizData.title,
+                        description: this.quizData.description,
+                        pass_mark: this.quizData.pass_mark,
+                        time_limit: this.quizData.time_limit,
+                        max_attempts: this.quizData.max_attempts,
+                        randomize_questions: this.quizData.randomize_questions,
+                        max_questions: this.quizData.max_questions,
+                        question_layout: this.quizData.question_layout
+                    })
+                });
+
+                if (res.ok) {
+                    this.quizData = await res.json();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Configuración guardada',
+                        showConfirmButton: false,
+                        timer: 1500
+                    });
+                }
+            },
+
+            qTypeLabel(type) {
+                const labels = {
+                    'single': 'Selección Única',
+                    'multiple': 'Selección Múltiple',
+                    'true_false': 'V/F',
+                    'fill_in_the_blank': 'Completar',
+                    'short_answer': 'Corta',
+                    'open_ended': 'Abierta'
+                };
+                return labels[type] || type;
+            },
+
+            toggleEditQuestion(index) {
+                try {
+                    if (this.editingQuestionIndex === index) {
+                        // Closing current question
+                        const editorId = `question-editor-${index}`;
+                        const editor = tinymce.get(editorId);
+                        if (editor) {
+                            if (this.quizData.questions && this.quizData.questions[index]) {
+                                this.quizData.questions[index].description = editor.getContent();
+                            }
+                            editor.remove();
+                        }
+                        this.editingQuestionIndex = null;
+                    } else {
+                        // If switching from another question, cleanup that one
+                        if (this.editingQuestionIndex !== null) {
+                            const prevId = `question-editor-${this.editingQuestionIndex}`;
+                            const prevEditor = tinymce.get(prevId);
+                            if (prevEditor) {
+                                if (this.quizData.questions && this.quizData.questions[this.editingQuestionIndex]) {
+                                    this.quizData.questions[this.editingQuestionIndex].description = prevEditor.getContent();
+                                }
+                                prevEditor.remove();
+                            }
+                        }
+                        
+                        this.editingQuestionIndex = index;
+                        // Wait for Vue to render the textarea before initializing TinyMCE
+                        this.$nextTick(() => {
+                            if (this.quizData.questions && this.quizData.questions[index]) {
+                                const q = this.quizData.questions[index];
+                                this.initQuestionEditor(index, q.description);
+                            }
+                        });
+                    }
+                } catch (e) {
+                    console.error("Error toggling question editor:", e);
+                    this.editingQuestionIndex = index; // Fallback: show the form at least
+                }
+            },
+
+            onAnswerCorrectChange(q, a) {
+                // If single choice, uncheck others when one is checked
+                if (q.question_type === 'single' && a.is_correct) {
+                    q.answers.forEach(other => {
+                        if (other !== a) other.is_correct = false;
+                    });
+                }
+            },
+
+            onTypeChange(q) {
+                if (q.question_type === 'true_false') {
+                    q.answers = [
+                        { text: 'Verdadero', is_correct: true, text_answer: '' },
+                        { text: 'Falso', is_correct: false, text_answer: '' }
+                    ];
+                } else if (['short_answer', 'open_ended'].includes(q.question_type)) {
+                    q.answers = [];
+                } else if (q.question_type === 'fill_in_the_blank') {
+                    q.answers = [];
+                    q._fill_answer = '';
+                }
+            },
+
+            addAnswer(q) {
+                if (!q.answers) q.answers = [];
+                q.answers.push({ text: '', is_correct: false, text_answer: '' });
+            },
+
+            async addQuestion() {
+                const res = await fetch(`/quizzes/api/${this.quizData.id}/question/create/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrf() },
+                    body: JSON.stringify({
+                        text: 'Nueva Pregunta',
+                        question_type: 'single',
+                        answers: [
+                            { text: 'Opción A', is_correct: true },
+                            { text: 'Opción B', is_correct: false }
+                        ]
+                    })
+                });
+                if (res.ok) {
+                    this.quizData = await res.json();
+                    this.editingQuestionIndex = this.quizData.questions.length - 1;
+                }
+            },
+
+            async saveQuestion(q) {
+                // Final Sync if current editor is open
+                const editorId = `question-editor-${this.editingQuestionIndex}`;
+                if (tinymce.get(editorId)) {
+                    q.description = tinymce.get(editorId).getContent();
+                }
+
+                // For fill_in_the_blank, convert _fill_answer to answer
+                let answers = q.answers || [];
+                if (q.question_type === 'fill_in_the_blank') {
+                    answers = [{ text: q._fill_answer || '', is_correct: true, text_answer: q._fill_answer || '' }];
+                }
+
+                const res = await fetch(`/quizzes/api/${this.quizData.id}/question/${q.id}/update/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrf() },
+                    body: JSON.stringify({
+                        text: q.text,
+                        description: q.description,
+                        question_type: q.question_type,
+                        points: q.points,
+                        answer_required: q.answer_required,
+                        answers: answers
+                    })
+                });
+                if (res.ok) {
+                    this.quizData = await res.json();
+
+                    // Cleanup editor after save
+                    if (tinymce.get(editorId)) {
+                        tinymce.remove(`#${editorId}`);
+                    }
+                    this.editingQuestionIndex = null;
+                }
+            },
+
+            async deleteQuestion(q) {
+                if (!confirm('¿Eliminar esta pregunta?')) return;
+                const res = await fetch(`/quizzes/api/${this.quizData.id}/question/${q.id}/delete/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrf() },
+                });
+                if (res.ok) {
+                    this.quizData = await res.json();
+                    this.editingQuestionIndex = null;
+                }
+            }
+        }
+    }).mount('#course-builder-app');
+
+    // CSRF helper
+    function getCsrf() {
+        const cookie = document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='));
+        return cookie ? cookie.split('=')[1] : '';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+# Entornos virtuales
+venv/
+env/
+
+# Base de datos (No queremos subir la de prueba)
+db.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Variables sensibles
+.env
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db

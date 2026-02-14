@@ -1,0 +1,117 @@
+/* Presto Player Replica Style (Plyr) */
+
+:root {
+    --plyr-color-main: #3e4852;
+    /* Tutor LMS Default Dark Blue/Grey */
+    --plyr-video-background: #000;
+    --plyr-menu-background: rgba(255, 255, 255, 0.9);
+    --plyr-menu-color: #3e4852;
+}
+
+/* CONTAINER SIZE FIX: Make it full width based on available space */
+.output_wrapper {
+    width: 100%;
+    max-width: 100%;
+    /* Ensure it takes full column width */
+    margin: 0 auto;
+    position: relative;
+    display: block;
+}
+
+/* Force Aspect Ratio & Responsiveness */
+.plyr {
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16/9;
+    background: #000;
+    display: block;
+}
+
+/* PLAY BUTTON FIXES */
+/* Ensure the big play button is above the iframe and clickable */
+.plyr__control--overlaid {
+    background: rgba(0, 115, 170, 0.9);
+    /* WordPress/Presto Blue */
+    padding: 30px;
+    /* Bigger button */
+    border-radius: 50%;
+    z-index: 5;
+    /* Ensure it's above everything */
+}
+
+.plyr__control--overlaid:hover {
+    background: #0056b3;
+    transform: scale(1.1);
+}
+
+/* AGGRESSIVE YOUTUBE BLOCKING - Presto Player Style */
+
+/* Layer 1: Scale iframe to crop out YouTube branding and controls */
+.plyr__video-embed iframe {
+    pointer-events: none !important;
+    transform: scale(1.4) !important;
+    transform-origin: center center !important;
+    z-index: 1 !important;
+}
+
+/* Layer 2: Container cropping */
+.plyr__video-embed {
+    overflow: hidden !important;
+}
+
+/* Layer 3: The physical shield - ABOVE iframe, BELOW controls */
+.video-shield {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: transparent !important;
+    z-index: 3 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+/* Layer 4: Big play button ABOVE shield */
+.plyr__control--overlaid {
+    z-index: 10 !important;
+    pointer-events: auto !important;
+}
+
+/* Layer 5: Plyr controls bar ABOVE shield — DO NOT change position! */
+.plyr__controls {
+    z-index: 10 !important;
+    pointer-events: auto !important;
+    background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.8)) !important;
+    padding-bottom: 20px;
+    padding-top: 40px;
+}
+
+/* Layer 6: Every clickable element inside controls */
+.plyr__control,
+.plyr__progress,
+.plyr__progress__container,
+.plyr__volume,
+.plyr__menu,
+.plyr__time,
+.plyr input[type="range"] {
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 11 !important;
+}
+
+/* Control Bar styling */
+
+/* Progress Bar Color */
+.plyr--full-ui input[type=range] {
+    color: #0073aa;
+}
+
+.plyr__control--pressed,
+.plyr__control:hover {
+    color: #0073aa;
+}

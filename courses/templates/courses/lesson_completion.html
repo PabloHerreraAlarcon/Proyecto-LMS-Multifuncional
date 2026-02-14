@@ -1,0 +1,171 @@
+<script>
+    // ===== LESSON COMPLETION FUNCTIONALITY =====
+    document.addEventListener('DOMContentLoaded', () => {
+        // Expose function globally for reuse (e.g., auto-completion on video end)
+        window.toggleLessonCompletion = function (btn, overrideLessonId = null) {
+            const completeBtn = btn || document.getElementById('complete-btn');
+            if (!completeBtn && !overrideLessonId) return Promise.reject("No completion target");
+
+            const lessonId = overrideLessonId || completeBtn.dataset.lessonId;
+            const isCompleted = completeBtn ? (completeBtn.dataset.completed === 'true') : false;
+            const nextLessonUrl = completeBtn ? completeBtn.dataset.nextLessonUrl : null;
+
+            // Get CSRF token from cookie
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+            const csrftoken = getCookie('csrftoken');
+
+            // Return promise for coordination
+            return fetch(`/courses/lesson/${lessonId}/toggle-complete/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json',
+                },
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update button state if it exists
+                        const newCompleted = data.completed;
+                        if (completeBtn) {
+                            completeBtn.dataset.completed = newCompleted;
+
+                            if (newCompleted) {
+                                completeBtn.classList.remove('btn-outline-light');
+                                completeBtn.classList.add('btn-success');
+                                const textEl = document.getElementById('complete-btn-text');
+                                if (textEl) textEl.textContent = 'Completado';
+
+                                // Navigate to next lesson if it exists
+                                if (nextLessonUrl) {
+                                    setTimeout(() => {
+                                        window.location.href = nextLessonUrl;
+                                    }, 1000); // 1s delay for visual feedback
+                                }
+                            } else {
+                                completeBtn.classList.remove('btn-success');
+                                completeBtn.classList.add('btn-outline-light');
+                                const textEl = document.getElementById('complete-btn-text');
+                                if (textEl) textEl.textContent = 'Marcar como Completado';
+                            }
+                        }
+
+                        // Update progress percentage
+                        const progressBadge = document.getElementById('course-progress-badge');
+                        if (progressBadge) {
+                            progressBadge.textContent = `${data.course_progress}% Completado`;
+                        }
+
+                        // Update sidebar progress
+                        const sidebarProgressBar = document.getElementById('sidebar-progress-bar');
+                        const sidebarProgressText = document.getElementById('sidebar-progress-text');
+                        if (sidebarProgressBar) {
+                            sidebarProgressBar.style.width = `${data.course_progress}%`;
+                            sidebarProgressBar.setAttribute('aria-valuenow', data.course_progress);
+                        }
+                        if (sidebarProgressText) {
+                            sidebarProgressText.textContent = `Tu progreso: ${data.course_progress}%`;
+                        }
+
+                        // Update sidebar lesson icon
+                        const lessonLink = document.querySelector(`a.lesson-item[data-lesson-id="${lessonId}"]`);
+                        if (lessonLink) {
+                            const lessonCheck = lessonLink.querySelector('.lesson-check');
+                            if (lessonCheck) {
+                                if (newCompleted) {
+                                    lessonCheck.classList.remove('far', 'fa-circle', 'text-muted');
+                                    lessonCheck.classList.add('fas', 'fa-check-circle', 'text-success');
+                                } else {
+                                    lessonCheck.classList.remove('fas', 'fa-check-circle', 'text-success');
+                                    lessonCheck.classList.add('far', 'fa-circle', 'text-muted');
+                                }
+                            }
+                        }
+                        return data;
+                    } else {
+                        throw new Error(data.error || "Failed to toggle");
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    // Only show SweetAlert if it's a manual click or a critical error
+                    if (btn) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Hubo un error al actualizar el progreso. Por favor intenta de nuevo.'
+                        });
+                    }
+                    throw error;
+                });
+        };
+
+        const completeBtn = document.getElementById('complete-btn');
+        if (completeBtn) {
+            completeBtn.addEventListener('click', function () {
+                window.toggleLessonCompletion(this);
+            });
+        }
+    });
+</script>
+
+<style>
+    /* Complete Button Animation */
+    .complete-button {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .complete-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .complete-button:not(.btn-success):hover {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+        color: white !important;
+    }
+
+    .complete-button.btn-success:hover {
+        background-color: #218838 !important;
+        border-color: #1e7e34 !important;
+    }
+
+    .complete-button:active {
+        transform: translateY(0);
+    }
+
+    /* Ripple effect */
+    .complete-button::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .complete-button:active::after {
+        width: 300px;
+        height: 300px;
+    }
+</style>
