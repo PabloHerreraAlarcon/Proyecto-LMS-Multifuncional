@@ -80,6 +80,9 @@ class Lesson(models.Model):
     release_date = models.DateTimeField(null=True, blank=True, help_text="Fecha y hora específica para liberar esta lección")
     days_after_enrollment = models.PositiveIntegerField(null=True, blank=True, help_text="Días después de la inscripción para liberar esta lección")
     
+    # Duration for the lesson (e.g., video length)
+    duration = models.DurationField(null=True, blank=True, help_text="Duración de la lección (ej. 00:05:00)")
+    
     def get_embed_url(self):
         """Convert video URL to embeddable format"""
         if not self.video_url:
