@@ -221,6 +221,12 @@
                 <div class="output_wrapper w-100">
                     {% if current_lesson.get_video_provider == 'youtube' %}
                     <div id="player-container" class="position-relative" oncontextmenu="return false;">
+                        <!-- Custom Curtain Overlay -->
+                        <div id="video-curtain" class="presto-curtain">
+                            <div class="play-btn">
+                                <i class="fas fa-play"></i>
+                            </div>
+                        </div>
                         <div id="player" data-plyr-provider="youtube"
                             data-plyr-embed-id="{{ current_lesson.get_youtube_id }}">
                         </div>
@@ -423,11 +429,23 @@
             posterUrl = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
         }
 
+        // Handle Curtain
+        const curtain = document.getElementById('video-curtain');
+        if (curtain && ytId) {
+            curtain.style.backgroundImage = `url('https://img.youtube.com/vi/${ytId}/maxresdefault.jpg')`;
+            curtain.addEventListener('click', () => {
+                curtain.classList.add('hidden');
+                if (player) {
+                    player.play();
+                }
+            });
+        }
+
         // Init Plyr with EXPLICIT YouTube control blocking
         const player = new Plyr('#player', {
             controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'fullscreen'],
             settings: ['captions', 'quality', 'speed', 'loop'],
-            clickToPlay: false,  // We handle clicks via the shield
+            clickToPlay: false,  // We handle clicks via the shield/curtain
             speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
             youtube: {
                 noCookie: true,
@@ -459,6 +477,13 @@
                     }
                     return true;
                 }
+            }
+        });
+
+        // Ensure curtain hides if player starts by other means
+        player.on('playing', () => {
+            if (curtain && !curtain.classList.contains('hidden')) {
+                curtain.classList.add('hidden');
             }
         });
 
