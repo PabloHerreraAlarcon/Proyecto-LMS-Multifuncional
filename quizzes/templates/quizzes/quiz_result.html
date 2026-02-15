@@ -270,12 +270,12 @@
 </style>
 
 <div class="container-fluid result-layout-wrapper">
-    <div class="row m-0 p-0 w-100">
+    <div class="row g-0">
         <!-- Sidebar -->
         {% include 'courses/partials/sidebar.html' %}
 
         <!-- Content Area -->
-        <div class="col-md-9 p-0 bg-white result-content-area">
+        <div class="col p-0 bg-white result-content-area">
             <!-- Top Bar -->
             <div class="d-flex justify-content-between align-items-center sticky-top themed-top-bar">
                 <a href="{% url 'courses:detail' course.slug %}" class="text-decoration-none"

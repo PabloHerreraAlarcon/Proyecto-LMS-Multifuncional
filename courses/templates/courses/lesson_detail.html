@@ -6,12 +6,18 @@
 <style>
     /* Custom layout for Tutor LMS style */
     :root {
-        --course-nav-bg: {{ course.color_nav_bg|default:"#1f2937" }};
-
-        --course-text: {{ course.color_text|default:"#ffffff" }};
-
-        --course-accent: {{ course.color_accent|default:"#ef4444" }};
+        /* Defaults (will be overridden by JS) */
+        --course-nav-bg: #1f2937;
+        --course-text: #ffffff;
+        --course-accent: #ef4444;
         --plyr-color-main: var(--course-accent, #ef4444);
+    }
+
+    /* Reset base.html container margins for Immersive View */
+    body>.container-fluid.mt-4 {
+        margin-top: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
     }
 
     .lesson-content-wrapper {
@@ -370,7 +376,12 @@
                                 <div>
                                     <small class="text-muted d-block text-uppercase"
                                         style="letter-spacing: 1px;">Preguntas</small>
-                                    <span class="fw-bold fs-5">{% if current_lesson.quiz.max_questions > 0 and current_lesson.quiz.max_questions < current_lesson.quiz.questions.count %}{{ current_lesson.quiz.max_questions }}{% else %}{{ current_lesson.quiz.questions.count }}{% endif %}</span>
+                                    {% with quiz=current_lesson.quiz %}
+                                    <span class="fw-bold fs-5">
+                                        {% if quiz.max_questions > 0 and quiz.max_questions < quiz.questions.count %} {{
+                                            quiz.max_questions }} {% else %} {{ quiz.questions.count }} {% endif %}
+                                            </span>
+                                            {% endwith %}
 
 
 
@@ -397,20 +408,23 @@
                         <h4 class="mb-4">Intentos Anteriores</h4>
                         <div class="list-group">
                             {% for prev_attempt in previous_attempts %}
-                            <div class="list-group-item d-flex justify-content-between align-items-center bg-white text-dark shadow-sm mb-2 border"
-                                style="background-color: #fff !important; color: #212529 !important;">
-                                <div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center bg-white text-dark shadow-sm mb-3 border py-3"
+                                style="background-color: #fff !important; color: #212529 !important; border-radius: 8px !important;">
+                                <div class="fw-medium">
+                                    <i class="far fa-calendar-alt me-2 text-muted"></i>
                                     Fecha: {{ prev_attempt.timestamp|date:"d/m/Y H:i" }}
                                 </div>
                                 <div>
-                                    <div>
+                                    <div class="d-flex align-items-center gap-2">
                                         {% if prev_attempt.passed %}
-                                        <span class="badge bg-success rounded-pill">
-                                            {{ prev_attempt.score }}% - Aprobado
+                                        <span class="badge bg-success rounded-pill px-3 py-2">
+                                            <i class="fas fa-check-circle me-1"></i> {{ prev_attempt.score }}% -
+                                            Aprobado
                                         </span>
                                         {% else %}
-                                        <span class="badge bg-danger rounded-pill">
-                                            {{ prev_attempt.score }}% - Reprobado
+                                        <span class="badge bg-danger rounded-pill px-3 py-2">
+                                            <i class="fas fa-times-circle me-1"></i> {{ prev_attempt.score }}% -
+                                            Reprobado
                                         </span>
                                         {% endif %}
                                     </div>
@@ -426,7 +440,7 @@
                     {% endif %} <!-- End of is_locked check -->
 
                     <!-- Action Buttons -->
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex justify-content-between align-items-center mt-5 pt-3">
                         {% if previous_lesson %}
                         <a href="{% url 'courses:lesson_detail' course.slug previous_lesson.id %}"
                             class="btn btn-outline-secondary">Anterior</a>
@@ -453,6 +467,19 @@
 {% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', () => {
+        // Robust Theme Injection (Bypasses background formatter)
+        (function () {
+            const navBg = "{{ course.color_nav_bg }}";
+            const txtColor = "{{ course.color_text }}";
+            const accentColor = "{{ course.color_accent }}";
+            const root = document.documentElement;
+
+            if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
+            if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
+            if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent',
+                accentColor);
+        })();
+
         // Init tooltips
         const ttList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
         ttList.map(tEl => new bootstrap.Tooltip(tEl));
@@ -505,7 +532,8 @@
 
         // Init Plyr with EXPLICIT YouTube control blocking
         const player = new Plyr('#player', {
-            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'fullscreen'],
+            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay',
+                'fullscreen'],
             settings: ['captions', 'quality', 'speed', 'loop'],
             quality: {
                 default: 1080,
@@ -514,7 +542,7 @@
                 forced: true,
                 onChange: (e) => console.log(`[PlayerDEBUG] Quality changed to: ${e}`)
             },
-            clickToPlay: false,  // We handle clicks via the shield/curtain
+            clickToPlay: false, // We handle clicks via the shield/curtain
             speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
             youtube: {
                 noCookie: true,
@@ -522,9 +550,9 @@
                 showinfo: 0,
                 iv_load_policy: 3,
                 modestbranding: 1,
-                controls: 0,  // CRITICAL: Disable YouTube controls
+                controls: 0, // CRITICAL: Disable YouTube controls
                 disablekb: 1, // Disable keyboard controls
-                fs: 0,        // Disable fullscreen button
+                fs: 0, // Disable fullscreen button
                 playsinline: 1,
                 // Attempting to force highres via vq parameter (internal Plyr behavior varies)
                 vq: 'hd1080'
@@ -579,7 +607,8 @@
                 // 2. Shield (Internal Click Bridge)
                 const shield = document.createElement('div');
                 shield.className = 'video-shield';
-                shield.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;background:transparent;pointer-events:auto;cursor:default;';
+                shield.style.cssText =
+                    'position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;background:transparent;pointer-events:auto;cursor:default;';
 
                 const controls = plyrEl.querySelector('.plyr__controls');
                 if (controls) {
@@ -648,9 +677,7 @@
             // Update Max Watch
             if (ct > maxW && ct < (dur || Infinity)) {
                 maxW = ct;
-                if (!isComp) {
-                    localStorage.setItem(sKey, maxW.toFixed(2));
-                }
+                if (!isComp) { localStorage.setItem(sKey, maxW.toFixed(2)); }
             }
 
             // Re-enforce iframe blocking
