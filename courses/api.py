@@ -50,7 +50,9 @@ class CourseBuilderDataView(StaffRequiredMixin, View):
                 'is_video_strict': course.is_video_strict,
                 'color_nav_bg': course.color_nav_bg,
                 'color_text': course.color_text,
-                'color_accent': course.color_accent
+                'color_accent': course.color_accent,
+                'color_border': course.color_border,
+                'color_hover': course.color_hover
             },
             'modules': modules
         })
@@ -235,6 +237,10 @@ class CourseSettingsUpdateView(StaffRequiredMixin, View):
             course.color_text = data['color_text']
         if 'color_accent' in data:
             course.color_accent = data['color_accent']
+        if 'color_border' in data:
+            course.color_border = data['color_border']
+        if 'color_hover' in data:
+            course.color_hover = data['color_hover']
 
         course.save()
         return JsonResponse({'status': 'success'})

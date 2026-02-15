@@ -279,6 +279,24 @@
                         </div>
                         <small class="text-muted">Botones principales y destacados.</small>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Color de Bordes</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="color" class="form-control form-control-color" v-model="course.color_border"
+                                title="Elige un color">
+                            <input type="text" class="form-control" v-model="course.color_border">
+                        </div>
+                        <small class="text-muted">Color de bordes y separadores.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Color de Hover (Puntero)</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="color" class="form-control form-control-color" v-model="course.color_hover"
+                                title="Elige un color">
+                            <input type="text" class="form-control" v-model="course.color_hover">
+                        </div>
+                        <small class="text-muted">Color de fondo al pasar el mouse por elementos.</small>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
@@ -578,21 +596,21 @@
                 tinyMceInitialized: false,
                 // Palettes Data
                 palettes: [
-                    { name: 'Clásico (Dark)', nav: '#1f2937', text: '#ffffff', accent: '#ef4444' },
-                    { name: 'Océano (Blue)', nav: '#0f172a', text: '#e2e8f0', accent: '#3b82f6' },
-                    { name: 'Bosque (Green)', nav: '#14532d', text: '#f0fdf4', accent: '#22c55e' },
-                    { name: 'Elegante (Purple)', nav: '#581c87', text: '#fae8ff', accent: '#d8b4fe' },
-                    { name: 'Midnight (Gold)', nav: '#000000', text: '#ffffff', accent: '#fbbf24' },
-                    { name: 'Corporativo (Navy)', nav: '#1e3a8a', text: '#ffffff', accent: '#0ea5e9' },
-                    { name: 'Sunset (Orange)', nav: '#7c2d12', text: '#fff7ed', accent: '#f97316' },
-                    { name: 'Cherry (Pink)', nav: '#831843', text: '#fff1f2', accent: '#ec4899' },
-                    { name: 'Minimal (Gray)', nav: '#343a40', text: '#f8f9fa', accent: '#6c757d' },
+                    { name: 'Clásico (Dark)', nav: '#1f2937', text: '#ffffff', accent: '#ef4444', border: '#374151', hover: '#2d3748' },
+                    { name: 'Océano (Blue)', nav: '#0f172a', text: '#e2e8f0', accent: '#3b82f6', border: '#1e293b', hover: '#1e293b' },
+                    { name: 'Bosque (Green)', nav: '#14532d', text: '#f0fdf4', accent: '#22c55e', border: '#166534', hover: '#166534' },
+                    { name: 'Elegante (Purple)', nav: '#581c87', text: '#fae8ff', accent: '#d8b4fe', border: '#6b21a8', hover: '#6b21a8' },
+                    { name: 'Midnight (Gold)', nav: '#000000', text: '#ffffff', accent: '#fbbf24', border: '#1a1a1a', hover: '#1a1a1a' },
+                    { name: 'Corporativo (Navy)', nav: '#1e3a8a', text: '#ffffff', accent: '#0ea5e9', border: '#1e40af', hover: '#1e40af' },
+                    { name: 'Sunset (Orange)', nav: '#7c2d12', text: '#fff7ed', accent: '#f97316', border: '#9a3412', hover: '#9a3412' },
+                    { name: 'Cherry (Pink)', nav: '#831843', text: '#fff1f2', accent: '#ec4899', border: '#9d174d', hover: '#9d174d' },
+                    { name: 'Minimal (Gray)', nav: '#343a40', text: '#f8f9fa', accent: '#6c757d', border: '#495057', hover: '#495057' },
                     // Light Palettes
-                    { name: 'Clean White', nav: '#ffffff', text: '#1f2937', accent: '#3b82f6' },
-                    { name: 'Soft Gray', nav: '#f8f9fa', text: '#212529', accent: '#6c757d' },
-                    { name: 'Warm Paper', nav: '#fff7ed', text: '#431407', accent: '#ea580c' },
-                    { name: 'Sky Blue', nav: '#f0f9ff', text: '#0c4a6e', accent: '#0ea5e9' },
-                    { name: 'Mint Fresh', nav: '#f0fdf4', text: '#14532d', accent: '#16a34a' },
+                    { name: 'Clean White', nav: '#ffffff', text: '#1f2937', accent: '#3b82f6', border: '#e2e8f0', hover: '#f8fafc' },
+                    { name: 'Soft Gray', nav: '#f8f9fa', text: '#212529', accent: '#6c757d', border: '#dee2e6', hover: '#e9ecef' },
+                    { name: 'Warm Paper', nav: '#fff7ed', text: '#431407', accent: '#ea580c', border: '#ffedd5', hover: '#fed7aa' },
+                    { name: 'Sky Blue', nav: '#f0f9ff', text: '#0c4a6e', accent: '#0ea5e9', border: '#e0f2fe', hover: '#bae6fd' },
+                    { name: 'Mint Fresh', nav: '#f0fdf4', text: '#14532d', accent: '#16a34a', border: '#dcfce7', hover: '#bbf7d0' },
                 ],
             }
         },
@@ -804,7 +822,9 @@
                             is_video_strict: this.course.is_video_strict,
                             color_nav_bg: this.course.color_nav_bg,
                             color_text: this.course.color_text,
-                            color_accent: this.course.color_accent
+                            color_accent: this.course.color_accent,
+                            color_border: this.course.color_border,
+                            color_hover: this.course.color_hover
                         })
                     });
                     if (!res.ok) throw new Error("Failed");
@@ -839,6 +859,8 @@
                 this.course.color_nav_bg = p.nav;
                 this.course.color_text = p.text;
                 this.course.color_accent = p.accent;
+                this.course.color_border = p.border || '#e2e8f0';
+                this.course.color_hover = p.hover || '#f1f5f9';
             },
 
             // ===== QUIZ EDITOR =====

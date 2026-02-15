@@ -10,6 +10,8 @@
         --course-nav-bg: #1f2937;
         --course-text: #ffffff;
         --course-accent: #ef4444;
+        --course-border: #e2e8f0;
+        --course-hover: #f1f5f9;
         --plyr-color-main: var(--course-accent, #ef4444);
     }
 
@@ -201,7 +203,7 @@
         <div class="col p-0 bg-white" style="min-height: 100vh;">
             <!-- Top Bar (Navigation Back + Complete Button) -->
             <div class="d-flex justify-content-between align-items-center p-3 sticky-top themed-nav-bg"
-                style="z-index: 1000; top: 0; color: var(--course-text) !important;">
+                style="z-index: 1000; top: 0; color: var(--course-text) !important; border-bottom: 1px solid var(--course-border) !important;">
                 <div class="d-flex align-items-center">
                     <h6 v-pre class="m-0 ms-3 fw-bold"
                         style="font-size: 0.95rem; color: var(--course-text) !important;">{{ current_lesson.title }}
@@ -443,7 +445,8 @@
                     {% endif %} <!-- End of is_locked check -->
 
                     <!-- Action Buttons -->
-                    <div class="d-flex justify-content-between align-items-center mt-5 pt-3">
+                    <div
+                        class="d-flex {% if is_locked %}justify-content-center gap-4{% else %}justify-content-between{% endif %} align-items-center mt-5 pt-3">
                         {% if previous_lesson %}
                         <a href="{% url 'courses:lesson_detail' course.slug previous_lesson.id %}"
                             class="btn btn-outline-secondary">Anterior</a>
@@ -475,12 +478,15 @@
             const navBg = "{{ course.color_nav_bg }}";
             const txtColor = "{{ course.color_text }}";
             const accentColor = "{{ course.color_accent }}";
+            const borderColor = "{{ course.color_border }}";
+            const hoverColor = "{{ course.color_hover }}";
             const root = document.documentElement;
 
             if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
             if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
-            if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent',
-                accentColor);
+            if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
+            if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
+            if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
         })();
 
         // Init tooltips

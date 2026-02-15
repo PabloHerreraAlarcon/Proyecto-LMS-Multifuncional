@@ -8,7 +8,7 @@
     .sidebar-header {
         background-color: var(--course-nav-bg) !important;
         color: var(--course-text) !important;
-        border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+        border-bottom-color: var(--course-border) !important;
     }
 
     /* Module Headers */
@@ -34,10 +34,12 @@
         background-color: var(--course-nav-bg) !important;
         color: var(--course-text) !important;
         border: none !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .list-group-item:hover {
-        background-color: rgba(0, 0, 0, 0.05) !important;
+        background-color: var(--course-hover) !important;
+        transform: translateX(5px);
     }
 
     .list-group-item.active {
@@ -77,6 +79,11 @@
     .lesson-icon {
         font-size: 1.0rem;
         /* Reduced from 1.1rem */
+        transition: transform 0.3s ease;
+    }
+
+    .list-group-item:hover .lesson-icon {
+        transform: scale(1.15);
     }
 
     /* Muted text in sidebar should be slightly transparent version of main text */

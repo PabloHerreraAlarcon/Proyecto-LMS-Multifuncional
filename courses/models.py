@@ -34,6 +34,16 @@ class Course(models.Model):
         default="#ef4444", 
         help_text="Color para énfasis, botones y estados activos (Hex)."
     )
+    color_border = models.CharField(
+        max_length=7,
+        default="#e2e8f0",
+        help_text="Color de bordes y separadores (Hex)."
+    )
+    color_hover = models.CharField(
+        max_length=7,
+        default="#f1f5f9",
+        help_text="Color de fondo al pasar el mouse (Hover) (Hex)."
+    )
     
     def __str__(self):
         return self.title

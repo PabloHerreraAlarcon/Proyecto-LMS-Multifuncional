@@ -27,6 +27,8 @@
         --course-nav-bg: #1f2937;
         --course-text: #ffffff;
         --course-accent: #ef4444;
+        --course-border: #e2e8f0;
+        --course-hover: #f1f5f9;
         /* Standard Red */
     }
 
@@ -54,6 +56,7 @@
         padding: 0.8rem 1.5rem !important;
         /* Compact Standard Padding */
         z-index: 1030;
+        border-bottom: 1px solid var(--course-border) !important;
     }
 
     .result-container {
@@ -74,7 +77,7 @@
         color: var(--course-text) !important;
         padding: 25px 30px;
         text-align: center;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+        border-bottom: 1px solid var(--course-border);
     }
 
     .result-container .result-header-card h2 {
@@ -389,10 +392,14 @@
         const navBg = "{{ course.color_nav_bg }}";
         const txtColor = "{{ course.color_text }}";
         const accentColor = "{{ course.color_accent }}";
+        const borderColor = "{{ course.color_border }}";
+        const hoverColor = "{{ course.color_hover }}";
         const root = document.documentElement;
         if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
         if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
         if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
+        if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
+        if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
     })();
 </script>
 {% endblock %}
