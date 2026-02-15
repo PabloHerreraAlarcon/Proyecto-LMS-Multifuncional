@@ -2,84 +2,100 @@
 {% load static %}
 
 {% block content %}
-</style>
 <style>
     /* ============================================= */
-    /*  QUIZ ENGINE — Hybrid Theme (Dynamic Header / White Body) */
+    /*  QUIZ ENGINE — Compact & Elegant Custom       */
     /* ============================================= */
-    :root {
-        --course-nav-bg: {{ course.color_nav_bg|default:"#1a1a2e" }}
 
-        ;
-
-        --course-text: {{ course.color_text|default:"#ffffff" }}
-
-        ;
-
-        --course-accent: {{ course.color_accent|default:"#ef4444" }}
-
-        ;
-    }
-
-    /* Hide Global Navbar */
+    /* [CRITICAL] Hide Global Navbar & Reset Base Container for Immersive View */
     nav.navbar {
         display: none !important;
     }
 
-    /* Remove top margin from main container to allow full height sidebar */
-    body>div.container-fluid.mt-4 {
+    /* Reset base.html container margins */
+    body>.container-fluid.mt-4 {
         margin-top: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        max-width: 100% !important;
         padding-left: 0 !important;
         padding-right: 0 !important;
     }
 
-    /* Layout adjustments for sidebar integration */
+    :root {
+        /* Restoring Course Colors (Red/Black) per user request */
+        --course-nav-bg: #1f2937;
+        --course-text: #ffffff;
+        --course-accent: #ef4444;
+        /* Standard Red */
+    }
+
+    /* Layout adjustments */
     .quiz-layout-wrapper {
         min-height: 100vh;
         background-color: #f8f9fa;
-        /* Light background for the page outside quiz */
+        display: block;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
     .quiz-content-area {
         background-color: #f8f9fa;
-        /* Light background */
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         color: #212529;
     }
 
+    /* Top Bar Sync */
+    .themed-top-bar {
+        background-color: var(--course-nav-bg) !important;
+        color: var(--course-text) !important;
+        padding: 0.8rem 1.5rem !important;
+        /* Compact Standard Padding */
+        z-index: 1030;
+        /* Ensure above content but below modals */
+    }
+
     .quiz-container {
-        max-width: 900px;
-        margin: 40px auto;
+        max-width: 800px;
+        /* Tighter container */
+        margin: 25px auto;
         background: #ffffff;
-        /* FORCE WHITE BODY */
-        border-radius: 12px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        /* Lighter shadow */
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         overflow: hidden;
         flex-grow: 1;
         width: 100%;
-        border: 1px solid #e9ecef;
+        border: 1px solid #dee2e6;
     }
 
-    /* Header - Dynamic/Themed */
-    .quiz-header {
-        background: var(--course-nav-bg);
-        /* Use User Theme */
-        color: var(--course-text);
-        padding: 18px 30px;
+    /* Header */
+    .quiz-container .quiz-header-card {
+        background: var(--course-nav-bg) !important;
+        color: var(--course-text) !important;
+        padding: 20px 25px;
+        /* Compact */
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.15);
     }
 
-    .quiz-header h5 {
+    .quiz-container .quiz-header-card h5 {
         margin: 0;
         font-weight: 600;
         font-size: 1.1rem;
-        color: inherit;
+        color: inherit !important;
+    }
+
+    .quiz-container .quiz-header-card small {
+        display: block;
+        opacity: 0.8;
+        font-size: 0.8rem;
+        margin-top: 3px;
+        color: inherit !important;
     }
 
     /* Timer */
@@ -87,19 +103,19 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-family: 'JetBrains Mono', 'Courier New', monospace;
-        font-size: 1.1rem;
-        padding: 6px 14px;
-        background: rgba(255, 255, 255, 0.15);
-        /* Glass effect on dark header */
-        border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: inherit;
+        /* Increased gap */
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.95rem;
+        padding: 5px 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: inherit !important;
     }
 
     .quiz-timer.warning {
         background: rgba(239, 68, 68, 0.9);
-        color: #fff;
+        color: #fff !important;
         border-color: #ef4444;
         animation: pulse-timer 1s infinite;
     }
@@ -113,163 +129,113 @@
 
         50% {
             opacity: 0.8;
-        }}
+        }
+    }
 
-    /* Body - White/Clean */
+    /* Body */
     .quiz-body {
-        padding: 40px;
+        padding: 30px;
         color: #333;
-        /* Dark text for readability */
         background-color: #fff;
     }
 
-    /* ========= MENU ========= */
-    .quiz-meta-bar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 30px;
-        padding-bottom: 16px;
-        border-bottom: 2px solid #f0f0f0;
-    }
-
-    .question-counter {
-        font-weight: 600;
-        color: #1a1a2e;
-        font-size: 0.95rem;
-    }
-
-    .question-counter span {
-        color: #6c757d;
-    }
-
-    /* Progress */
+    /* Progress & Badges (Using Course Accent - Red) */
     .progress-bar-bg {
         width: 100%;
         height: 6px;
         background: #e9ecef;
         border-radius: 3px;
         overflow: hidden;
-        margin-bottom: 30px;
+        margin-bottom: 25px;
     }
 
     .progress-bar-fill {
         height: 100%;
-        background: var(--course-accent);
-        /* Use theme accent */
+        background: var(--course-accent) !important;
+        /* Red */
         width: 0%;
-        transition: width 0.4s ease;
-        border-radius: 3px;
+        transition: width 0.3s ease;
     }
 
-    /* Question Title */
-    .question-text {
-        font-size: 1.3rem;
-        font-weight: 600;
-        margin-bottom: 8px;
-        color: #1a1a2e;
-        /* Dark Title */
-        line-height: 1.5;
+    .quiz-meta-bar {
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
     }
 
-    .question-desc {
-        color: #6c757d;
-        font-size: 0.9rem;
-        margin-bottom: 24px;
+    .type-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        background: var(--course-accent) !important;
+        /* Red */
+        color: #fff !important;
+        width: fit-content;
     }
 
     .question-points {
         display: inline-block;
         background: #f8f9fa;
-        padding: 3px 10px;
+        padding: 4px 10px;
         border-radius: 4px;
-        font-size: 0.75rem;
+        font-size: 0.8rem;
         color: #6c757d;
         margin-bottom: 20px;
-        border: 1px solid #e9ecef;
-    }
-
-    /* ========= ANSWER OPTIONS ========= */
-    .answers-list {
-        margin-top: 10px;
-        display: flex;
-        flex-direction: column;
-        width: 100% !important;
-        gap: 15px;
+        border: 1px solid #dee2e6;
+        font-weight: 500;
     }
 
     .answer-option {
-        margin: 0 !important;
-        width: 100% !important;
-        display: block !important;
+        margin-bottom: 8px;
+        /* Tighter Spacing as requested */
     }
 
-    .answer-option label {
-        width: 100% !important;
-        display: block !important;
-        margin: 0 !important;
-        cursor: pointer;
-    }
-
-    .answer-option input[type="radio"],
-    .answer-option input[type="checkbox"] {
-        display: none;
-    }
-
+    /* Answer Label - Elegant & Subtle Selection */
     .answer-label {
-        display: flex !important;
+        display: flex;
         align-items: center;
-        padding: 18px 24px;
-        border: 2px solid #e9ecef;
-        border-radius: 12px;
+        padding: 12px 16px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: all 0.15s ease;
         background: #fff;
-        /* White Card */
-        color: #333;
-        width: 100% !important;
-        box-sizing: border-box !important;
-        font-size: 1.05rem;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
-        justify-content: flex-start;
+        color: #212529;
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 1rem;
     }
 
-    .answer-label:hover {
-        background: #fafbfc;
-        border-color: #b0b3b8;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
-    }
-
-    /* Checked State - Use Accent Color */
     .answer-option input:checked+.answer-label {
-        border-color: var(--course-accent);
-        background: #fff;
-        /* Keep white but border colored */
-        box-shadow: 0 0 0 1px var(--course-accent), 0 4px 12px rgba(0, 0, 0, 0.05);
+        border-color: var(--course-accent) !important;
+        /* Red Border */
+        background: #fffafa;
+        /* Very subtle warm tint, barely visible */
+        box-shadow: 0 0 0 1px var(--course-accent);
+        /* Red ring */
     }
 
-    /* Markers */
     .answer-marker {
-        width: 22px;
-        height: 22px;
-        min-width: 22px;
+        width: 18px;
+        height: 18px;
         border: 2px solid #adb5bd;
-        margin-right: 14px;
+        margin-right: 12px;
+        border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.2s;
-        border-radius: 50%;
-    }
-
-    .answer-option input[type="checkbox"]+.answer-label .answer-marker {
-        border-radius: 5px;
+        flex-shrink: 0;
     }
 
     .answer-option input:checked+.answer-label .answer-marker {
-        background: var(--course-accent);
-        border-color: var(--course-accent);
+        background: var(--course-accent) !important;
+        /* Red Dot */
+        border-color: var(--course-accent) !important;
     }
 
     .answer-marker::after {
@@ -277,242 +243,115 @@
         width: 8px;
         height: 8px;
         background: #fff;
-        opacity: 0;
-        transition: opacity 0.2s;
         border-radius: 50%;
+        display: block;
     }
 
-    .answer-option input[type="checkbox"]+.answer-label .answer-marker::after {
-        border-radius: 2px;
-    }
-
-    .answer-option input:checked+.answer-label .answer-marker::after {
-        opacity: 1;
-    }
-
-    /* Text Inputs */
-    .text-answer-input {
-        width: 100%;
-        padding: 12px 16px;
-        border: 2px solid #e9ecef;
-        border-radius: 10px;
-        font-size: 1rem;
-        transition: border-color 0.2s;
-        resize: vertical;
-        font-family: inherit;
-        background: #fff;
-        color: #333;
-    }
-
-    .text-answer-input:focus {
-        outline: none;
-        border-color: var(--course-accent);
-    }
-
-    .text-answer-input.short {
-        min-height: 80px;
-    }
-
-    .text-answer-input.open {
-        min-height: 150px;
-    }
-
-    /* Fill in Blank */
-    .fill-blank-container {
-        font-size: 1.1rem;
-        line-height: 2.2;
-        color: #333;
-    }
-
-    .fill-blank-input {
-        display: inline-block;
-        width: 150px;
-        padding: 4px 10px;
-        border: none;
-        border-bottom: 2px solid #adb5bd;
-        background: #f8f9fa;
-        font-size: 1rem;
-        text-align: center;
-        margin: 0 4px;
-        color: #333;
-    }
-
-    .fill-blank-input:focus {
-        outline: none;
-        border-bottom-color: var(--course-accent);
-        background: #fff;
-    }
-
-    /* ========= NAVIGATION BUTTONS ========= */
+    /* Footer Buttons */
     .quiz-nav-footer {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-top: 40px;
+        margin-top: 35px;
         padding-top: 20px;
-        border-top: 1px solid #e9ecef;
+        border-top: 1px solid #dee2e6;
     }
 
-    .btn-quiz {
+    .btn-quiz-primary {
+        background: var(--course-accent) !important;
+        /* Red */
+        color: #fff !important;
         padding: 10px 24px;
-        border-radius: 8px;
+        border-radius: 6px;
+        border: none;
         font-weight: 600;
         cursor: pointer;
-        transition: all 0.2s;
-        border: 2px solid transparent;
+        transition: all 0.2s ease;
         font-size: 0.95rem;
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        justify-content: center;
-    }
-
-    .btn-quiz-primary {
-        background: var(--course-accent);
-        /* Dynamic Theme Button */
-        color: #fff;
-        border-color: var(--course-accent);
+        /* Added gap for icon spacing */
     }
 
     .btn-quiz-primary:hover {
-        opacity: 0.9;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .btn-quiz-primary:disabled {
-        background: #e9ecef;
-        border-color: #e9ecef;
-        cursor: not-allowed;
-        box-shadow: none;
-        color: #adb5bd;
+        filter: brightness(0.9);
+        transform: translateY(-1px);
     }
 
     .btn-quiz-outline {
         background: transparent;
-        color: #495057;
-        border-color: #ced4da;
+        color: #6c757d;
+        border: 1px solid #dee2e6;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        /* Added gap for icon spacing */
     }
 
     .btn-quiz-outline:hover {
         background: #f8f9fa;
-        border-color: #495057;
-    }
-
-    .btn-quiz-ghost {
-        background: transparent;
-        color: #6c757d;
-        border: none;
-    }
-
-    .btn-quiz-ghost:hover {
         color: #495057;
     }
 
-    /* Type Badge */
-    .type-badge {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 0.7rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 12px;
+    .btn-quiz-link {
+        background: transparent;
+        border: none;
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-decoration: underline;
     }
 
-    .type-badge.radio {
-        background: #e3f2fd;
-        color: #0d47a1;
+    .btn-quiz-link:hover {
+        color: #343a40;
     }
 
-    .type-badge.checkbox {
-        display: flex;
-        flex-direction: column;
-        width: 100% !important;
-        gap: 15px;
+    /* Text */
+    .q-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 15px;
+        line-height: 1.4;
     }
 
-    /* Use gap instead of margin-bottom on children for cleanliness */
-
-
-    .answer-option {
-        margin: 0 !important;
-        /* Let gap handle spacing */
-        width: 100% !important;
-        display: block !important;
-        /* Ensure it's not inline */
+    .q-desc {
+        font-size: 0.95rem;
+        color: #6c757d;
+        margin-bottom: 20px;
     }
 
-    .answer-option label {
-        width: 100% !important;
-        display: block !important;
-        margin: 0 !important;
-        cursor: pointer;
-    }
-
-    /* The label IS the button container in our HTML structure?
-       Let's check: 
-       <div class="answer-option">
-           <label>
-               <input ...>
-               <div class="answer-label">...</div>
-           </label>
-       </div>
-    */
-
-    .answer-label {
-        display: flex !important;
-        align-items: center;
-        padding: 18px 24px;
-        border: 2px solid #e9ecef;
-        border-radius: 12px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        background: #fff;
-        width: 100% !important;
-        /* CRITICAL */
-        box-sizing: border-box !important;
-        /* Ensure padding doesn't overflow */
-        font-size: 1.05rem;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
-        justify-content: flex-start;
-        /* Left align text as requested? "igual de largas" usually refers to the box size */
-    }
-
-    .answer-label:hover {
-        background: #fafbfc;
-        border-color: #b0b3b8;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
-    }
-
-    /* Checked State */
-    .answer-option input:checked+.answer-label {
-        border-color: var(--course-nav-bg);
-        background: #f0f4f8;
-        /* Slight tint */
-        box-shadow: 0 0 0 1px var(--course-nav-bg);
-        /* reinforced border */
+    .themed-accent-bg {
+        background-color: var(--course-accent) !important;
+        color: #fff !important;
     }
 </style>
 
+<!-- Data Container -->
+<div id="questions-data" style="display:none !important;">{{ questions_json|safe }}</div>
+
 <div class="container-fluid quiz-layout-wrapper">
-    <div class="row">
+    <div class="row m-0 p-0 w-100">
         <!-- Sidebar -->
         {% include 'courses/partials/sidebar.html' %}
 
-        <!-- Content Content -->
+        <!-- Main Area -->
         <div class="col-md-9 p-0 bg-white quiz-content-area">
-
-            <!-- Top Bar (Navigation Back) -->
-            <div class="d-flex justify-content-between align-items-center p-3 sticky-top themed-nav-bg"
-                style="z-index: 1000;">
+            <!-- Top Bar -->
+            <div class="d-flex justify-content-between align-items-center sticky-top themed-top-bar">
                 <a href="{% if current_lesson %}{% url 'courses:lesson_detail' course.slug current_lesson.id %}{% else %}{% url 'courses:detail' course.slug %}{% endif %}"
-                    class="text-decoration-none" style="color: var(--course-text) !important;">
+                    class="text-decoration-none"
+                    style="color: inherit !important; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
                     <i class="fas fa-arrow-left"></i> Volver a la Lección
                 </a>
-                <h6 class="m-0 d-none d-sm-block">{{ quiz.title }}</h6>
+                <h6 class="m-0 d-none d-sm-block" style="font-weight:600; font-size:1rem;">{{ quiz.title }}</h6>
                 <div class="d-flex align-items-center gap-3">
-                    <span class="badge themed-accent-bg">
+                    <span class="badge themed-accent-bg" style="font-weight:500; font-size:0.8rem;">
                         {{ user_progress|default:0 }}% Completado
                     </span>
                 </div>
@@ -520,34 +359,29 @@
 
             <div class="container">
                 <div class="quiz-container">
-                    <!-- Quiz Header -->
-                    <div class="quiz-header">
+                    <div class="quiz-header-card">
                         <div>
                             <h5>{{ quiz.title }}</h5>
-                            <small style="opacity:0.8; font-size:0.85rem;">Intento #{{ attempt_count|add:"1" }}</small>
+                            <small>Intento #{{ attempt_count|add:"1" }}</small>
                         </div>
-
-                        <!-- Timer -->
-                        <div class="quiz-timer" id="quiz-timer" {% if quiz.time_limit == 0 %}style="display:none" {% endif %}><i class="fas fa-clock"></i>
+                        <div class="quiz-timer" id="quiz-timer">
+                            <i class="fas fa-clock"></i>
                             <span id="timer-display">00:00</span>
                         </div>
                     </div>
 
-                    <!-- Quiz Body -->
                     <div class="quiz-body">
                         <form id="quiz-form" method="POST" action="">
                             {% csrf_token %}
-
                             <div id="quiz-app">
-                                <!-- Question Screen -->
                                 <div id="question-screen">
                                     <div class="progress-bar-bg">
                                         <div class="progress-bar-fill" id="progress-fill"></div>
                                     </div>
-
                                     <div class="quiz-meta-bar">
-                                        <div class="question-counter">
-                                            Pregunta <span id="current-q-num">1</span> de <span
+                                        <div class="question-counter"
+                                            style="font-weight:600; color:#6c757d; font-size:0.9rem;">
+                                            Pregunta <span id="current-q-num" style="color:#212529;">1</span> de <span
                                                 id="total-q-num">10</span>
                                         </div>
                                         <div class="type-badge" id="q-type-badge">Selección Única</div>
@@ -558,405 +392,269 @@
                                     </div>
 
                                     <div class="quiz-nav-footer">
-                                        <button type="button" class="btn-quiz btn-quiz-outline" id="btn-prev">
+                                        <button type="button" class="btn-quiz-outline" id="btn-prev">
                                             <i class="fas fa-arrow-left"></i> Anterior
                                         </button>
-
-                                        <button type="button" class="btn-quiz btn-quiz-ghost" id="btn-skip">
-                                            Omitir
+                                        <button type="button" class="btn-quiz-link" id="btn-skip">
+                                            Omitir esta pregunta
                                         </button>
-
-                                        <button type="button" class="btn-quiz btn-quiz-primary" id="btn-next">
+                                        <button type="button" class="btn-quiz-primary" id="btn-next">
                                             Guardar y Siguiente <i class="fas fa-arrow-right"></i>
                                         </button>
-
-                                        <button type="button" class="btn-quiz btn-quiz-primary" id="btn-submit"
+                                        <!-- Fixed Text: "Finalizar" only -->
+                                        <button type="button" class="btn-quiz-primary" id="btn-submit"
                                             style="display:none;">
-                                            <i class="fas fa-check"></i> Terminar Cuestionario
+                                            <i class="fas fa-check"></i> Finalizar
                                         </button>
                                     </div>
                                 </div>
                             </div>
-
                         </form>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
+        // Robustness maintained: Theme Logic
+        (function () {
+            const navBg = "{{ course.color_nav_bg }}";
+            const txtColor = "{{ course.color_text }}";
+            const accentColor = "{{ course.color_accent }}";
+            const root = document.documentElement;
+            if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
+            if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
+            if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
+        })();
 
-        // Quiz Data
-        const questions = {{ questions_json|safe }};
+        const questionsRaw = document.getElementById('questions-data').textContent;
+        const questions = JSON.parse(questionsRaw);
+        const timeLimitStr = "{{ quiz.time_limit }}";
+        const randomizeStr = "{{ quiz.randomize_questions }}";
 
-
-    window.quizCompleted = false;
-    const config = {
-        timeLimitInfo: {{ quiz.time_limit|default:0 }}, // minutes
-    randomize: {{ quiz.randomize_questions |yesno:"true,false" }},
-    layout: '{{ quiz.question_layout }}'
+        const config = {
+            timeLimitInfo: parseInt(timeLimitStr) || 0,
+            randomize: randomizeStr.toLowerCase() === "true",
+            layout: '{{ quiz.question_layout }}'
         };
 
-    // State
-    let currentQuestionIndex = 0;
-    let userAnswers = {}; // { qId: { type: 'single', value: 123 }}
-    let timerInterval = null;
-    let timeRemaining = config.timeLimitInfo * 60; // seconds
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let timerInterval = null;
+        let timeRemaining = config.timeLimitInfo * 60;
+        let isSubmitting = false;
 
-    // Elements
-    const timerDisplay = document.getElementById('timer-display');
-    const timerContainer = document.getElementById('quiz-timer');
-    const questionContainer = document.getElementById('question-container');
-    const qNumEl = document.getElementById('current-q-num');
-    const totalQEl = document.getElementById('total-q-num');
-    const typeBadgeEl = document.getElementById('q-type-badge');
-    const progressBarFill = document.getElementById('progress-fill');
-    const btnPrev = document.getElementById('btn-prev');
-    const btnNext = document.getElementById('btn-next');
-    const btnSkip = document.getElementById('btn-skip');
-    const btnSubmit = document.getElementById('btn-submit');
-    const quizForm = document.getElementById('quiz-form');
+        const el = {
+            questionContainer: document.getElementById('question-container'),
+            qTypeBadge: document.getElementById('q-type-badge'),
+            currentQNum: document.getElementById('current-q-num'),
+            totalQNum: document.getElementById('total-q-num'),
+            progressFill: document.getElementById('progress-fill'),
+            timerDisplay: document.getElementById('timer-display'),
+            quizTimer: document.getElementById('quiz-timer'),
+            btnPrev: document.getElementById('btn-prev'),
+            btnNext: document.getElementById('btn-next'),
+            btnSkip: document.getElementById('btn-skip'),
+            btnSubmit: document.getElementById('btn-submit'),
+            form: document.getElementById('quiz-form')
+        };
 
-    // Initialize
-    if (questions.length === 0) {
-        questionContainer.innerHTML = '<p class="text-center text-muted">No hay preguntas disponibles.</p>';
-        return;
-    }
+        const QuizEngine = {
+            init() {
+                if (questions.length === 0) {
+                    el.questionContainer.innerHTML = '<p class="text-center text-muted">No hay preguntas disponibles.</p>';
+                    return;
+                }
+                el.totalQNum.innerText = questions.length;
+                this.loadQuestion(0);
 
-    totalQEl.textContent = questions.length;
+                if (config.timeLimitInfo > 0) {
+                    el.quizTimer.style.display = 'flex';
+                    this.startTimer();
+                } else {
+                    el.quizTimer.style.display = 'none';
+                }
 
-    // Shuffle if needed
-    if (config.randomize) {
-        for (let i = questions.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [questions[i], questions[j]] = [questions[j], questions[i]];
-        }}
+                el.btnNext.addEventListener('click', () => this.nextQuestion());
+                el.btnPrev.addEventListener('click', () => this.prevQuestion());
+                el.btnSkip.addEventListener('click', () => this.nextQuestion());
+                el.btnSubmit.addEventListener('click', () => this.submitQuiz());
 
-    renderQuestion(currentQuestionIndex);
-    updateProgress();
-    startTimer();
+                window.onbeforeunload = (e) => {
+                    if (!isSubmitting) {
+                        e.preventDefault();
+                        e.returnValue = '';
+                    }
+                };
+            },
 
-    // Events
-    btnNext.addEventListener('click', handleNext);
-    btnPrev.addEventListener('click', handlePrev);
-    btnSkip.addEventListener('click', handleSkip);
-    btnSubmit.addEventListener('click', () => handleSubmit(false));
+            startTimer() {
+                this.updateTimerDisplay();
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    this.updateTimerDisplay();
+                    if (timeRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        this.submitQuiz(true);
+                    }
+                    if (timeRemaining <= 60) el.quizTimer.classList.add('warning');
+                }, 1000);
+            },
 
-    function renderQuestion(index) {
-        const q = questions[index];
-        qNumEl.textContent = index + 1;
+            updateTimerDisplay() {
+                const m = Math.floor(timeRemaining / 60);
+                const s = timeRemaining % 60;
+                el.timerDisplay.innerText = m.toString().padStart(2, '0') + ':' + s.toString().padStart(2, '0');
+            },
 
-        // Update Badge
-        if (q.question_type === 'single') {
-            typeBadgeEl.textContent = 'Selección Única';
-            typeBadgeEl.className = 'type-badge radio';
-        } else if (q.question_type === 'multiple') {
-            typeBadgeEl.textContent = 'Selección Múltiple';
-            typeBadgeEl.className = 'type-badge checkbox';
-        } else if (q.question_type === 'text_short') {
-            typeBadgeEl.textContent = 'Respuesta Corta';
-            typeBadgeEl.className = 'type-badge';
-        } else if (q.question_type === 'text_long') {
-            typeBadgeEl.textContent = 'Desarrollo';
-            typeBadgeEl.className = 'type-badge';
-        } else {
-            typeBadgeEl.textContent = 'Texto';
-            typeBadgeEl.className = 'type-badge';
-        }
+            loadQuestion(index) {
+                currentQuestionIndex = index;
+                const q = questions[index];
+                el.currentQNum.innerText = index + 1;
+                el.progressFill.style.width = ((index + 1) / questions.length * 100) + '%';
 
-        // Render Content
-        let html = `
-            <div class="question-text">${q.text}</div>
-            ${q.points ? `<div class="question-points">${q.points} Puntos</div>` : ''}
-            `;
+                const typeLabels = {
+                    'single': 'Selección Única',
+                    'multiple': 'Selección Múltiple',
+                    'true_false': 'Verdadero o Falso',
+                    'fill_in_the_blank': 'Completar Espacio',
+                    'short_answer': 'Respuesta Corta',
+                    'open_ended': 'Ensayo/Abierta'
+                };
+                el.qTypeBadge.innerText = typeLabels[q.question_type] || 'Pregunta';
 
-        // Description if exists
-        if (q.description) {
-            html += `<div class="question-desc">${q.description}</div>`;
-        }
+                this.renderQuestionHTML(q);
+                this.updateButtons();
+            },
 
-        // Answers Area
-        html += `<div class="answers-list">`;
+            renderQuestionHTML(q) {
+                let html = '<div class="q-text">' + q.text + '</div>';
+                if (q.description) html += '<div class="q-desc">' + q.description + '</div>';
+                html += '<div class="question-points">' + q.points + ' Punto/s</div>';
 
-        // Check existing answer
-        const savedAns = userAnswers[q.id] || null;
-
-        if (q.question_type === 'single') {
-            q.answers.forEach(ans => {
-                const isChecked = (savedAns && savedAns.value == ans.id) ? 'checked' : '';
-                html += `
-                    <div class="answer-option">
-                        <label>
-                            <input type="radio" name="question_${q.id}" value="${ans.id}" ${isChecked} onchange="saveAnswer(${q.id}, 'single', this.value)">
-                            <div class="answer-label">
-                                <div class="answer-marker"></div>
-                                <span>${ans.text}</span>
-                            </div>
-                        </label>
-                    </div>
-                `;
-            });
-        } else if (q.question_type === 'multiple') {
-            q.answers.forEach(ans => {
-                // savedAns.value might be array [1, 2]
-                const isChecked = (savedAns && savedAns.value.includes(ans.id.toString())) ? 'checked' : '';
-                html += `
-                    <div class="answer-option">
-                        <label>
-                            <input type="checkbox" name="question_${q.id}[]" value="${ans.id}" ${isChecked} onchange="saveAnswer(${q.id}, 'multiple', this)">
-                            <div class="answer-label">
-                                <div class="answer-marker"></div>
-                                <span>${ans.text}</span>
-                            </div>
-                        </label>
-                    </div>
-                `;
-            });
-        } else if (q.question_type === 'text_short') {
-            const val = savedAns ? savedAns.value : '';
-            html += `
-                 <textarea class="text-answer-input short" placeholder="Escribe tu respuesta aquí..." oninput="saveAnswer(${q.id}, 'text', this.value)">${val}</textarea>
-                 `;
-        } else if (q.question_type === 'text_long') {
-            const val = savedAns ? savedAns.value : '';
-            html += `
-                 <textarea class="text-answer-input open" placeholder="Escribe tu respuesta detallada aquí..." oninput="saveAnswer(${q.id}, 'text', this.value)">${val}</textarea>
-                 `;
-        }
-
-        html += `</div>`;
-        questionContainer.innerHTML = html;
-
-        // Buttons state
-        btnPrev.style.display = (index === 0) ? 'none' : 'inline-flex';
-
-        if (index === questions.length - 1) {
-            btnNext.style.display = 'none';
-            btnSubmit.style.display = 'inline-flex';
-            btnSkip.style.display = 'none'; // Can't skip last one implies finish? or just allow skip
-        } else {
-            btnNext.style.display = 'inline-flex';
-            btnSubmit.style.display = 'none';
-            btnSkip.style.display = 'inline-flex';
-        }}
-
-    window.saveAnswer = function (qId, type, val) {
-        if (!userAnswers[qId]) userAnswers[qId] = { type: type, value: null };
-
-        if (type === 'single' || type === 'text') {
-            userAnswers[qId].value = val;
-        } else if (type === 'multiple') {
-            // val is the input element
-            const input = val;
-            let current = userAnswers[qId].value || [];
-            // convert to string for consistency
-            const v = input.value.toString();
-            if (input.checked) {
-                if (!current.includes(v)) current.push(v);
-            } else {
-                current = current.filter(x => x !== v);
-            }
-            userAnswers[qId].value = current;
-        }};
-
-    function handleNext() {
-        if (currentQuestionIndex < questions.length - 1) {
-            currentQuestionIndex++;
-            renderQuestion(currentQuestionIndex);
-            updateProgress();
-        }}
-
-    function handlePrev() {
-        if (currentQuestionIndex > 0) {
-            currentQuestionIndex--;
-            renderQuestion(currentQuestionIndex);
-            updateProgress();
-        }}
-
-    function handleSkip() {
-        // Just go next without validation?
-        handleNext();
-    }
-
-    function startTimer() {
-        if (config.timeLimitInfo <= 0) {
-            // No timer
-            timerContainer.style.display = 'none';
-            return;
-        }
-
-        updateTimerDisplay();
-        timerInterval = setInterval(() => {
-            timeRemaining--;
-            if (timeRemaining <= 0) {
-                clearInterval(timerInterval);
-                clearInterval(timerInterval);
-                handleSubmit(true); // Force submit
-            } else {
-                updateTimerDisplay();
-            }}, 1000);
-    }
-
-    function updateTimerDisplay() {
-        const minutes = Math.floor(timeRemaining / 60);
-        const seconds = timeRemaining % 60;
-        timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-
-        if (timeRemaining < 60) {
-            timerContainer.classList.add('warning');
-        }}
-
-    function updateProgress() {
-        const pct = ((currentQuestionIndex + 1) / questions.length) * 100;
-        progressBarFill.style.width = `${pct}%`;
-    }
-
-    function handleSubmit(force = false) {
-        if (force) {
-            doSubmit();
-            return;
-        }
-
-        // Get accent color for button
-        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--course-accent').trim() || '#ef4444';
-
-        Swal.fire({
-            title: '¿Terminar Cuestionario?',
-            text: "¿Estás seguro de que deseas finalizar tu intento? No podrás cambiar tus respuestas.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: accentColor,
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Sí, terminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                doSubmit();
-            }});
-    }
-
-    function doSubmit() {
-        isSubmitting = true;
-        window.quizCompleted = true;
-        // Build form data from userAnswers
-        // We need to inject inputs into the form before submitting
-        // because standard form submission expects name="question_ID"
-
-        // Allow 'text' inputs to just be there (they are inside form)
-        // But 'radio' and 'checkbox' are re-rendered, so if we navigated away, they might not be in DOM?
-        // Actually, we are re-rendering innerHTML of #question-container, so only CURRENT question inputs exist in DOM.
-        // WE MUST RECREATE ALL HIDDEN INPUTS for the full submission!
-
-        // Clear container to avoid duplicates
-        const hiddenContainer = document.createElement('div');
-        hiddenContainer.style.display = 'none';
-
-        for (const [qId, data] of Object.entries(userAnswers)) {
-            if (data.type === 'single') {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = `question_${qId}`;
-                input.value = data.value;
-                hiddenContainer.appendChild(input);
-            } else if (data.type === 'multiple') {
-                // data.value is array
-                if (Array.isArray(data.value)) {
-                    data.value.forEach(v => {
-                        const input = document.createElement('input');
-                        input.type = 'hidden';
-                        input.name = `question_${qId}[]`;
-                        input.value = v;
-                        hiddenContainer.appendChild(input);
+                if (['single', 'multiple', 'true_false'].includes(q.question_type)) {
+                    html += '<div style="display:flex; flex-direction:column; gap:4px;">';
+                    const type = q.question_type === 'multiple' ? 'checkbox' : 'radio';
+                    q.answers.forEach(ans => {
+                        const checked = this.isSelected(q.id, ans.id) ? 'checked' : '';
+                        html += '<div class="answer-option"><label style="width:100%; display:block; cursor:pointer;"><input type="' + type + '" name="question_' + q.id + '" value="' + ans.id + '" ' + checked + ' style="display:none;" onchange="QuizEngine.saveAnswer(' + q.id + ', \'' + q.question_type + '\')"><div class="answer-label"><div class="answer-marker"></div><span>' + ans.text + '</span></div></label></div>';
                     });
-                }} else if (data.type === 'text') {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = `question_${qId}`;
-                input.value = data.value;
-                hiddenContainer.appendChild(input);
-            }}
+                    html += '</div>';
+                } else {
+                    const val = this.getValue(q.id);
+                    html += '<textarea class="form-control" placeholder="Escribe tu respuesta aquí..." style="padding:15px; border-radius:8px; font-size:1rem; min-height:120px; margin-bottom:20px; border: 1px solid #dee2e6;" oninput="QuizEngine.saveAnswer(' + q.id + ', \'' + q.question_type + '\', this.value)">' + val + '</textarea>';
+                }
+                el.questionContainer.innerHTML = html;
+            },
 
-        quizForm.appendChild(hiddenContainer);
-        quizForm.submit();
-    }
+            isSelected(qId, ansId) {
+                const ans = userAnswers[qId];
+                if (!ans) return false;
+                return Array.isArray(ans.value) ? ans.value.includes(ansId.toString()) : ans.value == ansId;
+            },
 
+            getValue(qId) { return userAnswers[qId] ? userAnswers[qId].value : ''; },
 
-    // --- Abandonment / Navigation Protection (SweetAlert2) ---
-    let isSubmitting = false;
+            saveAnswer(qId, type, val) {
+                if (!userAnswers[qId]) userAnswers[qId] = { type };
+                if (type === 'multiple') {
+                    const selected = Array.from(document.querySelectorAll('input[name="question_' + qId + '"]:checked')).map(cb => cb.value);
+                    userAnswers[qId].value = selected;
+                } else if (['single', 'true_false'].includes(type)) {
+                    const radio = document.querySelector('input[name="question_' + qId + '"]:checked');
+                    userAnswers[qId].value = radio ? radio.value : null;
+                } else {
+                    userAnswers[qId].value = val;
+                }
+                this.updateButtons();
+            },
 
-    // 1. Native beforeunload for TAB CLOSE / REFRESH only
-    // Browsers require a native dialog here, we cannot use SweetAlert for beforeunload.
-    // However, we can try to save state.
-    window.addEventListener('beforeunload', (e) => {
-        if (!isSubmitting && !window.quizCompleted) {
-            // We cannot prevent default with custom UI. 
-            // We just set the return value to trigger the browser's generic "Are you sure?"
-            e.preventDefault();
-            e.returnValue = '';
-        }});
+            updateButtons() {
+                const isLast = currentQuestionIndex === questions.length - 1;
+                const hasAns = userAnswers[questions[currentQuestionIndex].id] &&
+                    (Array.isArray(userAnswers[questions[currentQuestionIndex].id].value) ?
+                        userAnswers[questions[currentQuestionIndex].id].value.length > 0 :
+                        !!userAnswers[questions[currentQuestionIndex].id].value);
 
-    // 2. Internal Link Interception (Sidebar, Back Button, etc.)
-    // This is where we can use SweetAlert!
-    document.addEventListener('click', (e) => {
-        const link = e.target.closest('a');
-        if (link && !isSubmitting && !window.quizCompleted) {
-            const href = link.getAttribute('href');
+                el.btnPrev.style.display = currentQuestionIndex === 0 ? 'none' : 'inline-flex';
+                el.btnNext.style.display = isLast ? 'none' : 'inline-flex';
+                el.btnSubmit.style.display = isLast ? 'inline-flex' : 'none';
+                el.btnSkip.style.display = (isLast || hasAns) ? 'none' : 'inline-block';
+                el.btnNext.disabled = !hasAns;
+            },
 
-            // Ignore hash links or blank links
-            if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+            nextQuestion() { if (currentQuestionIndex < questions.length - 1) this.loadQuestion(currentQuestionIndex + 1); },
+            prevQuestion() { if (currentQuestionIndex > 0) this.loadQuestion(currentQuestionIndex - 1); },
 
-            // Ignore new tabs
-            if (link.target === '_blank') return;
+            submitQuiz(force = false) {
+                if (force) { this.doSubmit(); return; }
+                Swal.fire({
+                    title: '¿Terminar Cuestionario?',
+                    text: "¿Deseas finalizar el intento ahora?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--course-accent').trim(),
+                    confirmButtonText: 'Sí, finalizar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => { if (result.isConfirmed) this.doSubmit(); });
+            },
 
-            e.preventDefault(); // Stop navigation
+            doSubmit() {
+                isSubmitting = true;
+                window.onbeforeunload = null;
+                const container = document.createElement('div');
+                container.style.display = 'none';
+                for (const [qId, data] of Object.entries(userAnswers)) {
+                    if (Array.isArray(data.value)) {
+                        data.value.forEach(v => {
+                            const input = document.createElement('input');
+                            input.type = 'hidden'; input.name = 'question_' + qId + '[]'; input.value = v;
+                            container.appendChild(input);
+                        });
+                    } else if (data.value) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden'; input.name = 'question_' + qId; input.value = data.value;
+                        container.appendChild(input);
+                    }
+                }
+                el.form.appendChild(container);
+                el.form.submit();
+            }
+        };
 
-            Swal.fire({
-                title: '¿Abandonar Cuestionario?',
-                text: "Si sales ahora, se cerrará tu intento y se calculará tu puntaje hasta este punto. ¿Estás seguro?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#ef4444',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Sí, salir y terminar',
-                cancelButtonText: 'Cancelar, seguir aquí',
-                background: '#fff',
-                color: '#333'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // User chose to leave. We submit the form with a flag.
-                    isSubmitting = true;
-                    window.quizCompleted = true; // prevent beforeunload
+        window.QuizEngine = QuizEngine;
+        QuizEngine.init();
 
-                    // Create a hidden input to signal "abandoned"
-                    const input = document.createElement('input');
-                    input.type = 'hidden';
-                    input.name = 'force_submit';
-                    input.value = 'true';
-                    quizForm.appendChild(input);
-
-                    // We submit. The server should redirect us to results.
-                    // Ideally we would redirect to the *target link* after submission,
-                    // but that requires AJAX submission + manual redirect.
-                    // For robustness, let's stick to standard form submit which goes to Results.
-                    // The user will be "out" of the quiz, which is what they wanted.
-                    quizForm.submit();
-                }});
-        }});
-
-    // Handle Unload for edge cases (closing browser) - attempt background save
-    window.addEventListener('unload', () => {
-        if (!isSubmitting && !window.quizCompleted) {
-            const formData = new FormData(quizForm);
-            navigator.sendBeacon(window.location.href, formData);
-        }});
-
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (link && !isSubmitting) {
+                const href = link.getAttribute('href');
+                if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+                e.preventDefault();
+                Swal.fire({
+                    title: '¿Abandonar?',
+                    text: "Si sales ahora, se enviará tu intento automáticamente.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ef4444',
+                    confirmButtonText: 'Salir y Enviar',
+                    cancelButtonText: 'Seguir aquí'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden'; input.name = 'force_submit'; input.value = 'true';
+                        el.form.appendChild(input);
+                        QuizEngine.doSubmit();
+                    }
+                });
+            }
+        });
     });
 </script>
 {% endblock %}
