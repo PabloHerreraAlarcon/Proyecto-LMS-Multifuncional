@@ -116,6 +116,16 @@
         visibility: visible;
         transform: translateX(-10px);
     }
+
+    /* Hide Global Navbar */
+    nav.navbar {
+        display: none !important;
+    }
+
+    /* Remove top margin from main container */
+    body>div.container-fluid.mt-4 {
+        margin-top: 0 !important;
+    }
 </style>
 {% endblock %}
 
@@ -128,7 +138,8 @@
         <!-- Main Content Area -->
         <div class="col-md-9 p-0 bg-white" style="min-height: 100vh;">
             <!-- Top Bar (Navigation Back + Complete Button) -->
-            <div class="d-flex justify-content-between align-items-center p-3 bg-dark text-white">
+            <div class="d-flex justify-content-between align-items-center p-3 bg-dark text-white sticky-top"
+                style="z-index: 1000; top: 0;">
                 <a href="{% url 'courses:detail' course.slug %}" class="text-white text-decoration-none">
                     <i class="fas fa-arrow-left"></i> Volver al Curso
                 </a>
@@ -178,6 +189,11 @@
                     {% else %}
                     <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Completado</span>
                     {% endif %}
+                    <!-- Exit Button -->
+                    <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-light btn-sm"
+                        title="Salir de la lección">
+                        <i class="fas fa-times"></i> <span class="d-none d-sm-inline">Salir</span>
+                    </a>
                 </div>
             </div>
 
