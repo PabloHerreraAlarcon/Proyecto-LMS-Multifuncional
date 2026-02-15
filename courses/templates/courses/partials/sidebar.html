@@ -2,22 +2,26 @@
     .lesson-item.active .text-muted {
         color: rgba(255, 255, 255, 0.8) !important;
     }
+
     /* Ensure icon container is rigid */
     .icon-container {
-        width: 28px; 
-        text-align: center; 
-        display: flex; 
+        width: 28px;
+        text-align: center;
+        display: flex;
         justify-content: center;
-        margin-top: 2px; /* Precision offset for 0.9rem text */
+        margin-top: 2px;
+        /* Precision offset for 0.9rem text */
         flex-shrink: 0;
     }
+
     .lesson-icon {
-        font-size: 1.0rem; /* Reduced from 1.1rem */
+        font-size: 1.0rem;
+        /* Reduced from 1.1rem */
     }
 </style>
-<div class="bg-white border-end vh-100 overflow-auto d-none d-md-block"
-    style="position: sticky; top: 0; z-index: 100; width: 400px; min-width: 400px;">
-    <div class="p-3">
+<div class="bg-white border-end vh-100 d-none d-md-block"
+    style="position: sticky; top: 0; z-index: 100; width: 400px; min-width: 400px; overflow-y: scroll;">
+    <div class="p-3 bg-white border-bottom" style="position: sticky; top: 0; z-index: 1020;">
         <h5 style="font-size: 1.1rem; font-weight: 700;">{{ course.title }}</h5>
         <div class="progress mb-3" style="height: 5px;">
             <div class="progress-bar bg-success" role="progressbar" style="width: {{ user_progress|default:0 }}%;"
@@ -32,8 +36,8 @@
         <div class="accordion-item border-0 mb-1">
             <h2 class="accordion-header" id="headingSide{{ module.id }}">
                 <button class="accordion-button {% if current_lesson.module.id != module.id %}collapsed{% endif %} py-2"
-                    style="background-color: #f7f9fa; font-weight: 600; color: #333; font-size: 0.9rem;"
-                    type="button" data-bs-toggle="collapse" data-bs-target="#collapseSide{{ module.id }}">
+                    style="background-color: #f7f9fa; font-weight: 600; color: #333; font-size: 0.9rem;" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#collapseSide{{ module.id }}">
                     {{ module.title }}
                 </button>
             </h2>
@@ -59,7 +63,8 @@
                         <div class="flex-grow-1">
                             <div class="d-flex justify-content-between align-items-start">
                                 <span class="lh-sm" style="font-size: 0.9rem;">{{ lesson.title }}</span>
-                                {% if lesson.duration %}<span class="text-muted ms-2 text-nowrap" style="font-size: 0.75rem; margin-top: 2px;">{{ lesson.duration }}</span>{% endif %}
+                                {% if lesson.duration %}<span class="text-muted ms-2 text-nowrap"
+                                    style="font-size: 0.75rem; margin-top: 2px;">{{ lesson.duration }}</span>{% endif %}
                             </div>
                         </div>
 
