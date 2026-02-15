@@ -41,6 +41,19 @@ class CourseAdmin(nested_admin.NestedModelAdmin):
     list_display = ['title', 'instructor', 'created_at']
     prepopulated_fields = {"slug": ("title",)}
     inlines = [ModuleInline]
+    fieldsets = (
+        (None, {
+            'fields': ('title', 'slug', 'description', 'instructor', 'is_sequential')
+        }),
+        ('Configuración de Video', {
+            'fields': ('min_video_percentage', 'is_video_strict'),
+            'classes': ('collapse',),
+        }),
+        ('Personalización de Diseño', {
+            'fields': ('color_nav_bg', 'color_text', 'color_accent'),
+            'description': "Seleccione los colores para la navegación y elementos visuales del curso.",
+        }),
+    )
 
 class LessonAdmin(admin.ModelAdmin):
     list_display = ['title', 'module', 'type', 'order']

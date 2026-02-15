@@ -17,6 +17,23 @@ class Course(models.Model):
         default=True, 
         help_text="Obligar al usuario a ver el video sin adelantar."
     )
+
+    # --- Color Palette Fields ---
+    color_nav_bg = models.CharField(
+        max_length=7, 
+        default="#1f2937", 
+        help_text="Color de fondo para la navegación y cabeceras (Hex)."
+    )
+    color_text = models.CharField(
+        max_length=7, 
+        default="#ffffff", 
+        help_text="Color del texto principal en áreas coloreadas (Hex)."
+    )
+    color_accent = models.CharField(
+        max_length=7, 
+        default="#ef4444", 
+        help_text="Color para énfasis, botones y estados activos (Hex)."
+    )
     
     def __str__(self):
         return self.title

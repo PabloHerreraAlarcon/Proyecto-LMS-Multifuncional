@@ -25,6 +25,20 @@
         .navbar-brand img {
             height: 40px;
         }
+
+        /* SweetAlert2 Overrides for a balanced UI per user request */
+        div:where(.swal2-container) div:where(.swal2-popup) {
+            font-size: 0.95rem !important;
+            /* Slightly Larger */
+            width: 30em !important;
+            /* Increased width */
+            padding: 1.5em !important;
+            /* More breathing room */
+        }
+
+        div:where(.swal2-container) .swal2-title {
+            font-size: 1.4em !important;
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>

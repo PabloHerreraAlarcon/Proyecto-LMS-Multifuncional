@@ -1,6 +1,66 @@
 <style>
+    /* Sidebar specific overrides using course variables */
+    .sidebar-container {
+        background-color: var(--course-nav-bg) !important;
+        color: var(--course-text) !important;
+    }
+
+    .sidebar-header {
+        background-color: var(--course-nav-bg) !important;
+        color: var(--course-text) !important;
+        border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* Module Headers */
+    .accordion-button {
+        background-color: rgba(0, 0, 0, 0.05) !important;
+        /* Slight darken */
+        color: var(--course-text) !important;
+    }
+
+    .accordion-button:not(.collapsed) {
+        background-color: rgba(0, 0, 0, 0.1) !important;
+        color: var(--course-text) !important;
+        box-shadow: none;
+    }
+
+    .accordion-button::after {
+        /* Filter to make arrow match text color approximately */
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    /* Lesson Items */
+    .list-group-item {
+        background-color: var(--course-nav-bg) !important;
+        color: var(--course-text) !important;
+        border: none !important;
+    }
+
+    .list-group-item:hover {
+        background-color: rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .list-group-item.active {
+        background-color: var(--course-accent) !important;
+        color: #fff !important;
+    }
+
     .lesson-item.active .text-muted {
         color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    /* Scrollbar Styling for webkit */
+    .sidebar-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .sidebar-container::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .sidebar-container::-webkit-scrollbar-thumb {
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
     }
 
     /* Ensure icon container is rigid */
@@ -18,13 +78,19 @@
         font-size: 1.0rem;
         /* Reduced from 1.1rem */
     }
+
+    /* Muted text in sidebar should be slightly transparent version of main text */
+    .sidebar-container .text-muted {
+        color: var(--course-text) !important;
+        opacity: 0.7;
+    }
 </style>
-<div class="bg-white border-end vh-100 d-none d-md-block"
+<div class="border-end vh-100 d-none d-md-block sidebar-container"
     style="position: sticky; top: 0; z-index: 100; width: 400px; min-width: 400px; overflow-y: scroll;">
-    <div class="p-3 bg-white border-bottom" style="position: sticky; top: 0; z-index: 1020;">
+    <div class="p-3 border-bottom sidebar-header" style="position: sticky; top: 0; z-index: 1020;">
         <h5 style="font-size: 1.1rem; font-weight: 700;">{{ course.title }}</h5>
-        <div class="progress mb-3" style="height: 5px;">
-            <div class="progress-bar bg-success" role="progressbar" style="width: {{ user_progress|default:0 }}%;"
+        <div class="progress mb-3" style="height: 5px; background-color: rgba(255,255,255,0.2);">
+            <div class="progress-bar themed-accent-bg" role="progressbar" style="width: {{ user_progress|default:0 }}%;"
                 aria-valuenow="{{ user_progress|default:0 }}" aria-valuemin="0" aria-valuemax="100"
                 id="sidebar-progress-bar"></div>
         </div>
@@ -33,11 +99,11 @@
 
     <div class="accordion" id="accordionSidebar">
         {% for module in modules %}
-        <div class="accordion-item border-0 mb-1">
+        <div class="accordion-item border-0 mb-1" style="background-color: transparent;">
             <h2 class="accordion-header" id="headingSide{{ module.id }}">
                 <button class="accordion-button {% if current_lesson.module.id != module.id %}collapsed{% endif %} py-2"
-                    style="background-color: #f7f9fa; font-weight: 600; color: #333; font-size: 0.9rem;" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#collapseSide{{ module.id }}">
+                    style="font-weight: 600; font-size: 0.9rem;" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#collapseSide{{ module.id }}">
                     {{ module.title }}
                 </button>
             </h2>
@@ -47,7 +113,7 @@
                 <div class="list-group list-group-flush">
                     {% for lesson in module.lessons.all %}
                     <a href="{% if not lesson.is_locked %}{% url 'courses:lesson_detail' course.slug lesson.id %}{% else %}#{% endif %}"
-                        class="list-group-item list-group-item-action {% if current_lesson.id == lesson.id %}active{% endif %} border-0 d-flex align-items-start py-2 lesson-item {% if lesson.is_locked %}text-muted{% endif %}"
+                        class="list-group-item list-group-item-action {% if current_lesson.id == lesson.id %}active{% endif %} d-flex align-items-start py-2 lesson-item {% if lesson.is_locked %}text-muted{% endif %}"
                         data-lesson-id="{{ lesson.id }}">
 
                         <div class="me-2 icon-container">
@@ -72,7 +138,8 @@
                             {% if lesson.is_locked %}
                             <i class="fas fa-lock fa-fw text-muted lesson-icon" title="Bloqueado"></i>
                             {% elif lesson.is_completed_status %}
-                            <i class="fas fa-check-circle fa-fw text-success lesson-icon"></i>
+                            <i class="fas fa-check-circle fa-fw text-success lesson-icon"
+                                style="color: var(--course-accent) !important;"></i>
                             {% else %}
                             <i class="far fa-circle fa-fw text-muted lesson-icon"></i>
                             {% endif %}

@@ -5,9 +5,50 @@
 <link rel="stylesheet" href="/static/css/player.css">
 <style>
     /* Custom layout for Tutor LMS style */
+    :root {
+        --course-nav-bg: {{ course.color_nav_bg|default:"#1f2937" }}
+
+        ;
+
+        --course-text: {{ course.color_text|default:"#ffffff" }}
+
+        ;
+
+        --course-accent: {{ course.color_accent|default:"#ef4444" }}
+
+        ;
+    }
+
     .lesson-content-wrapper {
         max-width: 900px;
         margin: 0 auto;
+        color: #212529 !important;
+        /* Keep content text dark by default */
+    }
+
+    /* Override Sidebar & Navbar colors */
+    .themed-nav-bg {
+        background-color: var(--course-nav-bg) !important;
+        color: var(--course-text) !important;
+    }
+
+    .themed-accent-bg {
+        background-color: var(--course-accent) !important;
+        color: white !important;
+    }
+
+    .themed-accent-text {
+        color: var(--course-accent) !important;
+    }
+
+    .themed-btn-accent {
+        background-color: var(--course-accent) !important;
+        border-color: var(--course-accent) !important;
+        color: white !important;
+    }
+
+    .themed-btn-accent:hover {
+        opacity: 0.9;
     }
 
     .video-section {
@@ -138,14 +179,14 @@
         <!-- Main Content Area -->
         <div class="col p-0 bg-white" style="min-height: 100vh;">
             <!-- Top Bar (Navigation Back + Complete Button) -->
-            <div class="d-flex justify-content-between align-items-center p-3 bg-dark text-white sticky-top"
+            <div class="d-flex justify-content-between align-items-center p-3 sticky-top themed-nav-bg"
                 style="z-index: 1000; top: 0;">
                 <div class="d-flex align-items-center">
                     <h6 class="m-0 ms-3 text-white fw-bold" style="font-size: 0.95rem;">{{ current_lesson.title }}</h6>
                 </div>
                 <div class="d-flex align-items-center gap-3">
                     <!-- Progress Percentage -->
-                    <span class="badge bg-primary" id="course-progress-badge">
+                    <span class="badge themed-accent-bg" id="course-progress-badge">
                         {{ user_progress|default:0 }}% Completado
                     </span>
 
@@ -273,27 +314,28 @@
                     <div class="d-flex justify-content-center my-5">
                         <div class="card border-0 shadow-lg p-5 text-center" style="max-width: 600px; width: 100%;">
                             {% if attempt.passed %}
-                            <div class="text-success mb-4">
-                                <i class="fas fa-check-circle fa-5x"></i>
+                            <div class="text-success mb-3">
+                                <i class="fas fa-check-circle fa-4x"></i>
                             </div>
-                            <h1 class="card-title text-success">¡Aprobado!</h1>
+                            <h3 class="card-title text-success fw-bold">¡Aprobado!</h3>
                             {% else %}
-                            <div class="text-danger mb-4">
-                                <i class="fas fa-times-circle fa-5x"></i>
+                            <div class="text-danger mb-3">
+                                <i class="fas fa-times-circle fa-4x"></i>
                             </div>
-                            <h1 class="card-title text-danger">Reprobado</h1>
+                            <h3 class="card-title text-danger fw-bold">Reprobado</h3>
                             {% endif %}
 
-                            <h2 class="display-1 fw-bold my-4">{{ attempt.score }}%</h2>
+                            <h2 class="display-3 fw-bold my-3">{{ attempt.score }}%</h2>
 
-                            <p class="lead text-muted mb-4">
-                                Obtuviste una calificación de <strong>{{ attempt.score }}%</strong>.
+                            <p class="text-muted mb-4" style="font-size: 1.1rem; line-height: 1.6;">
+                                Obtuviste una calificación de <strong>{{ attempt.score }}%</strong>.<br>
                                 Se requiere un <strong>{{ current_lesson.quiz.pass_mark }}%</strong> para aprobar.
                             </p>
 
                             <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
                                 <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
-                                    class="btn btn-primary btn-lg px-4">Reintentar Cuestionario</a>
+                                    class="btn btn-primary px-4 py-2 themed-btn-accent"
+                                    style="border:none; font-size: 1rem;">Reintentar Cuestionario</a>
                             </div>
                         </div>
                     </div>
@@ -301,7 +343,7 @@
                     <!-- Show Start Quiz Card -->
                     <div class="d-flex justify-content-center my-5">
                         <div class="card border-0 shadow-sm p-5 text-center" style="max-width: 600px; width: 100%;">
-                            <h3 class="mb-4">{{ current_lesson.quiz.title }}</h3>
+                            <h4 class="mb-4 fw-bold">{{ current_lesson.quiz.title }}</h4>
 
                             {% if current_lesson.quiz.description %}
                             <div class="card-text text-muted mb-4 text-start">
@@ -313,8 +355,7 @@
                                 <div>
                                     <small class="text-muted d-block text-uppercase"
                                         style="letter-spacing: 1px;">Preguntas</small>
-                                    <span class="fw-bold fs-5">
-                                        {% if current_lesson.quiz.max_questions > 0 and current_lesson.quiz.max_questions < current_lesson.quiz.questions.count %}{{ current_lesson.quiz.max_questions }}{% else %}{{ current_lesson.quiz.questions.count }}{% endif %} </span>
+                                    <span class="fw-bold fs-5">{% if current_lesson.quiz.max_questions > 0 and current_lesson.quiz.max_questions < current_lesson.quiz.questions.count %}{{ current_lesson.quiz.max_questions }}{% else %}{{ current_lesson.quiz.questions.count }}{% endif %}</span>
                                 </div>
                                 <div>
                                     <small class="text-muted d-block text-uppercase"
@@ -324,8 +365,8 @@
                             </div>
 
                             <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
-                                class="btn btn-primary btn-lg px-5 py-2"
-                                style="background-color: #007bff; border: none; border-radius: 4px;">
+                                class="btn btn-primary px-5 py-2 themed-btn-accent"
+                                style="border: none; border-radius: 4px; font-size: 1rem;">
                                 Iniciar Cuestionario
                             </a>
                         </div>
@@ -335,10 +376,11 @@
                     <!-- Previous Attempts -->
                     {% if previous_attempts %}
                     <div class="mt-5">
-                        <h4>Intentos Anteriores</h4>
+                        <h4 class="mb-4">Intentos Anteriores</h4>
                         <div class="list-group">
                             {% for prev_attempt in previous_attempts %}
-                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div class="list-group-item d-flex justify-content-between align-items-center bg-white text-dark shadow-sm mb-2 border"
+                                style="background-color: #fff !important; color: #212529 !important;">
                                 <div>
                                     Fecha: {{ prev_attempt.timestamp|date:"d/m/Y H:i" }}
                                 </div>
@@ -366,19 +408,20 @@
                     {% endif %} <!-- End of is_locked check -->
 
                     <!-- Action Buttons -->
-                    <div class="mt-5 d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
                         {% if previous_lesson %}
                         <a href="{% url 'courses:lesson_detail' course.slug previous_lesson.id %}"
-                            class="btn btn-outline-dark">Anterior</a>
+                            class="btn btn-outline-secondary">Anterior</a>
                         {% else %}
-                        <button class="btn btn-outline-secondary" disabled>Anterior</button>
+                        <div></div>
                         {% endif %}
 
                         {% if next_lesson %}
                         <a href="{% url 'courses:lesson_detail' course.slug next_lesson.id %}"
-                            class="btn btn-success">Siguiente Lección <i class="fas fa-chevron-right"></i></a>
+                            class="btn themed-btn-accent">Siguiente Lección <i class="fas fa-chevron-right"></i></a>
                         {% else %}
-                        <a href="{% url 'courses:detail' course.slug %}" class="btn btn-primary">Finalizar Curso</a>
+                        <a href="{% url 'courses:detail' course.slug %}" class="btn themed-btn-accent">Finalizar
+                            Curso</a>
                         {% endif %}
                     </div>
                 </div>
@@ -417,8 +460,7 @@
                 window.warningTimeout = setTimeout(() => {
                     warning.classList.remove('show');
                 }, 3000);
-            }
-        }
+            }}
 
         console.log(`[PlayerDEBUG] Prov: ${vProv}, Strict: ${isStrict}, Comp: ${isComp}, Req: ${mPerc}%`);
 
@@ -437,14 +479,20 @@
                 curtain.classList.add('hidden');
                 if (player) {
                     player.play();
-                }
-            });
+                }});
         }
 
         // Init Plyr with EXPLICIT YouTube control blocking
         const player = new Plyr('#player', {
             controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'fullscreen'],
             settings: ['captions', 'quality', 'speed', 'loop'],
+            quality: {
+                default: 1080,
+                // YouTube might ignore these, but we suggest them to Plyr
+                options: [4320, 2880, 2160, 1440, 1080, 720, 576, 480, 360, 240],
+                forced: true,
+                onChange: (e) => console.log(`[PlayerDEBUG] Quality changed to: ${e}`)
+            },
             clickToPlay: false,  // We handle clicks via the shield/curtain
             speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
             youtube: {
@@ -456,7 +504,9 @@
                 controls: 0,  // CRITICAL: Disable YouTube controls
                 disablekb: 1, // Disable keyboard controls
                 fs: 0,        // Disable fullscreen button
-                playsinline: 1
+                playsinline: 1,
+                // Attempting to force highres via vq parameter (internal Plyr behavior varies)
+                vq: 'hd1080'
             },
             poster: posterUrl,
             listeners: {
@@ -473,19 +523,16 @@
                             e.preventDefault();
                             showTutorToast();
                             return false;
-                        }
-                    }
+                        }}
                     return true;
-                }
-            }
+                }}
         });
 
         // Ensure curtain hides if player starts by other means
         player.on('playing', () => {
             if (curtain && !curtain.classList.contains('hidden')) {
                 curtain.classList.add('hidden');
-            }
-        });
+            }});
 
         // Global reference for listeners
         let videoIframe = null;
@@ -553,8 +600,7 @@
                     player.currentTime = maxW;
                     console.log(`[PlayerDEBUG] Restored progression to ${maxW}`);
                 }, 1000);
-            }
-        });
+            }});
 
         // Restore Config
         if (localStorage.getItem('plyr_speed')) player.speed = parseFloat(localStorage.getItem('plyr_speed'));
@@ -577,8 +623,7 @@
                 maxW = ct;
                 if (!isComp) {
                     localStorage.setItem(sKey, maxW.toFixed(2));
-                }
-            }
+                }}
 
             // Re-enforce iframe blocking
             if (videoIframe && videoIframe.style.pointerEvents !== 'none') {
@@ -600,10 +645,8 @@
                         if (tt) tt.dispose();
                         wrap.removeAttribute('title');
                         wrap.removeAttribute('data-bs-toggle');
-                    }
-                }
-            }
-        });
+                    }}
+            }});
 
         // Backup Seek Block (Event Layer)
         player.on('seeking', () => {
@@ -611,8 +654,7 @@
                 if (player.currentTime > maxW + 2) {
                     player.currentTime = maxW;
                     showTutorToast();
-                }
-            }
+                }}
         });
 
         // AUTO-COMPLETE & ADVANCE ON END
@@ -638,16 +680,14 @@
                         window.toggleLessonCompletion(btn).catch(err => {
                             console.error('[PlayerDEBUG] Auto-completion failed:', err);
                         });
-                    }
-                } else {
+                    }} else {
                     Swal.fire({
                         title: 'Atención',
                         text: `Debes ver al menos el ${mPerc}% del video para completar.`,
                         icon: 'warning',
                         confirmButtonText: 'Entendido'
                     });
-                }
-            }
+                }}
         });
     });
 </script>

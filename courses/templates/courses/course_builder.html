@@ -31,6 +31,9 @@
                 <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-secondary">
                     <i class="fas fa-eye"></i> View Course
                 </a>
+                <button class="btn btn-outline-dark me-2" @click="openAppearanceModal">
+                    <i class="fas fa-palette"></i> Apariencia
+                </button>
                 <button class="btn btn-primary" @click="addModule">
                     <i class="fas fa-plus"></i> Apply New Module
                 </button>
@@ -210,6 +213,52 @@
             </div>
         </div>
 
+    </div>
+
+    <!-- Appearance Modal -->
+    <div class="modal fade" id="appearanceModal" tabindex="-1" ref="appearanceModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-palette me-2"></i>Personalizar Colores</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Color de Barra de Navegación</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="color" class="form-control form-control-color" v-model="course.color_nav_bg"
+                                title="Elige un color">
+                            <input type="text" class="form-control" v-model="course.color_nav_bg">
+                        </div>
+                        <small class="text-muted">Fondo de la barra superior y lateral.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Color de Texto (Sobre fondo oscuro)</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="color" class="form-control form-control-color" v-model="course.color_text"
+                                title="Elige un color">
+                            <input type="text" class="form-control" v-model="course.color_text">
+                        </div>
+                        <small class="text-muted">Texto en la barra de navegación.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Color de Acento / Botones</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="color" class="form-control form-control-color" v-model="course.color_accent"
+                                title="Elige un color">
+                            <input type="text" class="form-control" v-model="course.color_accent">
+                        </div>
+                        <small class="text-muted">Botones principales y destacados.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary"
+                        @click="updateSettings(); appearanceModal.hide()">Guardar Cambios</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Quiz Editor Modal -->
@@ -474,6 +523,7 @@
                 currentLesson: {},
                 currentModuleId: null, // For adding new lesson
                 lessonModal: null,
+                appearanceModal: null,
                 // Quiz Editor
                 quizEditorModal: null,
                 quizData: {},
@@ -499,6 +549,11 @@
             const quizModalEl = this.$refs.quizEditorModal;
             if (quizModalEl && window.bootstrap) {
                 this.quizEditorModal = new bootstrap.Modal(quizModalEl);
+            }
+            // Appearance Modal
+            const appModalEl = this.$refs.appearanceModal;
+            if (appModalEl && window.bootstrap) {
+                this.appearanceModal = new bootstrap.Modal(appModalEl);
             }
         },
         methods: {
@@ -681,7 +736,10 @@
                         body: JSON.stringify({
                             is_sequential: this.course.is_sequential,
                             min_video_percentage: this.course.min_video_percentage,
-                            is_video_strict: this.course.is_video_strict
+                            is_video_strict: this.course.is_video_strict,
+                            color_nav_bg: this.course.color_nav_bg,
+                            color_text: this.course.color_text,
+                            color_accent: this.course.color_accent
                         })
                     });
                     if (!res.ok) throw new Error("Failed");
@@ -698,6 +756,18 @@
             formatDate(dateStr) {
                 if (!dateStr) return '';
                 return new Date(dateStr).toLocaleString();
+            },
+
+            openAppearanceModal() {
+                if (this.appearanceModal) {
+                    this.appearanceModal.show();
+                } else {
+                    const el = this.$refs.appearanceModal;
+                    if (el && window.bootstrap) {
+                        this.appearanceModal = new bootstrap.Modal(el);
+                        this.appearanceModal.show();
+                    }
+                }
             },
 
             // ===== QUIZ EDITOR =====
@@ -936,7 +1006,7 @@
                                 prevEditor.remove();
                             }
                         }
-                        
+
                         this.editingQuestionIndex = index;
                         // Wait for Vue to render the textarea before initializing TinyMCE
                         this.$nextTick(() => {

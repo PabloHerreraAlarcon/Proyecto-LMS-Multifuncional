@@ -47,7 +47,10 @@ class CourseBuilderDataView(StaffRequiredMixin, View):
                 'slug': course.slug,
                 'is_sequential': course.is_sequential,
                 'min_video_percentage': course.min_video_percentage,
-                'is_video_strict': course.is_video_strict
+                'is_video_strict': course.is_video_strict,
+                'color_nav_bg': course.color_nav_bg,
+                'color_text': course.color_text,
+                'color_accent': course.color_accent
             },
             'modules': modules
         })
@@ -225,6 +228,13 @@ class CourseSettingsUpdateView(StaffRequiredMixin, View):
             
         if 'is_video_strict' in data:
             course.is_video_strict = data['is_video_strict']
+
+        if 'color_nav_bg' in data:
+            course.color_nav_bg = data['color_nav_bg']
+        if 'color_text' in data:
+            course.color_text = data['color_text']
+        if 'color_accent' in data:
+            course.color_accent = data['color_accent']
 
         course.save()
         return JsonResponse({'status': 'success'})
