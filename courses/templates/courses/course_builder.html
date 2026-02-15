@@ -224,6 +224,34 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    <!-- Predefined Palettes Section -->
+                    <div class="mb-4">
+                        <label class="form-label d-block fw-bold mb-2"> <i class="fas fa-swatchbook me-1"></i> Paletas
+                            Predefinidas</label>
+                        <div class="row g-2">
+                            <div class="col-6 col-md-4" v-for="p in palettes" :key="p.name">
+                                <div class="card h-100 palette-card shadow-sm" @click="applyPalette(p)"
+                                    :class="{'active': course.color_nav_bg === p.nav && course.color_accent === p.accent}">
+                                    <div class="card-body p-2 text-center">
+                                        <div class="d-flex w-100 mb-2 rounded overflow-hidden border"
+                                            style="height: 24px;">
+                                            <div :style="{background: p.nav, width: '40%'}" title="Navegación"></div>
+                                            <div :style="{background: p.text, width: '20%'}" title="Texto"></div>
+                                            <div :style="{background: p.accent, width: '40%'}" title="Acento"></div>
+                                        </div>
+                                        <small class="d-block text-truncate fw-medium" style="font-size: 0.8rem;">[[
+                                            p.name ]]</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <label class="form-label d-block fw-bold mb-3"> <i class="fas fa-sliders-h me-1"></i> Ajustes
+                        Manuales</label>
+
                     <div class="mb-3">
                         <label class="form-label">Color de Barra de Navegación</label>
                         <div class="d-flex align-items-center gap-2">
@@ -498,6 +526,23 @@
     .tox-statusbar__branding {
         display: none !important;
     }
+
+    /* Palette Cards */
+    .palette-card {
+        cursor: pointer;
+        transition: transform 0.2s, border-color 0.2s;
+        border: 2px solid transparent;
+    }
+
+    .palette-card:hover {
+        transform: translateY(-2px);
+        border-color: #dee2e6;
+    }
+
+    .palette-card.active {
+        border-color: #0d6efd !important;
+        background-color: #f8f9fa;
+    }
 </style>
 {% endblock %}
 
@@ -528,7 +573,27 @@
                 quizEditorModal: null,
                 quizData: {},
                 editingQuestionIndex: null,
+                quizData: {},
+                editingQuestionIndex: null,
                 tinyMceInitialized: false,
+                // Palettes Data
+                palettes: [
+                    { name: 'Clásico (Dark)', nav: '#1f2937', text: '#ffffff', accent: '#ef4444' },
+                    { name: 'Océano (Blue)', nav: '#0f172a', text: '#e2e8f0', accent: '#3b82f6' },
+                    { name: 'Bosque (Green)', nav: '#14532d', text: '#f0fdf4', accent: '#22c55e' },
+                    { name: 'Elegante (Purple)', nav: '#581c87', text: '#fae8ff', accent: '#d8b4fe' },
+                    { name: 'Midnight (Gold)', nav: '#000000', text: '#ffffff', accent: '#fbbf24' },
+                    { name: 'Corporativo (Navy)', nav: '#1e3a8a', text: '#ffffff', accent: '#0ea5e9' },
+                    { name: 'Sunset (Orange)', nav: '#7c2d12', text: '#fff7ed', accent: '#f97316' },
+                    { name: 'Cherry (Pink)', nav: '#831843', text: '#fff1f2', accent: '#ec4899' },
+                    { name: 'Minimal (Gray)', nav: '#343a40', text: '#f8f9fa', accent: '#6c757d' },
+                    // Light Palettes
+                    { name: 'Clean White', nav: '#ffffff', text: '#1f2937', accent: '#3b82f6' },
+                    { name: 'Soft Gray', nav: '#f8f9fa', text: '#212529', accent: '#6c757d' },
+                    { name: 'Warm Paper', nav: '#fff7ed', text: '#431407', accent: '#ea580c' },
+                    { name: 'Sky Blue', nav: '#f0f9ff', text: '#0c4a6e', accent: '#0ea5e9' },
+                    { name: 'Mint Fresh', nav: '#f0fdf4', text: '#14532d', accent: '#16a34a' },
+                ],
             }
         },
         mounted() {
@@ -768,6 +833,12 @@
                         this.appearanceModal.show();
                     }
                 }
+            },
+
+            applyPalette(p) {
+                this.course.color_nav_bg = p.nav;
+                this.course.color_text = p.text;
+                this.course.color_accent = p.accent;
             },
 
             // ===== QUIZ EDITOR =====

@@ -201,9 +201,11 @@
         <div class="col p-0 bg-white" style="min-height: 100vh;">
             <!-- Top Bar (Navigation Back + Complete Button) -->
             <div class="d-flex justify-content-between align-items-center p-3 sticky-top themed-nav-bg"
-                style="z-index: 1000; top: 0;">
+                style="z-index: 1000; top: 0; color: var(--course-text) !important;">
                 <div class="d-flex align-items-center">
-                    <h6 class="m-0 ms-3 text-white fw-bold" style="font-size: 0.95rem;">{{ current_lesson.title }}</h6>
+                    <h6 v-pre class="m-0 ms-3 fw-bold"
+                        style="font-size: 0.95rem; color: var(--course-text) !important;">{{ current_lesson.title }}
+                    </h6>
                 </div>
                 <div class="d-flex align-items-center gap-3">
                     <!-- Progress Percentage -->
@@ -225,7 +227,8 @@
                     <span class="d-inline-block" tabindex="0" id="complete-btn-wrapper" data-bs-toggle="tooltip"
                         data-bs-placement="bottom"
                         title="Mira al menos el {{ course.min_video_percentage }}% para completar la lección.">
-                        <button id="complete-btn" class="btn btn-sm btn-outline-light complete-button"
+                        <button id="complete-btn" class="btn btn-sm complete-button"
+                            style="border-color: var(--course-text); color: var(--course-text);"
                             data-lesson-id="{{ current_lesson.id }}" data-completed="false"
                             data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}"
                             disabled style="pointer-events: none;">
@@ -234,15 +237,14 @@
                         </button>
                     </span>
                     {% else %}
-                    <!-- Normal Version -->
-                    <span class="d-inline-block" tabindex="0" id="complete-btn-wrapper">
-                        <button id="complete-btn" class="btn btn-sm btn-outline-light complete-button"
-                            data-lesson-id="{{ current_lesson.id }}" data-completed="false"
-                            data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}">
-                            <i class="fas fa-check-circle me-1"></i>
-                            <span id="complete-btn-text">Marcar como Completado</span>
-                        </button>
-                    </span>
+                    <!-- Standard Button -->
+                    <button id="complete-btn" class="btn btn-sm complete-button"
+                        style="border-color: var(--course-text); color: var(--course-text);"
+                        data-lesson-id="{{ current_lesson.id }}" data-completed="false"
+                        data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}">
+                        <i class="fas fa-check-circle me-1"></i>
+                        <span id="complete-btn-text">Marcar como Completado</span>
+                    </button>
                     {% endif %}
 
                     {% endif %}
@@ -251,7 +253,8 @@
                     <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Completado</span>
                     {% endif %}
                     <!-- Exit Button -->
-                    <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-light btn-sm"
+                    <a href="{% url 'courses:detail' course.slug %}" class="btn btn-sm"
+                        style="color: var(--course-text) !important; border-color: var(--course-text) !important;"
                         title="Salir de la lección">
                         <i class="fas fa-times"></i> <span class="d-none d-sm-inline">Salir</span>
                     </a>

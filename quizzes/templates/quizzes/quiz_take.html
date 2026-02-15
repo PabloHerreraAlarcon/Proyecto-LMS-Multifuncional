@@ -343,13 +343,15 @@
         <!-- Main Area -->
         <div class="col p-0 bg-white quiz-content-area">
             <!-- Top Bar -->
-            <div class="d-flex justify-content-between align-items-center sticky-top themed-top-bar">
-                <a href="{% if current_lesson %}{% url 'courses:lesson_detail' course.slug current_lesson.id %}{% else %}{% url 'courses:detail' course.slug %}{% endif %}"
-                    class="text-decoration-none"
-                    style="color: inherit !important; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
-                    <i class="fas fa-arrow-left"></i> Volver a la Lección
-                </a>
-                <h6 class="m-0 d-none d-sm-block" style="font-weight:600; font-size:1rem;">{{ quiz.title }}</h6>
+            <div class="d-flex justify-content-between align-items-center sticky-top themed-top-bar"
+                style="z-index: 1020; min-height: 60px; color: var(--course-text) !important;">
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'courses:lesson_detail' course.slug quiz.id %}" class="me-3"
+                        style="color: var(--course-text) !important;">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                    <h5 v-pre class="m-0 fw-bold" style="color: var(--course-text) !important;">{{ quiz.title }}</h5>
+                </div>
                 <div class="d-flex align-items-center gap-3">
                     <span class="badge themed-accent-bg" style="font-weight:500; font-size:0.8rem;">
                         {{ user_progress|default:0 }}% Completado
