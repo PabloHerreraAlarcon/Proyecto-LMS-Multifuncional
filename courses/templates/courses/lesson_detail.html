@@ -74,7 +74,7 @@
     }
 
     .video-section {
-        background-color: #000 !important;
+        background-color: #fff !important;
         width: 100%;
         display: flex;
         justify-content: center;
@@ -87,6 +87,7 @@
         width: 100%;
         max-width: 100%;
         aspect-ratio: 16 / 9;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .output_wrapper #player {
@@ -117,7 +118,7 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background-color: #000;
+        background-color: #fff;
         background-size: cover;
         background-position: center;
         z-index: 10;
@@ -190,12 +191,44 @@
     body>div.container-fluid.mt-4 {
         margin-top: 0 !important;
     }
+
+    /* Immersive Mode / Sidebar Toggle */
+    #main-layout-row.sidebar-collapsed .sidebar-container {
+        margin-left: -400px !important;
+    }
+
+    #main-layout-row.sidebar-collapsed .output_wrapper {
+        max-width: 1280px !important;
+        margin: 0 auto;
+    }
+
+    #main-layout-row {
+        /* Removed overflow-x: hidden to allow sticky children to work correctly */
+    }
+
+    #open-sidebar-btn.d-none {
+        display: none !important;
+    }
+
+    #open-sidebar-btn {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+
+    #open-sidebar-btn:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid p-0">
-    <div class="row g-0">
+    <div class="row g-0" id="main-layout-row">
         <!-- Sidebar Navigation (Modules & Lessons) -->
         {% include 'courses/partials/sidebar.html' %}
 
@@ -205,7 +238,11 @@
             <div class="d-flex justify-content-between align-items-center p-3 sticky-top themed-nav-bg"
                 style="z-index: 1000; top: 0; color: var(--course-text) !important; border-bottom: 1px solid var(--course-border) !important;">
                 <div class="d-flex align-items-center">
-                    <h6 v-pre class="m-0 ms-3 fw-bold"
+                    <button id="open-sidebar-btn" class="btn btn-sm p-0 border-0 me-2 d-none"
+                        style="color: inherit; opacity: 0.8;" title="Mostrar Menú">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                    <h6 v-pre class="m-0 ms-2 fw-bold"
                         style="font-size: 0.95rem; color: var(--course-text) !important;">{{ current_lesson.title }}
                     </h6>
                 </div>
@@ -487,6 +524,39 @@
             if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
             if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
             if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
+        })();
+
+        // Sidebar Toggle Logic
+        (function () {
+            const mainRow = document.getElementById('main-layout-row');
+            const openBtn = document.getElementById('open-sidebar-btn');
+            const closeBtn = document.getElementById('close-sidebar-btn');
+
+            if (!mainRow || !openBtn || !closeBtn) return;
+
+            const updateUI = (collapsed) => {
+                if (collapsed) {
+                    mainRow.classList.add('sidebar-collapsed');
+                    openBtn.classList.remove('d-none');
+                } else {
+                    mainRow.classList.remove('sidebar-collapsed');
+                    openBtn.classList.add('d-none');
+                }
+            };
+
+            // Initialize from sessionStorage (defaults to open on new tabs/sessions)
+            const isCollapsed = sessionStorage.getItem('sidebar-collapsed') === 'true';
+            updateUI(isCollapsed);
+
+            openBtn.addEventListener('click', () => {
+                sessionStorage.setItem('sidebar-collapsed', 'false');
+                updateUI(false);
+            });
+
+            closeBtn.addEventListener('click', () => {
+                sessionStorage.setItem('sidebar-collapsed', 'true');
+                updateUI(true);
+            });
         })();
 
         // Init tooltips

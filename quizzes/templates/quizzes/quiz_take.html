@@ -333,13 +333,40 @@
         background-color: var(--course-accent) !important;
         color: #fff !important;
     }
+
+    /* Immersive Mode / Sidebar Toggle */
+    #main-layout-row.sidebar-collapsed .sidebar-container {
+        margin-left: -400px !important;
+    }
+
+    #main-layout-row {
+        /* Removed overflow-x: hidden to allow sticky children to work correctly */
+    }
+
+    #open-sidebar-btn.d-none {
+        display: none !important;
+    }
+
+    #open-sidebar-btn {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+
+    #open-sidebar-btn:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
 </style>
 
 <!-- Data Container -->
 <div id="questions-data" style="display:none !important;">{{ questions_json|safe }}</div>
 
 <div class="container-fluid quiz-layout-wrapper">
-    <div class="row g-0">
+    <div class="row g-0" id="main-layout-row">
         <!-- Sidebar -->
         {% include 'courses/partials/sidebar.html' %}
 
@@ -349,11 +376,16 @@
             <div class="d-flex justify-content-between align-items-center sticky-top themed-top-bar"
                 style="z-index: 1020; min-height: 60px; color: var(--course-text) !important;">
                 <div class="d-flex align-items-center">
-                    <a href="{% url 'courses:lesson_detail' course.slug quiz.id %}" class="me-3"
+                    <button id="open-sidebar-btn" class="btn btn-sm p-0 border-0 me-2 d-none"
+                        style="color: inherit; opacity: 0.8;" title="Mostrar Menú">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                    <a href="{% url 'courses:lesson_detail' course.slug quiz.id %}" class="me-2"
                         style="color: var(--course-text) !important;">
                         <i class="fas fa-arrow-left"></i>
                     </a>
-                    <h5 v-pre class="m-0 fw-bold" style="color: var(--course-text) !important;">{{ quiz.title }}</h5>
+                    <h5 v-pre class="m-0 fw-bold" style="color: var(--course-text) !important; font-size: 1.1rem;">
+                        {{ quiz.title }}</h5>
                 </div>
                 <div class="d-flex align-items-center gap-3">
                     <span class="badge themed-accent-bg" style="font-weight:500; font-size:0.8rem;">
@@ -427,7 +459,6 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        // Robustness maintained: Theme Logic
         (function () {
             const navBg = "{{ course.color_nav_bg }}";
             const txtColor = "{{ course.color_text }}";
@@ -440,6 +471,38 @@
             if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
             if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
             if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
+        })();
+
+        // Sidebar Toggle Logic
+        (function () {
+            const mainRow = document.getElementById('main-layout-row');
+            const openBtn = document.getElementById('open-sidebar-btn');
+            const closeBtn = document.getElementById('close-sidebar-btn');
+
+            if (!mainRow || !openBtn || !closeBtn) return;
+
+            const updateUI = (collapsed) => {
+                if (collapsed) {
+                    mainRow.classList.add('sidebar-collapsed');
+                    openBtn.classList.remove('d-none');
+                } else {
+                    mainRow.classList.remove('sidebar-collapsed');
+                    openBtn.classList.add('d-none');
+                }
+            };
+
+            const isCollapsed = sessionStorage.getItem('sidebar-collapsed') === 'true';
+            updateUI(isCollapsed);
+
+            openBtn.addEventListener('click', () => {
+                sessionStorage.setItem('sidebar-collapsed', 'false');
+                updateUI(false);
+            });
+
+            closeBtn.addEventListener('click', () => {
+                sessionStorage.setItem('sidebar-collapsed', 'true');
+                updateUI(true);
+            });
         })();
 
         const questionsRaw = document.getElementById('questions-data').textContent;
