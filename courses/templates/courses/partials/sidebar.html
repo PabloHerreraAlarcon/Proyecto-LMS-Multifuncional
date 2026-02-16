@@ -103,17 +103,17 @@
 </style>
 <div class="border-end vh-100 d-none d-md-block sidebar-container"
     style="position: sticky; top: 0; z-index: 100; width: 400px; min-width: 400px; overflow-y: auto; overflow-x: hidden !important; scrollbar-gutter: stable; transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1); align-self: flex-start; backface-visibility: hidden; transform: translate3d(0,0,0); contain: paint;">
-    <div class="p-3 border-bottom sidebar-header d-flex justify-content-between align-items-center"
-        style="position: sticky; top: 0; z-index: 1020;">
-        <h5 style="font-size: 1.1rem; font-weight: 700; margin: 0;">{{ course.title }}</h5>
-        <button id="close-sidebar-btn" class="btn btn-sm p-0 border-0"
-            style="color: inherit; opacity: 0.8; transition: opacity 0.2s;" title="Ocultar Menú">
-            <i class="fas fa-arrow-left fa-lg"></i>
-        </button>
-    </div>
-    <div id="sidebar-collapsible-content">
-        <div class="progress mb-3"
-            style="height: 5px; background-color: rgba(255,255,255,0.2); margin-top: 1rem; margin-left: 1rem; margin-right: 1rem;">
+    <div class="border-bottom sidebar-header"
+        style="position: sticky; top: 0; z-index: 1020; background-color: var(--course-nav-bg) !important;">
+        <div class="p-3 d-flex justify-content-between align-items-center">
+            <h5 style="font-size: 1.1rem; font-weight: 700; margin: 0;">{{ course.title }}</h5>
+            <button id="close-sidebar-btn" class="btn btn-sm p-0 border-0"
+                style="color: inherit; opacity: 0.8; transition: opacity 0.2s;" title="Ocultar Menú">
+                <i class="fas fa-arrow-left fa-lg"></i>
+            </button>
+        </div>
+        <div class="progress mb-2"
+            style="height: 5px; background-color: rgba(255,255,255,0.2); margin-left: 1rem; margin-right: 1rem;">
             <div class="progress-bar themed-accent-bg" role="progressbar" style="width: {{ user_progress|default:0 }}%;"
                 aria-valuenow="{{ user_progress|default:0 }}" aria-valuemin="0" aria-valuemax="100"
                 id="sidebar-progress-bar"></div>
@@ -121,6 +121,8 @@
         <div class="px-3 pb-3">
             <small class="text-muted" id="sidebar-progress-text">Tu progreso: {{ user_progress|default:0 }}%</small>
         </div>
+    </div>
+    <div id="sidebar-collapsible-content">
 
         <div class="accordion pb-5" id="accordionSidebar">
             {% for module in modules %}
