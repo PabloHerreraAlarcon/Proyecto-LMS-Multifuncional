@@ -24,4 +24,5 @@ urlpatterns = [
     path('api/lesson/<int:lesson_id>/delete/', api.LessonDeleteView.as_view(), name='api_lesson_delete'),
     
     path('api/reorder/', api.ReorderView.as_view(), name='api_reorder'),
+    path('api/chat/', api.CourseChatView.as_view(), name='api_course_chat'),
 ]

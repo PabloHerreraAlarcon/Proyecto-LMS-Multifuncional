@@ -169,7 +169,16 @@ class LessonDetailView(View):
             'video_provider': video_provider,
             'show_video_requirement': show_video_requirement,
         }
-        return render(request, 'courses/lesson_detail.html', context)
+
+        # --- Dynamic Question Count Logic (Bypassing Template Parser Issues) ---
+        if lesson.type == 'quiz' and lesson.quiz:
+            q_count = lesson.quiz.questions.count()
+            d_count = q_count
+            if lesson.quiz.max_questions and 0 < lesson.quiz.max_questions < q_count:
+                d_count = lesson.quiz.max_questions
+            context['display_questions_count'] = d_count
+
+        return render(request, 'courses/lesson_detail_v3.html', context)
 
 
 from django.http import JsonResponse

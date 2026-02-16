@@ -189,6 +189,15 @@
                             <textarea class="form-control" rows="4" v-model="currentLesson.content"></textarea>
                         </div>
 
+                        <div class="mb-3" v-if="currentLesson.type === 'video'">
+                            <label class="form-label text-primary fw-bold"><i class="fas fa-closed-captioning me-1"></i>
+                                Video Transcript</label>
+                            <textarea class="form-control bg-light" rows="10" v-model="currentLesson.transcript"
+                                placeholder="Paste subtitles from Premiere (TXT/SRT) or a transcript here..."></textarea>
+                            <small class="text-muted">The AI will use this transcript to answer precise questions about
+                                the video content.</small>
+                        </div>
+
                         <hr>
                         <h6 class="text-primary"><i class="fas fa-lock me-2"></i>Content Drip Settings</h6>
                         <div class="row">
@@ -771,7 +780,7 @@
                 } else {
                     this.currentLesson = {
                         title: '', type: 'video', video_url: '', content: '',
-                        release_date: '', days_after_enrollment: 0
+                        transcript: '', release_date: '', days_after_enrollment: 0
                     };
                 }
                 this.lessonModal.show();

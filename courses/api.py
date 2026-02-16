@@ -32,6 +32,7 @@ class CourseBuilderDataView(StaffRequiredMixin, View):
                     'release_date': lesson.release_date.strftime('%Y-%m-%dT%H:%M') if lesson.release_date else None,
                     'days_after_enrollment': lesson.days_after_enrollment,
                     'quiz_id': lesson.quiz_id,
+                    'transcript': lesson.transcript,
                 })
             modules.append({
                 'id': module.id,
@@ -110,6 +111,7 @@ class LessonCreateView(StaffRequiredMixin, View):
             type=data.get('type', 'article'),
             video_url=data.get('video_url', ''),
             content=data.get('content', ''),
+            transcript=data.get('transcript', ''),
             days_after_enrollment=data.get('days_after_enrollment', None)
         )
         # Handle release_date
@@ -143,6 +145,7 @@ class LessonCreateView(StaffRequiredMixin, View):
             'release_date': lesson.release_date.strftime('%Y-%m-%dT%H:%M') if lesson.release_date else None,
             'days_after_enrollment': lesson.days_after_enrollment,
             'quiz_id': lesson.quiz_id,
+            'transcript': lesson.transcript,
         })
 
 @method_decorator(csrf_exempt, name='dispatch')
@@ -155,6 +158,7 @@ class LessonUpdateView(StaffRequiredMixin, View):
         if 'type' in data: lesson.type = data['type']
         if 'video_url' in data: lesson.video_url = data['video_url']
         if 'content' in data: lesson.content = data['content']
+        if 'transcript' in data: lesson.transcript = data['transcript']
         if 'days_after_enrollment' in data: 
             # Handle empty string or None
             val = data['days_after_enrollment']
@@ -244,3 +248,40 @@ class CourseSettingsUpdateView(StaffRequiredMixin, View):
 
         course.save()
         return JsonResponse({'status': 'success'})
+
+from .ai_service import AIService
+
+@method_decorator(csrf_exempt, name='dispatch')
+class CourseChatView(LoginRequiredMixin, View):
+    def post(self, request):
+        data = json.loads(request.body)
+        user_message = data.get('message')
+        lesson_id = data.get('lesson_id')
+        
+        if not user_message or not lesson_id:
+            return JsonResponse({'error': 'Message and Lesson ID are required'}, status=400)
+            
+        lesson = get_object_or_404(Lesson, id=lesson_id)
+        course = lesson.module.course
+        
+        # Extract context
+        # Priorizamos: Transcripción > Contenido > Descripción del curso
+        context_parts = []
+        if lesson.transcript:
+            context_parts.append(f"TRANSCRIPCIÓN DEL VIDEO:\n{lesson.transcript}")
+        if lesson.content:
+            context_parts.append(f"CONTENIDO DE LA LECCIÓN:\n{lesson.content}")
+        if not context_parts:
+            context_parts.append(f"DESCRIPCIÓN GENERAL DEL CURSO:\n{course.description}")
+            
+        context_content = "\n\n".join(context_parts)
+        
+        ai_service = AIService()
+        response = ai_service.get_response(
+            user_message=user_message,
+            context_title=lesson.title,
+            context_content=context_content,
+            tutor_name=course.tutor_name
+        )
+        
+        return JsonResponse({'response': response})

@@ -1,0 +1,1081 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<!-- Plyr / Presto Player Custom Styles -->
+<link rel="stylesheet" href="/static/css/player.css">
+<style>
+    /* Custom layout for Tutor LMS style */
+    :root {
+        /* Neutral Defaults (Clean White Style) */
+        --course-nav-bg: #ffffff;
+        --course-text: #1f2937;
+        --course-accent: #3b82f6;
+        --course-border: #e2e8f0;
+        --course-hover: #f8fafc;
+        --plyr-color-main: var(--course-accent, #3b82f6);
+    }
+
+    /* Reset base.html container margins for Immersive View */
+    body>.container-fluid.mt-4 {
+        margin-top: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .lesson-content-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        color: #212529 !important;
+    }
+
+    /* Override Sidebar & Navbar colors with robust fallbacks */
+    .themed-nav-bg {
+        background-color: var(--course-nav-bg, #1f2937) !important;
+        color: var(--course-text, #ffffff) !important;
+    }
+
+    .themed-accent-bg {
+        background-color: var(--course-accent, #ef4444) !important;
+        color: white !important;
+    }
+
+    .themed-accent-text {
+        color: var(--course-accent, #ef4444) !important;
+    }
+
+    .themed-btn-accent {
+        background-color: var(--course-accent, #ef4444) !important;
+        border-color: var(--course-accent, #ef4444) !important;
+        color: white !important;
+    }
+
+    .themed-btn-accent:hover {
+        opacity: 0.9;
+    }
+
+    /* Additional Plyr Theme Overrides */
+    .plyr--full-ui input[type=range] {
+        color: var(--course-accent) !important;
+    }
+
+    .plyr__control--overlaid {
+        background: var(--course-accent) !important;
+        opacity: 0.9;
+    }
+
+    .plyr__control--pressed,
+    .plyr__control:hover {
+        background: var(--course-accent) !important;
+        color: white !important;
+    }
+
+    .plyr__menu__container [role=menuitemradio][aria-checked=true]::before {
+        background: var(--course-accent) !important;
+    }
+
+    .video-section {
+        background-color: #fff !important;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        min-height: 400px;
+    }
+
+    /* Video wrapper styling */
+    .output_wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        aspect-ratio: 16 / 9;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .output_wrapper #player {
+        width: 100%;
+        height: 100%;
+    }
+
+    .content-section {
+        background-color: #fff !important;
+        width: 100%;
+        color: #212529 !important;
+    }
+
+    /* Fix for large images in content */
+    .lesson-content-wrapper img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 20px auto;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        display: block;
+    }
+
+    /* Presto-style Curtain Overlay */
+    .presto-curtain {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #fff;
+        background-size: cover;
+        background-position: center;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.8s ease, visibility 0.8s;
+        cursor: pointer;
+    }
+
+    .presto-curtain.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .presto-curtain .play-btn {
+        width: 80px;
+        height: 80px;
+        background: var(--course-accent);
+        opacity: 0.9;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 30px;
+        transition: transform 0.3s ease;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .presto-curtain:hover .play-btn {
+        transform: scale(1.1);
+    }
+
+    /* Seek Warning Overlay */
+    .plyr-warning {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.85);
+        border-left: 4px solid var(--course-accent);
+        color: #fff;
+        padding: 12px 20px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 500;
+        z-index: 100;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .plyr-warning.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-10px);
+    }
+
+    /* Hide Global Navbar */
+    nav.navbar {
+        display: none !important;
+    }
+
+    /* Remove top margin from main container */
+    body>div.container-fluid.mt-4 {
+        margin-top: 0 !important;
+    }
+
+    /* Immersive Mode / Sidebar Toggle */
+    #main-layout-row.sidebar-collapsed .sidebar-container {
+        margin-left: -400px !important;
+    }
+
+    #main-layout-row.sidebar-collapsed .output_wrapper {
+        max-width: 1280px !important;
+        margin: 0 auto;
+    }
+
+    #open-sidebar-btn.d-none {
+        display: none !important;
+    }
+
+    #open-sidebar-btn {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+
+    #open-sidebar-btn:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Interactive Transcript Styles */
+    .transcript-container {
+        max-height: 500px;
+        overflow-y: auto;
+        padding: 20px;
+        background: #fff;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        scroll-behavior: smooth;
+        position: relative;
+        /* CRITICAL for child offsetTop */
+    }
+
+    .transcript-line {
+        cursor: pointer;
+        padding: 8px 12px;
+        margin-bottom: 4px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        color: #475569;
+        font-size: 1.05rem;
+        line-height: 1.6;
+        display: block;
+    }
+
+    .transcript-line:hover {
+        background-color: #f1f5f9;
+        color: #1e293b;
+    }
+
+    .transcript-line.active {
+        background-color: #f1f5f9;
+        color: #334155;
+        font-weight: 600;
+        border-left: 4px solid #cbd5e1;
+        padding-left: 8px;
+    }
+
+    /* Scrollbar for transcript */
+    .transcript-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .transcript-container::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .transcript-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    .transcript-container::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0" id="main-layout-row">
+        <!-- Sidebar Navigation (Modules & Lessons) -->
+        {% include 'courses/partials/sidebar.html' %}
+
+        <!-- Main Content Area -->
+        <div class="col p-0 bg-white" style="min-height: 100vh;">
+            <!-- Top Bar (Navigation Back + Complete Button) -->
+            <div class="d-flex justify-content-between align-items-center p-3 sticky-top themed-nav-bg"
+                style="z-index: 1000; top: 0; color: var(--course-text) !important; border-bottom: 1px solid var(--course-border) !important;">
+                <div class="d-flex align-items-center">
+                    <button id="open-sidebar-btn" class="btn btn-sm p-0 border-0 me-2 d-none"
+                        style="color: inherit; opacity: 0.8;" title="Mostrar Menú">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                    <h6 v-pre class="m-0 ms-2 fw-bold"
+                        style="font-size: 0.95rem; color: var(--course-text) !important;">{{ current_lesson.title }}
+                    </h6>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Progress Percentage -->
+                    <span class="badge themed-accent-bg" id="course-progress-badge">
+                        {{ user_progress|default:0 }}% Completado
+                    </span>
+
+                    <!-- Mark as Complete Button -->
+                    {% if not current_lesson_completed %}
+
+                    {% if current_lesson.type == 'quiz' and course.is_sequential %}
+                    <!-- Hidde Mark as Complete for Quizzes in Sequential Mode -->
+                    <span class="badge bg-warning text-dark"><i class="fas fa-exclamation-triangle me-1"></i> Debes
+                        aprobar el cuestionario</span>
+                    {% else %}
+
+                    {% if show_video_requirement %}
+                    <!-- Version with Tooltip and Disabled State -->
+                    <span class="d-inline-block" tabindex="0" id="complete-btn-wrapper" data-bs-toggle="tooltip"
+                        data-bs-placement="bottom"
+                        title="Mira al menos el {{ course.min_video_percentage }}% para completar la lección.">
+                        <button id="complete-btn" class="btn btn-sm complete-button"
+                            style="border-color: var(--course-text); color: var(--course-text);"
+                            data-lesson-id="{{ current_lesson.id }}" data-completed="false"
+                            data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}"
+                            disabled style="pointer-events: none;">
+                            <i class="fas fa-check-circle me-1"></i>
+                            <span id="complete-btn-text">Marcar como Completado</span>
+                        </button>
+                    </span>
+                    {% else %}
+                    <!-- Standard Button -->
+                    <button id="complete-btn" class="btn btn-sm complete-button"
+                        style="border-color: var(--course-text); color: var(--course-text);"
+                        data-lesson-id="{{ current_lesson.id }}" data-completed="false"
+                        data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}">
+                        <i class="fas fa-check-circle me-1"></i>
+                        <span id="complete-btn-text">Marcar como Completado</span>
+                    </button>
+                    {% endif %}
+
+                    {% endif %}
+
+                    {% else %}
+                    <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Completado</span>
+                    {% endif %}
+                    <!-- Exit Button -->
+                    <a href="{% url 'courses:detail' course.slug %}" class="btn btn-sm"
+                        style="color: var(--course-text) !important; border-color: var(--course-text) !important;"
+                        title="Salir de la lección">
+                        <i class="fas fa-times"></i> <span class="d-none d-sm-inline">Salir</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- LOCK SCREEN -->
+            {% if is_locked %}
+            <div class="d-flex flex-column align-items-center justify-content-center p-5 text-center"
+                style="min-height: 400px;">
+                <div class="mb-4 text-muted">
+                    <i class="fas fa-lock fa-5x"></i>
+                </div>
+                <h2 class="fw-bold mb-3">Contenido Bloqueado</h2>
+                <p class="lead text-muted">{{ lock_message }}</p>
+                {% if lock_date %}
+                <div class="alert alert-warning mt-3">
+                    <i class="far fa-clock me-2"></i> Disponible: <strong>{{ lock_date|date:"l d F Y, H:i" }}</strong>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+
+            <!-- 1. VIDEO SECTION (Dark Background, Full Width) - Only show if lesson has video -->
+            {% if current_lesson.video_url %}
+            <div class="video-section">
+                {% if current_lesson.is_plyr_compatible %}
+                <!-- Plyr Player Container -->
+                <div class="output_wrapper w-100">
+                    {% if current_lesson.get_video_provider == 'youtube' %}
+                    <div id="player-container" class="position-relative" oncontextmenu="return false;">
+                        <!-- Custom Curtain Overlay -->
+                        <div id="video-curtain" class="presto-curtain">
+                            <div class="play-btn">
+                                <i class="fas fa-play"></i>
+                            </div>
+                        </div>
+                        <div id="player" data-plyr-provider="youtube"
+                            data-plyr-embed-id="{{ current_lesson.get_youtube_id }}">
+                        </div>
+                    </div>
+                    {% elif current_lesson.get_video_provider == 'vimeo' %}
+                    <div id="player" data-plyr-provider="vimeo" data-plyr-embed-id="{{ current_lesson.video_url }}">
+                    </div>
+                    {% endif %}
+
+
+                </div>
+                {% else %}
+                <!-- Generic Embed -->
+                <div class="w-100 output_wrapper">
+                    <div class="ratio ratio-16x9">
+                        <iframe src="{{ current_lesson.get_embed_url }}" title="Content" allowfullscreen></iframe>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- 2. CONTENT SECTION (White Background, Centered Content) -->
+            <div class="content-section py-5">
+                <div class="lesson-content-wrapper px-4">
+                    <!-- Tabs Header - Only show if video lesson with transcript -->
+                    {% if current_lesson.type == 'video' and current_lesson.transcript %}
+                    <ul class="nav nav-tabs mb-5 border-0" id="lessonTabs" role="tablist" style="gap: 20px;">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-bold px-0 border-0" id="general-tab" data-bs-toggle="tab"
+                                data-bs-target="#general" type="button" role="tab"
+                                style="background: transparent; color: inherit; border-bottom: 2px solid var(--course-accent) !important;">
+                                <i class="fas fa-info-circle me-1"></i> General
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold px-0 border-0" id="transcript-tab" data-bs-toggle="tab"
+                                data-bs-target="#transcript" type="button" role="tab"
+                                style="background: transparent; color: #64748b;">
+                                <i class="fas fa-closed-captioning me-1"></i> Transcripción
+                            </button>
+                        </li>
+                    </ul>
+                    {% endif %}
+
+                    <div class="tab-content" id="lessonTabContent">
+                        <!-- General Content Tab -->
+                        <div class="tab-pane fade show active" id="general" role="tabpanel">
+                            <!-- Content/Description -->
+                            {% if current_lesson.content %}
+                            <div class="mb-4 mt-2">
+
+
+                                <!-- Detailed Content -->
+                                <div>
+                                    {{ current_lesson.content|safe }}
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- Quiz Prompt (Tutor LMS Style) -->
+                            {% if current_lesson.type == 'quiz' %}
+
+                            <!-- Show Result if just completed -->
+                            {% if attempt %}
+                            <div class="d-flex justify-content-center my-5">
+                                <div class="card border-0 shadow-lg p-5 text-center"
+                                    style="max-width: 600px; width: 100%;">
+                                    {% if attempt.passed %}
+                                    <div class="text-success mb-3">
+                                        <i class="fas fa-check-circle fa-4x"></i>
+                                    </div>
+                                    <h3 class="card-title text-success fw-bold">¡Aprobado!</h3>
+                                    {% else %}
+                                    <div class="text-danger mb-3">
+                                        <i class="fas fa-times-circle fa-4x"></i>
+                                    </div>
+                                    <h3 class="card-title text-danger fw-bold">Reprobado</h3>
+                                    {% endif %}
+
+                                    <h2 class="display-3 fw-bold my-3">{{ attempt.score }}%</h2>
+
+                                    <p class="text-muted mb-4" style="font-size: 1.1rem; line-height: 1.6;">
+                                        Obtuviste una calificación de <strong>{{ attempt.score }}%</strong>.<br>
+                                        Se requiere un <strong>{{ current_lesson.quiz.pass_mark }}%</strong> para
+                                        aprobar.
+                                    </p>
+
+                                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                                        <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
+                                            class="btn btn-primary px-4 py-2 themed-btn-accent"
+                                            style="border:none; font-size: 1rem;">Reintentar Cuestionario</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <!-- Show Start Quiz Card -->
+                            <div class="d-flex justify-content-center my-5">
+                                <div class="card border-0 shadow-sm p-5 text-center"
+                                    style="max-width: 600px; width: 100%;">
+                                    <h4 class="mb-4 fw-bold">{{ current_lesson.quiz.title }}</h4>
+
+                                    {% if current_lesson.quiz.description %}
+                                    <div class="card-text text-muted mb-4 text-start">
+                                        {{ current_lesson.quiz.description|safe }}
+                                    </div>
+                                    {% endif %}
+
+                                    <div class="d-flex justify-content-center gap-5 mb-4 text-start">
+                                        <div>
+                                            <small class="text-muted d-block text-uppercase"
+                                                style="letter-spacing: 1px;">Preguntas</small>
+                                            <span class="fw-bold fs-5">{{ display_questions_count }}</span>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted d-block text-uppercase"
+                                                style="letter-spacing: 1px;">Aprobación</small>
+                                            <span class="fw-bold fs-5">{{ current_lesson.quiz.pass_mark }}%</span>
+                                        </div>
+                                    </div>
+
+                                    <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
+                                        class="btn btn-primary px-5 py-2 themed-btn-accent"
+                                        style="border: none; border-radius: 4px; font-size: 1rem;">
+                                        Iniciar Cuestionario
+                                    </a>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- Previous Attempts -->
+                            {% if previous_attempts %}
+                            <div class="mt-5">
+                                <h4 class="mb-4">Intentos Anteriores</h4>
+                                <div class="list-group">
+                                    {% for prev_attempt in previous_attempts %}
+                                    <div class="list-group-item d-flex justify-content-between align-items-center bg-white text-dark shadow-sm mb-3 border py-3"
+                                        style="background-color: #fff !important; color: #212529 !important; border-radius: 8px !important;">
+                                        <div class="fw-medium">
+                                            <i class="far fa-calendar-alt me-2 text-muted"></i>
+                                            Fecha: {{ prev_attempt.timestamp|date:"d/m/Y H:i" }}
+                                        </div>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                {% if prev_attempt.passed %}
+                                                <span class="badge bg-success rounded-pill px-3 py-2">
+                                                    <i class="fas fa-check-circle me-1"></i> {{ prev_attempt.score }}% -
+                                                    Aprobado
+                                                </span>
+                                                {% else %}
+                                                <span class="badge bg-danger rounded-pill px-3 py-2">
+                                                    <i class="fas fa-times-circle me-1"></i> {{ prev_attempt.score }}% -
+                                                    Reprobado
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endif %} <!-- End of quiz type block -->
+                        </div>
+
+                        <!-- Transcript Tab -->
+                        {% if current_lesson.transcript %}
+                        <div class="tab-pane fade" id="transcript" role="tabpanel">
+                            <!-- Raw SRT Data (Hidden) -->
+                            <div id="raw-transcript-data" style="display: none;">{{ current_lesson.transcript }}</div>
+
+                            <!-- Interactive Transcript Container -->
+                            <div class="transcript-container" id="interactive-transcript">
+                                <div class="text-center py-4 text-muted">
+                                    <i class="fas fa-spinner fa-spin me-2"></i> Cargando trascripción...
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %} <!-- End of is_locked block -->
+
+                    <!-- Action Buttons -->
+                    <div
+                        class="d-flex {% if is_locked %}justify-content-center gap-4{% else %}justify-content-between{% endif %} align-items-center mt-5 pt-3">
+                        {% if previous_lesson %}
+                        <a href="{% url 'courses:lesson_detail' course.slug previous_lesson.id %}"
+                            class="btn btn-outline-secondary">Anterior</a>
+                        {% else %}
+                        <div></div>
+                        {% endif %}
+
+                        {% if next_lesson %}
+                        <a href="{% url 'courses:lesson_detail' course.slug next_lesson.id %}"
+                            class="btn themed-btn-accent">Siguiente Lección <i class="fas fa-chevron-right"></i></a>
+                        {% else %}
+                        <a href="{% url 'courses:detail' course.slug %}" class="btn themed-btn-accent">Finalizar
+                            Curso</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% include 'courses/partials/chat_professor.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /* 
+       Instant Theme Injection 
+       Executes immediately to prevent Flash of Default Theme (FODT)
+    */
+    (function () {
+        const navBg = "{{ course.color_nav_bg }}";
+        const txtColor = "{{ course.color_text }}";
+        const accentColor = "{{ course.color_accent }}";
+        const borderColor = "{{ course.color_border }}";
+        const hoverColor = "{{ course.color_hover }}";
+        const root = document.documentElement;
+
+        if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
+        if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
+        if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
+        if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
+        if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
+    })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Sidebar Toggle Logic
+        (function () {
+            const mainRow = document.getElementById('main-layout-row');
+            const openBtn = document.getElementById('open-sidebar-btn');
+            const closeBtn = document.getElementById('close-sidebar-btn');
+
+            if (!mainRow || !openBtn || !closeBtn) return;
+
+            const updateUI = (collapsed) => {
+                if (collapsed) {
+                    mainRow.classList.add('sidebar-collapsed');
+                    openBtn.classList.remove('d-none');
+                } else {
+                    mainRow.classList.remove('sidebar-collapsed');
+                    openBtn.classList.add('d-none');
+                }
+            };
+
+            // Initialize from sessionStorage (defaults to open on new tabs/sessions)
+            const isCollapsed = sessionStorage.getItem('sidebar-collapsed') === 'true';
+            updateUI(isCollapsed);
+
+            openBtn.addEventListener('click', () => {
+                sessionStorage.setItem('sidebar-collapsed', 'false');
+                updateUI(false);
+            });
+
+            closeBtn.addEventListener('click', () => {
+                sessionStorage.setItem('sidebar-collapsed', 'true');
+                updateUI(true);
+            });
+        })();
+
+        // Init tooltips
+        const ttList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        ttList.map(tEl => new bootstrap.Tooltip(tEl));
+
+        const pEl = document.getElementById('player');
+        if (!pEl) return;
+
+        // --- Interactive Transcript Logic ---
+        const transcriptContainer = document.getElementById('interactive-transcript');
+        const rawDataEl = document.getElementById('raw-transcript-data');
+
+        let transcriptData = [];
+
+        function timeToSeconds(timeStr) {
+            const parts = timeStr.trim().split(':');
+            if (parts.length < 3) return 0;
+            const h = parseFloat(parts[0]);
+            const m = parseFloat(parts[1]);
+            const s = parseFloat(parts[2].replace(',', '.'));
+            return h * 3600 + m * 60 + s;
+        }
+
+        function parseSRT(data) {
+            const list = [];
+            if (!data) return list;
+
+            // Normalize line endings and split by double newline (or equivalent)
+            const normalizedData = data.replace(/\r\n/g, '\n').trim();
+            const blocks = normalizedData.split(/\n\s*\n/);
+
+            blocks.forEach(block => {
+                const lines = block.split('\n').map(l => l.trim()).filter(l => l !== '');
+                if (lines.length >= 3) {
+                    // Try to find the timeline in the first or second line (sometimes index is missing)
+                    let timeLine = '';
+                    let textStart = 0;
+
+                    if (lines[0].includes('-->')) {
+                        timeLine = lines[0];
+                        textStart = 1;
+                    } else if (lines[1] && lines[1].includes('-->')) {
+                        timeLine = lines[1];
+                        textStart = 2;
+                    }
+
+                    if (timeLine) {
+                        const match = timeLine.match(/(\d{2}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,.]\d{3})/);
+                        if (match) {
+                            list.push({
+                                start: timeToSeconds(match[1]),
+                                end: timeToSeconds(match[2]),
+                                text: lines.slice(textStart).join(' ').replace(/<[^>]*>/g, '').trim()
+                            });
+                        }
+                    }
+                }
+            });
+            return list;
+        }
+
+        function renderTranscript(data) {
+            if (!transcriptContainer) return;
+            if (data.length === 0) {
+                transcriptContainer.innerHTML = '<div class="p-4 text-center text-muted">No hay trascripción disponible para esta clase.</div>';
+                return;
+            }
+
+            transcriptContainer.innerHTML = '';
+            data.forEach((line, index) => {
+                const lineEl = document.createElement('div');
+                lineEl.className = 'transcript-line';
+                lineEl.id = `line-${index}`;
+                lineEl.dataset.start = line.start;
+                lineEl.innerHTML = line.text;
+
+                lineEl.addEventListener('click', () => {
+                    player.currentTime = line.start;
+                    player.play();
+                });
+
+                transcriptContainer.appendChild(lineEl);
+            });
+        }
+
+        // Initialize Transcript
+        if (rawDataEl) {
+            transcriptData = parseSRT(rawDataEl.textContent);
+            renderTranscript(transcriptData);
+        }
+
+        function syncTranscript(currentTime) {
+            let activeIndex = -1;
+            // Find current active line
+            for (let i = 0; i < transcriptData.length; i++) {
+                if (currentTime >= transcriptData[i].start && currentTime <= transcriptData[i].end) {
+                    activeIndex = i;
+                    break;
+                }
+            }
+
+            if (activeIndex !== -1) {
+                const activeLine = document.getElementById(`line-${activeIndex}`);
+                if (activeLine && !activeLine.classList.contains('active')) {
+                    // Remove current active
+                    const prevActive = transcriptContainer.querySelector('.transcript-line.active');
+                    if (prevActive) prevActive.classList.remove('active');
+
+                    // Set new active
+                    activeLine.classList.add('active');
+
+                    // --- Smart Local Scroll Logic ---
+                    const transcriptTab = document.getElementById('transcript');
+                    const isActiveTab = transcriptTab && transcriptTab.classList.contains('show');
+
+                    // Only scroll if the tab is visible AND the user hasn't scrolled manually recently
+                    const isUserScrolling = transcriptContainer.dataset.userScrolling === 'true';
+
+                    if (isActiveTab && !isUserScrolling) {
+                        const containerHeight = transcriptContainer.clientHeight;
+                        const lineTop = activeLine.offsetTop;
+                        const lineHeight = activeLine.offsetHeight;
+                        const currentScroll = transcriptContainer.scrollTop;
+
+                        // Comfort zone: only scroll if line is in the top 20% or bottom 20% of the visible area
+                        const comfortMargin = containerHeight * 0.2;
+
+                        if (lineTop < (currentScroll + comfortMargin) || (lineTop + lineHeight) > (currentScroll + containerHeight - comfortMargin)) {
+                            transcriptContainer.scrollTo({
+                                top: lineTop - (containerHeight / 2) + (lineHeight / 2),
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        // Detect manual scrolling to pause auto-sync for a few seconds
+        if (transcriptContainer) {
+            transcriptContainer.addEventListener('scroll', () => {
+                // If it's a programmatic scroll, ignore
+                if (transcriptContainer.dataset.programmaticScroll === 'true') return;
+
+                transcriptContainer.dataset.userScrolling = 'true';
+                clearTimeout(window.scrollTimeout);
+                window.scrollTimeout = setTimeout(() => {
+                    transcriptContainer.dataset.userScrolling = 'false';
+                }, 3000); // 3-second grace period
+            });
+
+            // Monkey-patch scrollTo to track programmatic scrolls
+            const originalScrollTo = transcriptContainer.scrollTo;
+            transcriptContainer.scrollTo = function (options) {
+                this.dataset.programmaticScroll = 'true';
+                originalScrollTo.apply(this, arguments);
+                setTimeout(() => {
+                    this.dataset.programmaticScroll = 'false';
+                }, 500);
+            };
+        }
+
+        // Config from Django (Safe string-wrapped variables)
+        const vProv = "{{ video_provider|default:'other' }}";
+        const mPerc = Number("{{ course.min_video_percentage|default:80 }}");
+        const isStrict = ("{{ course.is_video_strict|yesno:'true,false' }}" === "true") && vProv === 'youtube';
+        const isComp = ("{{ current_lesson_completed|yesno:'true,false' }}" === "true");
+        const uId = "{{ request.user.id|default:'anon' }}";
+        const lId = "{{ current_lesson.id }}";
+        const sKey = `video_progress_${uId}_${lId}`;
+
+        // Utility: Show Warning Toast
+        function showTutorToast() {
+            const warning = document.getElementById('seek-warning');
+            if (warning) {
+                warning.classList.add('show');
+                clearTimeout(window.warningTimeout);
+                window.warningTimeout = setTimeout(() => {
+                    warning.classList.remove('show');
+
+                }, 3000);
+            }
+        }
+
+        console.log(`[PlayerDEBUG] Prov: ${vProv}, Strict: ${isStrict}, Comp: ${isComp}, Req: ${mPerc}%`);
+
+        // Fetch YouTube Poster Image dynamically
+        let posterUrl = '';
+        const ytId = "{{ current_lesson.get_youtube_id }}";
+        if (vProv === 'youtube' && ytId) {
+            posterUrl = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
+        }
+
+        // Handle Curtain
+        const curtain = document.getElementById('video-curtain');
+        if (curtain && ytId) {
+            curtain.style.backgroundImage = `url('https://img.youtube.com/vi/${ytId}/maxresdefault.jpg')`;
+            curtain.addEventListener('click', () => {
+                curtain.classList.add('hidden');
+                if (player) {
+                    player.play();
+                }
+            });
+        }
+
+        // Init Plyr with EXPLICIT YouTube control blocking
+        const player = new Plyr('#player', {
+            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay',
+                'fullscreen'],
+            settings: ['captions', 'quality', 'speed', 'loop'],
+            quality: {
+                default: 1080,
+                // YouTube might ignore these, but we suggest them to Plyr
+                options: [4320, 2880, 2160, 1440, 1080, 720, 576, 480, 360, 240],
+                forced: true,
+                onChange: (e) => console.log(`[PlayerDEBUG] Quality changed to: ${e}`)
+            },
+            clickToPlay: false, // We handle clicks via the shield/curtain
+            speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
+            youtube: {
+                noCookie: true,
+                rel: 0,
+                showinfo: 0,
+                iv_load_policy: 3,
+                modestbranding: 1,
+                controls: 0, // CRITICAL: Disable YouTube controls
+                disablekb: 1, // Disable keyboard controls
+                fs: 0, // Disable fullscreen button
+                playsinline: 1,
+                // Attempting to force highres via vq parameter (internal Plyr behavior varies)
+                vq: 'hd1080'
+            },
+            poster: posterUrl,
+            listeners: {
+                seek(e) {
+                    if (isStrict && !isComp) {
+                        let target = 0;
+                        if (typeof e === 'object' && (e.type === 'input' || e.type === 'change')) {
+                            target = (e.target.value / e.target.max) * (player.duration || 0);
+                        } else {
+                            target = Number(e);
+                        }
+
+                        if (target > maxW + 2) {
+                            e.preventDefault();
+                            showTutorToast();
+                            return false;
+
+                        }
+                    }
+                    return true;
+                }
+            }
+        });
+
+        // Ensure curtain hides if player starts by other means
+        player.on('playing', () => {
+            if (curtain && !curtain.classList.contains('hidden')) {
+                curtain.classList.add('hidden');
+            }
+        });
+
+        // Global reference for listeners
+        let videoIframe = null;
+
+        // ========== DEFINITIVE YOUTUBE BLOCK & SETUP ==========
+        player.on('ready', () => {
+            const plyrEl = document.querySelector('.plyr');
+            videoIframe = document.querySelector('.plyr__video-embed iframe');
+
+            if (videoIframe) {
+                // 1. SANDBOX: Physically prevent iframe from navigating parent
+                videoIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+                videoIframe.setAttribute('tabindex', '-1');
+                videoIframe.style.pointerEvents = 'none';
+                console.log('[PlayerDEBUG] Sandbox + pointer-events applied to iframe');
+            }
+
+            if (plyrEl) {
+                // 2. Shield (Internal Click Bridge)
+                const shield = document.createElement('div');
+                shield.className = 'video-shield';
+                shield.style.cssText =
+                    'position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;background:transparent;pointer-events:auto;cursor:default;';
+
+                const controls = plyrEl.querySelector('.plyr__controls');
+                if (controls) {
+                    plyrEl.insertBefore(shield, controls);
+                } else {
+                    plyrEl.appendChild(shield);
+                }
+
+                shield.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    player.togglePlay();
+                });
+
+                shield.addEventListener('dblclick', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    player.fullscreen.toggle();
+                });
+
+                shield.addEventListener('mousemove', () => {
+                    player.toggleControls(true);
+                });
+
+                shield.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    return false;
+                });
+
+                // 3. Warning Overlay
+                const warning = document.createElement('div');
+                warning.id = 'seek-warning';
+                warning.className = 'plyr-warning';
+                warning.innerHTML = '<i class="fas fa-exclamation-triangle text-danger"></i> <span>Advertencia: Adelantar está deshabilitado</span>';
+                plyrEl.appendChild(warning);
+
+                console.log('[PlayerDEBUG] UI Components (Shield & Warning) Injected');
+            }
+
+            // 4. Progress Restoration
+            if (maxW > 0 && maxW !== Infinity && !isComp) {
+                setTimeout(() => {
+                    player.currentTime = maxW;
+                    console.log(`[PlayerDEBUG] Restored progression to ${maxW}`);
+
+                }, 1000);
+            }
+        });
+
+        // Restore Config
+        if (localStorage.getItem('plyr_speed')) player.speed = parseFloat(localStorage.getItem('plyr_speed'));
+        if (localStorage.getItem('plyr_volume')) player.volume = parseFloat(localStorage.getItem('plyr_volume'));
+
+        // Progress Variable
+        let maxW = parseFloat(localStorage.getItem(sKey)) || 0;
+        if (isComp) maxW = Infinity;
+
+        player.on('ratechange', () => localStorage.setItem('plyr_speed', player.speed));
+        player.on('volumechange', () => localStorage.setItem('plyr_volume', player.volume));
+
+        // Progression Logic
+        player.on('timeupdate', () => {
+            const ct = player.currentTime;
+            const dur = player.duration;
+
+            // Update Max Watch
+            if (ct > maxW && ct < (dur || Infinity)) {
+                maxW = ct;
+                if (!isComp) { localStorage.setItem(sKey, maxW.toFixed(2)); }
+            }
+
+            // Re-enforce iframe blocking
+            if (videoIframe && videoIframe.style.pointerEvents !== 'none') {
+                videoIframe.style.pointerEvents = 'none';
+            }
+
+            // Requirements Check (Complete Button)
+            if (dur > 0 && !isComp && mPerc > 0 && vProv === 'youtube') {
+                const perc = (ct / dur) * 100;
+                const btn = document.getElementById('complete-btn');
+                if (btn && btn.hasAttribute('disabled') && perc >= mPerc) {
+                    btn.removeAttribute('disabled');
+                    btn.style.pointerEvents = 'auto';
+                    btn.classList.remove('btn-outline-light');
+                    btn.classList.add('btn-light');
+                    const wrap = document.getElementById('complete-btn-wrapper');
+                    if (wrap) {
+                        const tt = bootstrap.Tooltip.getInstance(wrap);
+                        if (tt) tt.dispose();
+                        wrap.removeAttribute('title');
+                        wrap.removeAttribute('data-bs-toggle');
+                    }
+                }
+            }
+
+            // Sync Transcript
+            if (typeof syncTranscript === 'function') syncTranscript(ct);
+        });
+
+        // Backup Seek Block (Event Layer)
+        player.on('seeking', () => {
+            if (isStrict && !isComp) {
+                if (player.currentTime > maxW + 2) {
+                    player.currentTime = maxW;
+                    showTutorToast();
+                }
+            }
+        });
+
+        // AUTO-COMPLETE & ADVANCE ON END
+        player.on('ended', () => {
+            console.log('[PlayerDEBUG] Video ended');
+            const btn = document.getElementById('complete-btn');
+
+            if (!isComp) {
+                const canComplete = btn ? !btn.hasAttribute('disabled') : true;
+
+                if (canComplete) {
+                    Swal.fire({
+                        title: '¡Lección terminada!',
+                        text: 'Marcando como completada y avanzando...',
+                        icon: 'success',
+                        timer: 2000,
+                        showConfirmButton: false,
+                        toast: true,
+                        position: 'top-end'
+                    });
+
+                    if (window.toggleLessonCompletion) {
+                        window.toggleLessonCompletion(btn).catch(err => {
+                            console.error('[PlayerDEBUG] Auto-completion failed:', err);
+                        });
+                    }
+                } else {
+                    Swal.fire({
+                        title: 'Atención',
+                        text: `Debes ver al menos el ${mPerc}% del video para completar.`,
+                        icon: 'warning',
+                        confirmButtonText: 'Contenido entendido'
+                    });
+                }
+            }
+        });
+    });
+</script>
+
+{% include 'courses/lesson_completion.html' %}
+{% endblock %}

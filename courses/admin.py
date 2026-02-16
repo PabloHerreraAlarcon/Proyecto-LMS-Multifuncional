@@ -50,8 +50,8 @@ class CourseAdmin(nested_admin.NestedModelAdmin):
             'classes': ('collapse',),
         }),
         ('Personalización de Diseño', {
-            'fields': ('color_nav_bg', 'color_text', 'color_accent'),
-            'description': "Seleccione los colores para la navegación y elementos visuales del curso.",
+            'fields': ('color_nav_bg', 'color_text', 'color_accent', 'tutor_name', 'tutor_image'),
+            'description': "Seleccione los colores para la navegación y elementos visuales del curso, y personalice el tutor del chat.",
         }),
     )
 

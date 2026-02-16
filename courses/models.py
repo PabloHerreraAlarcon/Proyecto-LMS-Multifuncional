@@ -44,6 +44,20 @@ class Course(models.Model):
         default="#f1f5f9",
         help_text="Color de fondo al pasar el mouse (Hover) (Hex)."
     )
+
+    # --- Tutor Customization ---
+    tutor_name = models.CharField(
+        max_length=100, 
+        blank=True, 
+        null=True, 
+        help_text="Nombre del tutor (ej. Carolina). Si se deja vacío, se usará 'el Profesor'."
+    )
+    tutor_image = models.ImageField(
+        upload_to='tutors/', 
+        blank=True, 
+        null=True, 
+        help_text="Imagen del tutor para el chat."
+    )
     
     def __str__(self):
         return self.title
@@ -102,6 +116,9 @@ class Lesson(models.Model):
     
     # For quiz lessons
     quiz = models.ForeignKey('quizzes.Quiz', on_delete=models.SET_NULL, blank=True, null=True, help_text="Quiz for Quiz lessons")
+
+    # Transcript for video lessons
+    transcript = models.TextField(blank=True, null=True, help_text="Transcripción opcional del video para la IA y los alumnos")
 
     # Content Drip fields
     release_date = models.DateTimeField(null=True, blank=True, help_text="Fecha y hora específica para liberar esta lección")
