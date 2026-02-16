@@ -2,227 +2,272 @@
 {% load static %}
 
 {% block content %}
-<div id="course-builder-app" class="container-fluid py-4 bg-light" style="min-height: 100vh;" v-cloak>
-    <div class="container">
-        <!-- Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 class="h3 mb-0 text-gray-800">Maquetador de Cursos</h1>
-                <p class="text-muted mb-0">[[ course.title ]]</p>
-            </div>
-            <div class="d-flex gap-2 align-items-center">
-                <div class="form-check form-switch me-3" title="Bloquea los módulos hasta que se complete el anterior">
-                    <input class="form-check-input" type="checkbox" id="sequentialSwitch" v-model="course.is_sequential"
-                        @change="updateSettings">
-                    <label class="form-check-label" for="sequentialSwitch">Modo Secuencial</label>
+<div id="course-builder-app" class="container-fluid py-5 bg-light" style="min-height: 100vh;" v-cloak>
+    <div class="builder-container">
+        <div class="builder-layout">
+            <!-- Main Content Area -->
+            <div class="builder-main">
+                <div class="mb-4">
+                    <h1 class="h4 mb-1 text-gray-800 fw-bold">Editor de Curso</h1>
+                    <p class="text-muted small">[[ course.title ]]</p>
                 </div>
-                <div class="d-flex align-items-center me-3 border-start ps-3">
-                    <div class="form-check form-switch me-3" title="Impide adelantar videos">
-                        <input class="form-check-input" type="checkbox" id="strictVideoSwitch"
-                            v-model="course.is_video_strict" @change="updateSettings">
-                        <label class="form-check-label" for="strictVideoSwitch">Video Estricto</label>
-                    </div>
-                    <div class="d-flex align-items-center" title="Porcentaje mínimo para completar">
-                        <label class="form-label mb-0 me-2 small">Min %</label>
-                        <input type="number" class="form-control form-control-sm" style="width: 70px;" min="0" max="100"
-                            v-model.number="course.min_video_percentage" @change="updateSettings">
+
+                <!-- Loading State -->
+                <div v-if="loading" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
                     </div>
                 </div>
-                <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-secondary">
-                    <i class="fas fa-eye"></i> Ver Curso
-                </a>
-                <button class="btn btn-outline-dark me-2" @click="openAppearanceModal">
-                    <i class="fas fa-palette"></i> Apariencia
-                </button>
-                <button class="btn btn-primary" @click="addModule">
-                    <i class="fas fa-plus"></i> Agregar Nuevo Módulo
-                </button>
-            </div>
-        </div>
 
-        <!-- Loading State -->
-        <div v-if="loading" class="text-center py-5">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-        </div>
-
-        <!-- Modules List -->
-        <div v-else class="accordion" id="modulesList" ref="modulesContainer">
-            <div v-if="modules.length === 0" class="text-center p-5 bg-white rounded shadow-sm">
-                <p class="mb-0 text-muted">No hay módulos aún. Haz clic en "Agregar Nuevo Módulo" para comenzar.</p>
-            </div>
-
-            <div v-for="(module, mIndex) in modules" :key="module.id" :data-id="module.id"
-                class="accordion-item mb-3 border-0 shadow-sm rounded overflow-hidden module-item">
-                <h2 class="accordion-header bg-white border-bottom" :id="'heading'+module.id">
-                    <div class="d-flex align-items-center w-100 p-3">
-                        <!-- Drag Handle -->
-                        <div class="me-3 cursor-move handle-module text-muted">
-                            <i class="fas fa-grip-lines"></i>
-                        </div>
-
-                        <!-- Title (Editable) -->
-                        <div class="flex-grow-1 me-3">
-                            <div v-if="editingModuleId === module.id" class="d-flex gap-2">
-                                <input type="text" v-model="tempModuleTitle" @keyup.enter="saveModuleTitle(module)"
-                                    class="form-control form-control-sm" ref="moduleInput">
-                                <button class="btn btn-sm btn-success" @click="saveModuleTitle(module)"><i
-                                        class="fas fa-check"></i></button>
-                                <button class="btn btn-sm btn-secondary" @click="cancelEditModule"><i
-                                        class="fas fa-times"></i></button>
-                            </div>
-                            <div v-else class="d-flex align-items-center">
-                                <span class="fw-bold text-dark me-2" style="cursor: pointer;"
-                                    @click="editModule(module)">[[ module.title ]]</span>
-                                <span class="badge bg-light text-secondary rounded-pill">[[ module.lessons.length ]]
-                                    Lecciones</span>
-                            </div>
-                        </div>
-
-                        <!-- Actions -->
-                        <div class="btn-group">
-                            <button class="btn btn-sm btn-link text-secondary" @click="editModule(module)"
-                                title="Editar Nombre">
-                                <i class="fas fa-pencil-alt"></i>
-                            </button>
-                            <button class="btn btn-sm btn-link text-danger" @click="deleteModule(module)"
-                                title="Eliminar Módulo">
-                                <i class="fas fa-trash-alt"></i>
-                            </button>
-                            <button class="btn btn-sm btn-link text-secondary" type="button" data-bs-toggle="collapse"
-                                :data-bs-target="'#collapse'+module.id">
-                                <i class="fas fa-chevron-down"></i>
-                            </button>
-                        </div>
+                <!-- Modules List -->
+                <div v-else class="accordion" id="modulesList" ref="modulesContainer">
+                    <div v-if="modules.length === 0" class="text-center p-5 bg-white rounded shadow-sm border">
+                        <i class="fas fa-layer-group fa-3x text-light mb-3"></i>
+                        <p class="mb-0 text-muted">No hay módulos aún. Comienza agregando uno desde el panel lateral.
+                        </p>
                     </div>
-                </h2>
 
-                <div :id="'collapse'+module.id" class="accordion-collapse collapse show">
-                    <div class="accordion-body bg-light p-3">
-                        <div class="list-group lesson-list" :data-module-id="module.id" ref="lessonContainers">
-                            <div v-for="lesson in module.lessons" :key="lesson.id" :data-id="lesson.id"
-                                class="list-group-item border-0 mb-2 rounded d-flex align-items-center justify-content-between shadow-sm lesson-item">
-                                <div class="d-flex align-items-center overflow-hidden">
-                                    <div class="me-3 cursor-move handle-lesson text-muted">
-                                        <i class="fas fa-grip-vertical"></i>
+                    <div v-for="(module, mIndex) in modules" :key="module.id" :data-id="module.id"
+                        class="module-card module-item accordion-item border-0 overflow-hidden">
+                        <h2 class="accordion-header bg-white" :id="'heading'+module.id">
+                            <div class="d-flex align-items-center w-100 py-2 px-3">
+                                <div class="me-3 handle-module">
+                                    <i class="fas fa-grip-vertical"></i>
+                                </div>
+
+                                <div class="flex-grow-1 me-3">
+                                    <div v-if="editingModuleId === module.id" class="d-flex gap-2">
+                                        <input type="text" v-model="tempModuleTitle"
+                                            @keyup.enter="saveModuleTitle(module)" class="form-control form-control-sm"
+                                            ref="moduleInput">
+                                        <button class="btn btn-sm btn-success" @click="saveModuleTitle(module)"><i
+                                                class="fas fa-check"></i></button>
+                                        <button class="btn btn-sm btn-secondary" @click="cancelEditModule"><i
+                                                class="fas fa-times"></i></button>
                                     </div>
-                                    <div class="me-3 text-center" style="width: 24px;">
-                                        <i v-if="lesson.type === 'video'" class="fas fa-play-circle text-primary"></i>
-                                        <i v-else-if="lesson.type === 'quiz'"
-                                            class="fas fa-question-circle text-warning"></i>
-                                        <i v-else class="fas fa-file-alt text-info"></i>
+                                    <div v-else class="d-flex align-items-center">
+                                        <span class="fw-bold text-dark me-2"
+                                            style="cursor: pointer; font-size: 0.95rem;" @click="editModule(module)">[[
+                                            module.title ]]</span>
+                                        <span class="badge rounded-pill bg-light text-muted border-0 fw-normal px-2"
+                                            style="font-size: 0.75rem;">
+                                            [[ module.lessons.length ]] Lecciones
+                                        </span>
                                     </div>
-                                    <div class="text-truncate">
-                                        <span class="fw-medium">[[ lesson.title ]]</span>
-                                        <div class="d-flex gap-2 mt-1">
-                                            <span v-if="lesson.days_after_enrollment" class="badge bg-warning text-dark"
-                                                style="font-size: 0.7rem;">
-                                                <i class="fas fa-clock me-1"></i> Drip: [[ lesson.days_after_enrollment
-                                                ]] días
-                                            </span>
-                                            <span v-if="lesson.release_date" class="badge bg-info text-dark"
-                                                style="font-size: 0.7rem;">
-                                                <i class="fas fa-calendar me-1"></i> [[ formatDate(lesson.release_date)
-                                                ]]
-                                            </span>
+                                </div>
+
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-link text-secondary" @click="editModule(module)"
+                                        title="Editar Nombre">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-link text-danger" @click="deleteModule(module)"
+                                        title="Eliminar Módulo">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-link text-secondary" type="button"
+                                        data-bs-toggle="collapse" :data-bs-target="'#collapse'+module.id">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </h2>
+
+                        <div :id="'collapse'+module.id" class="accordion-collapse collapse show">
+                            <div class="accordion-body bg-light p-3">
+                                <div class="list-group lesson-list" :data-module-id="module.id" ref="lessonContainers">
+                                    <div v-for="lesson in module.lessons" :key="lesson.id" :data-id="lesson.id"
+                                        class="lesson-item shadow-sm">
+                                        <div class="d-flex align-items-center overflow-hidden">
+                                            <div class="me-3 handle-lesson">
+                                                <i class="fas fa-grip-lines"></i>
+                                            </div>
+                                            <div class="me-3 text-center" style="width: 24px;">
+                                                <i v-if="lesson.type === 'video'"
+                                                    class="fas fa-play-circle text-primary"></i>
+                                                <i v-else-if="lesson.type === 'quiz'"
+                                                    class="fas fa-question-circle text-warning"></i>
+                                                <i v-else class="fas fa-file-alt text-info"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <span class="fw-medium text-dark">[[ lesson.title ]]</span>
+                                                <div class="d-flex gap-2 mt-1">
+                                                    <span v-if="lesson.days_after_enrollment"
+                                                        class="badge bg-warning-subtle text-warning border border-warning-subtle"
+                                                        style="font-size: 0.7rem;">
+                                                        <i class="fas fa-clock me-1"></i> Drip: [[
+                                                        lesson.days_after_enrollment
+                                                        ]] días
+                                                    </span>
+                                                    <span v-if="lesson.release_date"
+                                                        class="badge bg-info-subtle text-info border border-info-subtle"
+                                                        style="font-size: 0.7rem;">
+                                                        <i class="fas fa-calendar me-1"></i> [[
+                                                        formatDate(lesson.release_date)
+                                                        ]]
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-light border"
+                                                @click="lesson.type === 'quiz' ? openQuizEditor(lesson.quiz_id, lesson) : openLessonModal(module, lesson)">
+                                                <i class="fas fa-cog"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-light border text-danger"
+                                                @click="deleteLesson(module, lesson)">
+                                                <i class="fas fa-times"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-flex gap-1">
-                                    <button v-if="lesson.type === 'quiz' && lesson.quiz_id"
-                                        class="btn btn-sm btn-light text-warning"
-                                        @click.stop="openQuizEditor(lesson.quiz_id)" title="Editar Cuestionario">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-light text-secondary"
-                                        @click="openLessonModal(module, lesson)">
-                                        <i class="fas fa-cog"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-light text-danger"
-                                        @click="deleteLesson(module, lesson)">
-                                        <i class="fas fa-times"></i>
-                                    </button>
-                                </div>
+
+                                <button class="btn btn-sm dashed-btn w-100 mt-2 py-2"
+                                    @click="openLessonModal(module, null)">
+                                    <i class="fas fa-plus-circle me-1"></i> Agregar Lección
+                                </button>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
 
-                        <button class="btn btn-sm btn-outline-dashed w-100 mt-2 text-primary dashed-btn"
-                            @click="openLessonModal(module, null)">
-                            <i class="fas fa-plus-circle me-1"></i> Agregar Lección
+            <!-- Sidebar Area -->
+            <div class="builder-sidebar">
+                <button class="btn btn-primary w-100 py-2 fw-bold shadow-sm mb-3" @click="updateSettings(true)">
+                    <i class="fas fa-save me-2"></i> Guardar Cambios
+                </button>
+
+                <button class="btn btn-success w-100 py-2 fw-bold shadow-sm mb-4" @click="publishCourse">
+                    <i class="fas fa-paper-plane me-2"></i> Publicar Curso
+                </button>
+
+                <!-- Course Settings Widget -->
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">
+                        <i class="fas fa-cog text-muted"></i> Ajustes del Curso
+                    </h3>
+
+                    <div class="form-check form-switch mb-3 p-0 d-flex justify-content-between align-items-center">
+                        <label class="form-check-label text-dark small" for="sequentialSwitch">Modo Secuencial</label>
+                        <input class="form-check-input ms-0" type="checkbox" id="sequentialSwitch"
+                            v-model="course.is_sequential" @change="updateSettings">
+                    </div>
+
+                    <div class="form-check form-switch mb-4 p-0 d-flex justify-content-between align-items-center">
+                        <label class="form-check-label text-dark small" for="strictVideoSwitch">Video Estricto</label>
+                        <input class="form-check-input ms-0" type="checkbox" id="strictVideoSwitch"
+                            v-model="course.is_video_strict" @change="updateSettings">
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label small fw-medium text-muted mb-2">Completitud Mínima de Video</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light">[[ course.min_video_percentage ]]%</span>
+                            <input type="range" class="form-range flex-grow-1 px-2" min="0" max="100" step="5"
+                                v-model.number="course.min_video_percentage" @change="updateSettings">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions Widget -->
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">
+                        <i class="fas fa-tools text-muted"></i> Acciones
+                    </h3>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm text-start py-2" @click="addModule">
+                            <i class="fas fa-plus-circle me-2"></i> Agregar Nuevo Módulo
+                        </button>
+                        <a href="{% url 'courses:detail' course.slug %}"
+                            class="btn btn-outline-secondary btn-sm text-start py-2">
+                            <i class="fas fa-eye me-2"></i> Vista Previa del Curso
+                        </a>
+                        <button class="btn btn-outline-dark btn-sm text-start py-2" @click="openAppearanceModal">
+                            <i class="fas fa-palette me-2"></i> Personalizar Apariencia
                         </button>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- Lesson Modal -->
-        <div class="modal fade" id="lessonModal" tabindex="-1" ref="lessonModal">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">[[ currentLesson.id ? 'Editar Lección' : 'Agregar Nueva Lección' ]]</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label">Título</label>
-                            <input type="text" class="form-control" v-model="currentLesson.title">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Tipo</label>
-                            <select class="form-select" v-model="currentLesson.type">
-                                <option value="article">Artículo (Texto)</option>
-                                <option value="video">Video</option>
-                                <option value="quiz">Cuestionario</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-3" v-if="currentLesson.type === 'video'">
-                            <label class="form-label">URL del Video</label>
-                            <input type="text" class="form-control" v-model="currentLesson.video_url"
-                                placeholder="URL de YouTube o Vimeo">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Contenido / Descripción</label>
-                            <textarea class="form-control" rows="4" v-model="currentLesson.content"></textarea>
-                        </div>
-
-                        <div class="mb-3" v-if="currentLesson.type === 'video'">
-                            <label class="form-label text-primary fw-bold"><i class="fas fa-closed-captioning me-1"></i>
-                                Transcripción del Video</label>
-                            <textarea class="form-control bg-light" rows="10" v-model="currentLesson.transcript"
-                                placeholder="Pega subtítulos de Premiere (TXT/SRT) o una transcripción aquí..."></textarea>
-                            <small class="text-muted">La IA usará esta transcripción para responder preguntas precisas
-                                sobre el contenido del video.</small>
-                        </div>
-
-                        <hr>
-                        <h6 class="text-primary"><i class="fas fa-lock me-2"></i>Configuración de Liberación Programada
-                            (Content Drip)</h6>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Desbloquear en Fecha Específica</label>
-                                <input type="datetime-local" class="form-control" v-model="currentLesson.release_date">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Desbloquear X Días Después de la Inscripción</label>
-                                <input type="number" class="form-control" v-model="currentLesson.days_after_enrollment"
-                                    min="0">
-                                <small class="text-muted">Actual: [[ currentLesson.days_after_enrollment || 0 ]]
-                                    días</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="button" class="btn btn-primary" @click="saveLesson">Guardar Lección</button>
-                    </div>
+                <!-- AI Tips (Contextual) -->
+                <div class="sidebar-widget bg-light-subtle border-primary-subtle">
+                    <h3 class="widget-title text-primary">
+                        <i class="fas fa-robot"></i> Tips de Lanta
+                    </h3>
+                    <p class="small text-muted mb-0">
+                        Asegúrate de que cada módulo tenga una lección de tipo "Cuestionario" al final para validar el
+                        aprendizaje.
+                    </p>
                 </div>
             </div>
         </div>
+    </div>
 
+    <!-- Lesson Modal -->
+    <div class="modal fade" id="lessonModal" tabindex="-1" ref="lessonModal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">[[ currentLesson.id ? 'Editar Lección' : 'Agregar Nueva Lección' ]]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Título</label>
+                        <input type="text" class="form-control" v-model="currentLesson.title">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tipo</label>
+                        <select class="form-select" v-model="currentLesson.type">
+                            <option value="article">Artículo (Texto)</option>
+                            <option value="video">Video</option>
+                            <option value="quiz">Cuestionario</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" v-if="currentLesson.type === 'video'">
+                        <label class="form-label">URL del Video</label>
+                        <input type="text" class="form-control" v-model="currentLesson.video_url"
+                            placeholder="URL de YouTube o Vimeo">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Contenido / Descripción</label>
+                        <textarea class="form-control" rows="4" v-model="currentLesson.content"></textarea>
+                    </div>
+
+                    <div class="mb-3" v-if="currentLesson.type === 'video'">
+                        <label class="form-label text-primary fw-bold"><i class="fas fa-closed-captioning me-1"></i>
+                            Transcripción del Video</label>
+                        <textarea class="form-control bg-light" rows="10" v-model="currentLesson.transcript"
+                            placeholder="Pega subtítulos de Premiere (TXT/SRT) o una transcripción aquí..."></textarea>
+                        <small class="text-muted">La IA usará esta transcripción para responder preguntas precisas
+                            sobre el contenido del video.</small>
+                    </div>
+
+                    <hr>
+                    <h6 class="text-primary"><i class="fas fa-lock me-2"></i>Configuración de Liberación Programada
+                        (Content Drip)</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Desbloquear en Fecha Específica</label>
+                            <input type="datetime-local" class="form-control" v-model="currentLesson.release_date">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Desbloquear X Días Después de la Inscripción</label>
+                            <input type="number" class="form-control" v-model="currentLesson.days_after_enrollment"
+                                min="0">
+                            <small class="text-muted">Actual: [[ currentLesson.days_after_enrollment || 0 ]]
+                                días</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" @click="saveLesson">Guardar Lección</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Appearance Modal -->
@@ -311,7 +356,8 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                     <button type="button" class="btn btn-primary"
-                        @click="updateSettings(); appearanceModal.hide()">Guardar Cambios</button>
+                        @click="updateSettings(); appearanceModal.hide()">Guardar
+                        Cambios</button>
                 </div>
             </div>
         </div>
@@ -394,6 +440,23 @@
                                 <input class="form-check-input" type="checkbox" v-model="quizData.randomize_questions">
                                 <label class="form-check-label">Randomizar orden de preguntas</label>
                             </div>
+
+                            <hr>
+                            <h6 class="text-primary"><i class="fas fa-lock me-2"></i>Liberación Programada (Content
+                                Drip)</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Desbloquear en Fecha Específica</label>
+                                    <input type="datetime-local" class="form-control"
+                                        v-model="currentLesson.release_date">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Desbloquear X Días Después</label>
+                                    <input type="number" class="form-control"
+                                        v-model="currentLesson.days_after_enrollment" min="0">
+                                </div>
+                            </div>
+
                             <button class="btn btn-primary" @click="saveQuizSettings">Guardar Configuración</button>
                         </div>
 
@@ -514,62 +577,150 @@
 </div>
 
 <style>
-    /* [v-cloak] { display: none; } Remove v-cloak for debugging */
-    .cursor-move {
-        cursor: move;
+    :root {
+        --builder-bg: #f3f4f6;
+        /* Lighter gray for outer space */
+        --sidebar-bg: #ffffff;
+        --card-border: #e2e8f0;
+        --accent-color: #3b82f6;
+        --text-dark: #1f2937;
+        --text-muted: #64748b;
     }
 
-    .dashed-btn {
-        border: 2px dashed #cbd5e0;
-        background: white;
+    body {
+        background-color: var(--builder-bg);
     }
 
-    .dashed-btn:hover {
-        border-color: #3E64DE;
-        background: #f8fafc;
+    /* Fixed Centered Container */
+    .builder-container {
+        max-width: 1000px;
+        /* More constrained for better centering focus */
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    /* Grid Layout */
+    .builder-layout {
+        display: grid;
+        grid-template-columns: 1fr 280px;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    @media (max-width: 991px) {
+        .builder-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .builder-sidebar {
+        position: sticky;
+        top: 2rem;
+    }
+
+    /* Cards & Components */
+    .module-card {
+        background: #ffffff;
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 1.25rem;
+        transition: box-shadow 0.2s;
+    }
+
+    .module-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
 
     .lesson-item {
+        background: #ffffff;
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        padding: 0.45rem 0.75rem;
+        margin-bottom: 0.4rem;
         transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.875rem;
     }
 
     .lesson-item:hover {
-        transform: translateX(5px);
+        border-color: var(--accent-color);
+        background: #f0f7ff;
+        transform: translateX(4px);
     }
 
-    /* Custom highlight for correct answers */
-    .answer-correct {
-        background-color: #f0fff4 !important;
-        /* Extremely light friendly green (Honeydew) */
-        border: 1px solid #bbf7d0 !important;
-        border-radius: 6px;
+    .handle-module,
+    .handle-lesson {
+        cursor: grab;
+        color: var(--text-muted);
+        padding: 4px;
     }
 
-    /* TinyMCE Z-Index Fix for Bootstrap Modal */
+    .handle-module:active,
+    .handle-lesson:active {
+        cursor: grabbing;
+    }
+
+    /* Sidebar Widgets */
+    .sidebar-widget {
+        background: #ffffff;
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .widget-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Switches and Inputs */
+    .form-switch .form-check-input {
+        width: 2.5em;
+        height: 1.25em;
+        cursor: pointer;
+    }
+
+    /* TinyMCE / Quizzes */
     .tox-tinymce-aux {
         z-index: 1300 !important;
     }
 
-    /* Hide TinyMCE Branding */
     .tox-statusbar__branding {
         display: none !important;
     }
 
-    /* Palette Cards */
-    .palette-card {
-        cursor: pointer;
-        transition: transform 0.2s, border-color 0.2s;
-        border: 2px solid transparent;
+    .answer-correct {
+        background-color: #f0fff4 !important;
+        border: 1px solid #bbf7d0 !important;
     }
 
-    .palette-card:hover {
-        transform: translateY(-2px);
-        border-color: #dee2e6;
+    .dashed-btn {
+        border: 2px dashed var(--card-border);
+        background: transparent;
+        color: var(--accent-color);
+        font-weight: 500;
+        transition: all 0.2s;
     }
 
-    .palette-card.active {
-        border-color: #0d6efd !important;
-        background-color: #f8f9fa;
+    .dashed-btn:hover {
+        border-color: var(--accent-color);
+        background: #f0f7ff;
+    }
+
+    [v-cloak] {
+        display: none;
     }
 </style>
 {% endblock %}
@@ -739,7 +890,22 @@
                 });
             },
             async addModule() {
-                const title = prompt("Ingresa el título del módulo:");
+                const { value: title } = await Swal.fire({
+                    title: 'Nuevo Módulo',
+                    input: 'text',
+                    inputLabel: 'Ingresa el título del módulo:',
+                    inputPlaceholder: 'Ej: Introducción Avanzada',
+                    showCancelButton: true,
+                    confirmButtonText: 'Crear Módulo',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#3b82f6',
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return '¡El título es obligatorio!'
+                        }
+                    }
+                });
+
                 if (!title) return;
 
                 const res = await fetch(`/courses/api/${this.course.slug}/module/create/`, {
@@ -770,7 +936,17 @@
                 this.editingModuleId = null;
             },
             async deleteModule(module) {
-                if (!confirm(`¿Eliminar el módulo "${module.title}"?`)) return;
+                const { isConfirmed } = await Swal.fire({
+                    title: `¿Eliminar "${module.title}"?`,
+                    text: "Se eliminarán también todas las lecciones y cuestionarios dentro de este módulo.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, eliminar todo',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#ef4444'
+                });
+
+                if (!isConfirmed) return;
                 await fetch(`/courses/api/module/${module.id}/delete/`, { method: 'POST' });
                 this.fetchData();
             },
@@ -798,8 +974,19 @@
                 });
 
                 if (res.ok) {
+                    const data = await res.json();
                     this.lessonModal.hide();
                     this.fetchData();
+                    // Auto-open quiz editor if it's a quiz
+                    if (this.currentLesson.type === 'quiz') {
+                        // LessonUpdateView returns {status, quiz_id}, LessonCreateView returns full lesson
+                        const qid = data.quiz_id || (data.quiz && data.quiz.id) || this.currentLesson.quiz_id;
+                        if (qid) {
+                            setTimeout(() => {
+                                this.openQuizEditor(qid, data.id ? data : this.currentLesson);
+                            }, 500);
+                        }
+                    }
                 } else {
                     Swal.fire({
                         icon: 'error',
@@ -823,7 +1010,7 @@
                 await fetch(`/courses/api/lesson/${lesson.id}/delete/`, { method: 'POST' });
                 this.fetchData();
             },
-            async updateSettings() {
+            async updateSettings(showSuccess = false) {
                 try {
                     const res = await fetch(`/courses/api/${this.course.slug}/settings/`, {
                         method: 'POST',
@@ -838,6 +1025,15 @@
                             color_hover: this.course.color_hover
                         })
                     });
+                    if (res.ok && showSuccess) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: '¡Guardado!',
+                            text: 'La configuración se ha guardado correctamente.',
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                    }
                     if (!res.ok) throw new Error("Failed");
                 } catch (e) {
                     console.error(e);
@@ -847,6 +1043,27 @@
                         text: 'Error actualizando configuración'
                     });
                     this.course.is_sequential = !this.course.is_sequential; // Revert
+                }
+            },
+            async publishCourse() {
+                const { isConfirmed } = await Swal.fire({
+                    title: '¿Publicar Curso?',
+                    text: "El curso será visible para todos los estudiantes inscritos.",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, Publicar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#10b981'
+                });
+
+                if (isConfirmed) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Publicado!',
+                        text: 'El curso ha sido publicado exitosamente.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
                 }
             },
             formatDate(dateStr) {
@@ -989,8 +1206,21 @@
                 });
             },
 
-            openQuizEditor(quizId) {
+            openQuizEditor(quizId, lesson = null) {
                 console.log("Opening Quiz Editor for ID:", quizId);
+                if (lesson) {
+                    this.currentLesson = { ...lesson };
+                } else {
+                    // Try to find lesson in modules if not provided
+                    for (const m of this.modules) {
+                        const l = m.lessons.find(ls => ls.quiz_id === quizId);
+                        if (l) {
+                            this.currentLesson = { ...l };
+                            break;
+                        }
+                    }
+                }
+
                 // Fetch full Quiz Data including questions
                 fetch(`/quizzes/api/${quizId}/`)
                     .then(r => {
@@ -1047,7 +1277,8 @@
                     this.quizData.description = tinymce.get('quiz-description-editor').getContent();
                 }
 
-                const res = await fetch(`/quizzes/api/${this.quizData.id}/update/`, {
+                // 1. Save Quiz Settings
+                const quizRes = await fetch(`/quizzes/api/${this.quizData.id}/update/`, {
                     method: 'POST',
                     headers: { 'X-CSRFToken': getCsrf() },
                     body: JSON.stringify({
@@ -1062,14 +1293,31 @@
                     })
                 });
 
-                if (res.ok) {
-                    this.quizData = await res.json();
+                // 2. Save Lesson Settings (Content Drip) if applicable
+                let lessonResOk = true;
+                if (this.currentLesson && this.currentLesson.id) {
+                    const lRes = await fetch(`/courses/api/lesson/${this.currentLesson.id}/update/`, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            title: this.quizData.title, // Sync title
+                            release_date: this.currentLesson.release_date,
+                            days_after_enrollment: this.currentLesson.days_after_enrollment
+                        })
+                    });
+                    lessonResOk = lRes.ok;
+                }
+
+                if (quizRes.ok && lessonResOk) {
+                    if (quizRes.ok) this.quizData = await quizRes.json();
+                    this.fetchData(); // Refresh main list
                     Swal.fire({
                         icon: 'success',
                         title: 'Configuración guardada',
                         showConfirmButton: false,
                         timer: 1500
                     });
+                } else {
+                    Swal.fire('Error', 'Error al guardar la configuración', 'error');
                 }
             },
 
@@ -1210,7 +1458,17 @@
             },
 
             async deleteQuestion(q) {
-                if (!confirm('¿Eliminar esta pregunta?')) return;
+                const { isConfirmed } = await Swal.fire({
+                    title: '¿Eliminar pregunta?',
+                    text: "Esta acción no se puede deshacer.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#ef4444'
+                });
+
+                if (!isConfirmed) return;
                 const res = await fetch(`/quizzes/api/${this.quizData.id}/question/${q.id}/delete/`, {
                     method: 'POST',
                     headers: { 'X-CSRFToken': getCsrf() },

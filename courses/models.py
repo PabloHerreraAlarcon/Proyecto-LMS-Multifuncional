@@ -12,6 +12,14 @@ class Course(models.Model):
         related_name='courses_taught',
         verbose_name="Instructor"
     )
+    organization = models.ForeignKey(
+        'organizations.Organization',
+        on_delete=models.CASCADE,
+        related_name='courses',
+        verbose_name="Organización",
+        null=True,
+        blank=True
+    )
     created_at = models.DateTimeField("Creado el", auto_now_add=True)
     is_sequential = models.BooleanField(
         "¿Es secuencial?", 

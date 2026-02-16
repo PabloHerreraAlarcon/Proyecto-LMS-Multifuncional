@@ -27,6 +27,7 @@ urlpatterns = [
     path('_nested_admin/', include('nested_admin.urls')),
     path('courses/', include('courses.urls')),
     path('quizzes/', include('quizzes.urls')),
+    path('org/', include('organizations.urls')),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --org-primary: {
+                {
+                organization.color_primary|default: '#3b82f6'
+            }
+        }
+
+        ;
+
+        --org-secondary: {
+                {
+                organization.color_secondary|default: '#1f2937'
+            }
+        }
+
+        ;
+    }
+
+    .org-header {
+        background-color: var(--org-secondary);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+        border-bottom: 4px solid var(--org-primary);
+    }
+
+    .btn-org-primary {
+        background-color: var(--org-primary);
+        border-color: var(--org-primary);
+        color: white;
+    }
+
+    .btn-org-primary:hover {
+        filter: brightness(0.9);
+        color: white;
+    }
+
+    .card-org {
+        border-left: 4px solid var(--org-primary);
+    }
+
+    .org-logo-container img {
+        max-height: 80px;
+        width: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="org-header">
+    <div class="container d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+            {% if organization.logo %}
+            <div class="org-logo-container me-4">
+                <img src="{{ organization.logo.url }}" alt="{{ organization.name }}">
+            </div>
+            {% endif %}
+            <div>
+                <h1 class="mb-0">{{ organization.name }}</h1>
+                <p class="mb-0 opacity-75">Panel de Control de la Organización</p>
+            </div>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-light text-dark px-3 py-2">
+                <i class="fas fa-certificate me-1"></i> Plan: {{ organization.get_subscription_type_display }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    {% if no_org %}
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        No pareces pertenecer a ninguna organización. Contacta al administrador.
+    </div>
+    {% else %}
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm card-org">
+                <div class="card-body text-center">
+                    <i class="fas fa-book-open fa-3x mb-3 text-muted"></i>
+                    <h3 class="h2 mb-0">{{ total_courses }}</h3>
+                    <p class="text-muted">Cursos Disponibles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm card-org">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-3x mb-3 text-muted"></i>
+                    <h3 class="h2 mb-0">{{ total_students }}</h3>
+                    <p class="text-muted">Usuarios Registrados</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm card-org">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-3x mb-3 text-muted"></i>
+                    <h3 class="h2 mb-0">{% firstof avg_completion '0' %}%</h3>
+                    <p class="text-muted">Promedio de Avance</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h4 mb-4 border-bottom pb-2">Catálogo de Cursos Especializados</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for course in courses %}
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ course.title }}</h5>
+                    <p class="card-text text-muted small">{{ course.description|truncatewords:20 }}</p>
+                </div>
+                <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center pb-3">
+                    <span class="text-muted small">
+                        <i class="fas fa-tasks me-1"></i> {{ course.get_total_lessons }} lecciones
+                    </span>
+                    <a href="{{ course.get_absolute_url }}" class="btn btn-sm btn-org-primary">
+                        Gestionar / Ver
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted italic">No hay cursos vinculados a esta organización todavía.</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

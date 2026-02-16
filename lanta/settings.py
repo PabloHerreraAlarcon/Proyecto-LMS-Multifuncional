@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'users',
     'courses',
     'quizzes',
+    'organizations',
     'nested_admin',
 ]
 
