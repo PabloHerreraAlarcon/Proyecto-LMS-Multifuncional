@@ -23,13 +23,12 @@
     }
 
     :root {
-        /* Restoring Course Colors (Red/Black) per user request */
-        --course-nav-bg: #1f2937;
-        --course-text: #ffffff;
-        --course-accent: #ef4444;
+        /* Neutral Defaults (Clean White style) to avoid FODT */
+        --course-nav-bg: #ffffff;
+        --course-text: #1f2937;
+        --course-accent: #3b82f6;
         --course-border: #e2e8f0;
-        --course-hover: #f1f5f9;
-        /* Standard Red */
+        --course-hover: #f8fafc;
     }
 
     /* Layout adjustments */
@@ -458,20 +457,22 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+    /* Instant Theme Injection */
+    (function () {
+        const navBg = "{{ course.color_nav_bg }}";
+        const txtColor = "{{ course.color_text }}";
+        const accentColor = "{{ course.color_accent }}";
+        const borderColor = "{{ course.color_border }}";
+        const hoverColor = "{{ course.color_hover }}";
+        const root = document.documentElement;
+        if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
+        if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
+        if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
+        if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
+        if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
+    })();
+
     document.addEventListener('DOMContentLoaded', () => {
-        (function () {
-            const navBg = "{{ course.color_nav_bg }}";
-            const txtColor = "{{ course.color_text }}";
-            const accentColor = "{{ course.color_accent }}";
-            const borderColor = "{{ course.color_border }}";
-            const hoverColor = "{{ course.color_hover }}";
-            const root = document.documentElement;
-            if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
-            if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
-            if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
-            if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
-            if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
-        })();
 
         // Sidebar Toggle Logic
         (function () {

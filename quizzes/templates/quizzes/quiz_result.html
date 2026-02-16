@@ -2,6 +2,22 @@
 {% load static %}
 
 {% block content %}
+<script>
+    /* Instant Theme Injection */
+    (function () {
+        const navBg = "{{ course.color_nav_bg }}";
+        const txtColor = "{{ course.color_text }}";
+        const accentColor = "{{ course.color_accent }}";
+        const borderColor = "{{ course.color_border }}";
+        const hoverColor = "{{ course.color_hover }}";
+        const root = document.documentElement;
+        if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
+        if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
+        if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
+        if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
+        if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
+    })();
+</script>
 <style>
     /* ============================================= */
     /*  QUIZ RESULT — Compact & Elegant Custom       */
@@ -23,13 +39,12 @@
     }
 
     :root {
-        /* Restoring Course Colors (Red Badge + Standard Success/Fail) */
-        --course-nav-bg: #1f2937;
-        --course-text: #ffffff;
-        --course-accent: #ef4444;
+        /* Neutral Defaults (Clean White Style) to avoid FODT */
+        --course-nav-bg: #ffffff;
+        --course-text: #1f2937;
+        --course-accent: #3b82f6;
         --course-border: #e2e8f0;
-        --course-hover: #f1f5f9;
-        /* Standard Red */
+        --course-hover: #f8fafc;
     }
 
     .result-layout-wrapper {
@@ -417,52 +432,36 @@
     </div>
 </div>
 
-<script>
-    // Robust injection of theme colors
-    (function () {
-        const navBg = "{{ course.color_nav_bg }}";
-        const txtColor = "{{ course.color_text }}";
-        const accentColor = "{{ course.color_accent }}";
-        const borderColor = "{{ course.color_border }}";
-        const hoverColor = "{{ course.color_hover }}";
-        const root = document.documentElement;
-        if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
-        if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
-        if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
-        if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
-        if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
-    })();
+// Sidebar Toggle Logic
+(function () {
+const mainRow = document.getElementById('main-layout-row');
+const openBtn = document.getElementById('open-sidebar-btn');
+const closeBtn = document.getElementById('close-sidebar-btn');
 
-    // Sidebar Toggle Logic
-    (function () {
-        const mainRow = document.getElementById('main-layout-row');
-        const openBtn = document.getElementById('open-sidebar-btn');
-        const closeBtn = document.getElementById('close-sidebar-btn');
+if (!mainRow || !openBtn || !closeBtn) return;
 
-        if (!mainRow || !openBtn || !closeBtn) return;
+const updateUI = (collapsed) => {
+if (collapsed) {
+mainRow.classList.add('sidebar-collapsed');
+openBtn.classList.remove('d-none');
+} else {
+mainRow.classList.remove('sidebar-collapsed');
+openBtn.classList.add('d-none');
+}
+};
 
-        const updateUI = (collapsed) => {
-            if (collapsed) {
-                mainRow.classList.add('sidebar-collapsed');
-                openBtn.classList.remove('d-none');
-            } else {
-                mainRow.classList.remove('sidebar-collapsed');
-                openBtn.classList.add('d-none');
-            }
-        };
+const isCollapsed = sessionStorage.getItem('sidebar-collapsed') === 'true';
+updateUI(isCollapsed);
 
-        const isCollapsed = sessionStorage.getItem('sidebar-collapsed') === 'true';
-        updateUI(isCollapsed);
+openBtn.addEventListener('click', () => {
+sessionStorage.setItem('sidebar-collapsed', 'false');
+updateUI(false);
+});
 
-        openBtn.addEventListener('click', () => {
-            sessionStorage.setItem('sidebar-collapsed', 'false');
-            updateUI(false);
-        });
-
-        closeBtn.addEventListener('click', () => {
-            sessionStorage.setItem('sidebar-collapsed', 'true');
-            updateUI(true);
-        });
-    })();
+closeBtn.addEventListener('click', () => {
+sessionStorage.setItem('sidebar-collapsed', 'true');
+updateUI(true);
+});
+})();
 </script>
 {% endblock %}
