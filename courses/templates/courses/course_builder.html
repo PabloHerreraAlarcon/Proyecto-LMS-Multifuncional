@@ -7,7 +7,7 @@
         <!-- Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h1 class="h3 mb-0 text-gray-800">Course Builder</h1>
+                <h1 class="h3 mb-0 text-gray-800">Maquetador de Cursos</h1>
                 <p class="text-muted mb-0">[[ course.title ]]</p>
             </div>
             <div class="d-flex gap-2 align-items-center">
@@ -29,13 +29,13 @@
                     </div>
                 </div>
                 <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-secondary">
-                    <i class="fas fa-eye"></i> View Course
+                    <i class="fas fa-eye"></i> Ver Curso
                 </a>
                 <button class="btn btn-outline-dark me-2" @click="openAppearanceModal">
                     <i class="fas fa-palette"></i> Apariencia
                 </button>
                 <button class="btn btn-primary" @click="addModule">
-                    <i class="fas fa-plus"></i> Apply New Module
+                    <i class="fas fa-plus"></i> Agregar Nuevo Módulo
                 </button>
             </div>
         </div>
@@ -50,7 +50,7 @@
         <!-- Modules List -->
         <div v-else class="accordion" id="modulesList" ref="modulesContainer">
             <div v-if="modules.length === 0" class="text-center p-5 bg-white rounded shadow-sm">
-                <p class="mb-0 text-muted">No modules yet. Click "Apply New Module" to start.</p>
+                <p class="mb-0 text-muted">No hay módulos aún. Haz clic en "Agregar Nuevo Módulo" para comenzar.</p>
             </div>
 
             <div v-for="(module, mIndex) in modules" :key="module.id" :data-id="module.id"
@@ -76,18 +76,18 @@
                                 <span class="fw-bold text-dark me-2" style="cursor: pointer;"
                                     @click="editModule(module)">[[ module.title ]]</span>
                                 <span class="badge bg-light text-secondary rounded-pill">[[ module.lessons.length ]]
-                                    Lessons</span>
+                                    Lecciones</span>
                             </div>
                         </div>
 
                         <!-- Actions -->
                         <div class="btn-group">
                             <button class="btn btn-sm btn-link text-secondary" @click="editModule(module)"
-                                title="Edit Name">
+                                title="Editar Nombre">
                                 <i class="fas fa-pencil-alt"></i>
                             </button>
                             <button class="btn btn-sm btn-link text-danger" @click="deleteModule(module)"
-                                title="Delete Module">
+                                title="Eliminar Módulo">
                                 <i class="fas fa-trash-alt"></i>
                             </button>
                             <button class="btn btn-sm btn-link text-secondary" type="button" data-bs-toggle="collapse"
@@ -119,7 +119,7 @@
                                             <span v-if="lesson.days_after_enrollment" class="badge bg-warning text-dark"
                                                 style="font-size: 0.7rem;">
                                                 <i class="fas fa-clock me-1"></i> Drip: [[ lesson.days_after_enrollment
-                                                ]] days
+                                                ]] días
                                             </span>
                                             <span v-if="lesson.release_date" class="badge bg-info text-dark"
                                                 style="font-size: 0.7rem;">
@@ -132,7 +132,7 @@
                                 <div class="d-flex gap-1">
                                     <button v-if="lesson.type === 'quiz' && lesson.quiz_id"
                                         class="btn btn-sm btn-light text-warning"
-                                        @click.stop="openQuizEditor(lesson.quiz_id)" title="Edit Quiz">
+                                        @click.stop="openQuizEditor(lesson.quiz_id)" title="Editar Cuestionario">
                                         <i class="fas fa-edit"></i>
                                     </button>
                                     <button class="btn btn-sm btn-light text-secondary"
@@ -149,7 +149,7 @@
 
                         <button class="btn btn-sm btn-outline-dashed w-100 mt-2 text-primary dashed-btn"
                             @click="openLessonModal(module, null)">
-                            <i class="fas fa-plus-circle me-1"></i> Add Lesson
+                            <i class="fas fa-plus-circle me-1"></i> Agregar Lección
                         </button>
                     </div>
                 </div>
@@ -161,62 +161,63 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">[[ currentLesson.id ? 'Edit Lesson' : 'Add New Lesson' ]]</h5>
+                        <h5 class="modal-title">[[ currentLesson.id ? 'Editar Lección' : 'Agregar Nueva Lección' ]]</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label">Title</label>
+                            <label class="form-label">Título</label>
                             <input type="text" class="form-control" v-model="currentLesson.title">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Type</label>
+                            <label class="form-label">Tipo</label>
                             <select class="form-select" v-model="currentLesson.type">
-                                <option value="article">Article (Text)</option>
+                                <option value="article">Artículo (Texto)</option>
                                 <option value="video">Video</option>
-                                <option value="quiz">Quiz</option>
+                                <option value="quiz">Cuestionario</option>
                             </select>
                         </div>
 
                         <div class="mb-3" v-if="currentLesson.type === 'video'">
-                            <label class="form-label">Video URL</label>
+                            <label class="form-label">URL del Video</label>
                             <input type="text" class="form-control" v-model="currentLesson.video_url"
-                                placeholder="YouTube or Vimeo URL">
+                                placeholder="URL de YouTube o Vimeo">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Content / Description</label>
+                            <label class="form-label">Contenido / Descripción</label>
                             <textarea class="form-control" rows="4" v-model="currentLesson.content"></textarea>
                         </div>
 
                         <div class="mb-3" v-if="currentLesson.type === 'video'">
                             <label class="form-label text-primary fw-bold"><i class="fas fa-closed-captioning me-1"></i>
-                                Video Transcript</label>
+                                Transcripción del Video</label>
                             <textarea class="form-control bg-light" rows="10" v-model="currentLesson.transcript"
-                                placeholder="Paste subtitles from Premiere (TXT/SRT) or a transcript here..."></textarea>
-                            <small class="text-muted">The AI will use this transcript to answer precise questions about
-                                the video content.</small>
+                                placeholder="Pega subtítulos de Premiere (TXT/SRT) o una transcripción aquí..."></textarea>
+                            <small class="text-muted">La IA usará esta transcripción para responder preguntas precisas
+                                sobre el contenido del video.</small>
                         </div>
 
                         <hr>
-                        <h6 class="text-primary"><i class="fas fa-lock me-2"></i>Content Drip Settings</h6>
+                        <h6 class="text-primary"><i class="fas fa-lock me-2"></i>Configuración de Liberación Programada
+                            (Content Drip)</h6>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Unlock on Specific Date</label>
+                                <label class="form-label">Desbloquear en Fecha Específica</label>
                                 <input type="datetime-local" class="form-control" v-model="currentLesson.release_date">
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Unlock X Days After Enrollment</label>
+                                <label class="form-label">Desbloquear X Días Después de la Inscripción</label>
                                 <input type="number" class="form-control" v-model="currentLesson.days_after_enrollment"
                                     min="0">
-                                <small class="text-muted">Currently: [[ currentLesson.days_after_enrollment || 0 ]]
-                                    days</small>
+                                <small class="text-muted">Actual: [[ currentLesson.days_after_enrollment || 0 ]]
+                                    días</small>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="button" class="btn btn-primary" @click="saveLesson">Save Lesson</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" @click="saveLesson">Guardar Lección</button>
                     </div>
                 </div>
             </div>
@@ -605,22 +606,22 @@
                 tinyMceInitialized: false,
                 // Palettes Data
                 palettes: [
-                    // Light Palettes
-                    { name: 'Clean White', nav: '#ffffff', text: '#1f2937', accent: '#3b82f6', border: '#e2e8f0', hover: '#f8fafc' },
-                    { name: 'Soft Gray', nav: '#f8f9fa', text: '#212529', accent: '#6c757d', border: '#dee2e6', hover: '#e9ecef' },
-                    { name: 'Warm Paper', nav: '#fff7ed', text: '#431407', accent: '#ea580c', border: '#ffedd5', hover: '#fed7aa' },
-                    { name: 'Sky Blue', nav: '#f0f9ff', text: '#0c4a6e', accent: '#0ea5e9', border: '#e0f2fe', hover: '#bae6fd' },
-                    { name: 'Mint Fresh', nav: '#f0fdf4', text: '#14532d', accent: '#16a34a', border: '#dcfce7', hover: '#bbf7d0' },
-                    // Dark/Rich Palettes
-                    { name: 'Clásico (Dark)', nav: '#1f2937', text: '#ffffff', accent: '#ef4444', border: '#374151', hover: '#2d3748' },
-                    { name: 'Océano (Blue)', nav: '#0f172a', text: '#e2e8f0', accent: '#3b82f6', border: '#1e293b', hover: '#1e293b' },
-                    { name: 'Bosque (Green)', nav: '#14532d', text: '#f0fdf4', accent: '#22c55e', border: '#166534', hover: '#166534' },
-                    { name: 'Elegante (Purple)', nav: '#581c87', text: '#fae8ff', accent: '#d8b4fe', border: '#6b21a8', hover: '#6b21a8' },
-                    { name: 'Midnight (Gold)', nav: '#000000', text: '#ffffff', accent: '#fbbf24', border: '#1a1a1a', hover: '#1a1a1a' },
-                    { name: 'Corporativo (Navy)', nav: '#1e3a8a', text: '#ffffff', accent: '#0ea5e9', border: '#1e40af', hover: '#1e40af' },
-                    { name: 'Sunset (Orange)', nav: '#7c2d12', text: '#fff7ed', accent: '#f97316', border: '#9a3412', hover: '#9a3412' },
-                    { name: 'Cherry (Pink)', nav: '#831843', text: '#fff1f2', accent: '#ec4899', border: '#9d174d', hover: '#9d174d' },
-                    { name: 'Minimal (Gray)', nav: '#343a40', text: '#f8f9fa', accent: '#6c757d', border: '#495057', hover: '#495057' },
+                    // Paletas Claras
+                    { name: 'Blanco Limpio', nav: '#ffffff', text: '#1f2937', accent: '#3b82f6', border: '#e2e8f0', hover: '#f8fafc' },
+                    { name: 'Gris Suave', nav: '#f8f9fa', text: '#212529', accent: '#6c757d', border: '#dee2e6', hover: '#e9ecef' },
+                    { name: 'Papel Cálido', nav: '#fff7ed', text: '#431407', accent: '#ea580c', border: '#ffedd5', hover: '#fed7aa' },
+                    { name: 'Azul Cielo', nav: '#f0f9ff', text: '#0c4a6e', accent: '#0ea5e9', border: '#e0f2fe', hover: '#bae6fd' },
+                    { name: 'Verde Menta', nav: '#f0fdf4', text: '#14532d', accent: '#16a34a', border: '#dcfce7', hover: '#bbf7d0' },
+                    // Paletas Oscuras/Intensas
+                    { name: 'Clásico (Oscuro)', nav: '#1f2937', text: '#ffffff', accent: '#ef4444', border: '#374151', hover: '#2d3748' },
+                    { name: 'Océano (Azul)', nav: '#0f172a', text: '#e2e8f0', accent: '#3b82f6', border: '#1e293b', hover: '#1e293b' },
+                    { name: 'Bosque (Verde)', nav: '#14532d', text: '#f0fdf4', accent: '#22c55e', border: '#166534', hover: '#166534' },
+                    { name: 'Elegante (Púrpura)', nav: '#581c87', text: '#fae8ff', accent: '#d8b4fe', border: '#6b21a8', hover: '#6b21a8' },
+                    { name: 'Medianoche (Dorado)', nav: '#000000', text: '#ffffff', accent: '#fbbf24', border: '#1a1a1a', hover: '#1a1a1a' },
+                    { name: 'Corporativo (Naval)', nav: '#1e3a8a', text: '#ffffff', accent: '#0ea5e9', border: '#1e40af', hover: '#1e40af' },
+                    { name: 'Atardecer (Naranja)', nav: '#7c2d12', text: '#fff7ed', accent: '#f97316', border: '#9a3412', hover: '#9a3412' },
+                    { name: 'Cereza (Rosa)', nav: '#831843', text: '#fff1f2', accent: '#ec4899', border: '#9d174d', hover: '#9d174d' },
+                    { name: 'Minimalista (Gris)', nav: '#343a40', text: '#f8f9fa', accent: '#6c757d', border: '#495057', hover: '#495057' },
                 ],
             }
         },
@@ -738,7 +739,7 @@
                 });
             },
             async addModule() {
-                const title = prompt("Enter Module Title:");
+                const title = prompt("Ingresa el título del módulo:");
                 if (!title) return;
 
                 const res = await fetch(`/courses/api/${this.course.slug}/module/create/`, {
@@ -769,7 +770,7 @@
                 this.editingModuleId = null;
             },
             async deleteModule(module) {
-                if (!confirm(`Delete module "${module.title}"?`)) return;
+                if (!confirm(`¿Eliminar el módulo "${module.title}"?`)) return;
                 await fetch(`/courses/api/module/${module.id}/delete/`, { method: 'POST' });
                 this.fetchData();
             },

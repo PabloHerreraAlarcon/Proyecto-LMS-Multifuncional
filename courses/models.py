@@ -3,43 +3,59 @@ from django.conf import settings
 from django.utils.text import slugify
 
 class Course(models.Model):
-    title = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True)
-    description = models.TextField()
-    instructor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='courses_taught')
-    created_at = models.DateTimeField(auto_now_add=True)
-    is_sequential = models.BooleanField(default=False, help_text="Modules require previous module completion.")
+    title = models.CharField("Título", max_length=200)
+    slug = models.SlugField("Slug", unique=True)
+    description = models.TextField("Descripción")
+    instructor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        related_name='courses_taught',
+        verbose_name="Instructor"
+    )
+    created_at = models.DateTimeField("Creado el", auto_now_add=True)
+    is_sequential = models.BooleanField(
+        "¿Es secuencial?", 
+        default=False, 
+        help_text="Los módulos requieren completar el módulo anterior."
+    )
     min_video_percentage = models.PositiveIntegerField(
+        "Porcentaje mínimo de video",
         default=80, 
         help_text="Porcentaje mínimo de video que el usuario debe ver para completar."
     )
     is_video_strict = models.BooleanField(
+        "Restricción de video estricta", 
         default=True, 
         help_text="Obligar al usuario a ver el video sin adelantar."
     )
 
     # --- Color Palette Fields ---
     color_nav_bg = models.CharField(
+        "Color de fondo de navegación",
         max_length=7, 
         default="#1f2937", 
         help_text="Color de fondo para la navegación y cabeceras (Hex)."
     )
     color_text = models.CharField(
+        "Color de texto",
         max_length=7, 
         default="#ffffff", 
         help_text="Color del texto principal en áreas coloreadas (Hex)."
     )
     color_accent = models.CharField(
+        "Color de acento",
         max_length=7, 
         default="#ef4444", 
         help_text="Color para énfasis, botones y estados activos (Hex)."
     )
     color_border = models.CharField(
+        "Color de borde",
         max_length=7,
         default="#e2e8f0",
         help_text="Color de bordes y separadores (Hex)."
     )
     color_hover = models.CharField(
+        "Color al pasar el mouse",
         max_length=7,
         default="#f1f5f9",
         help_text="Color de fondo al pasar el mouse (Hover) (Hex)."
@@ -47,18 +63,24 @@ class Course(models.Model):
 
     # --- Tutor Customization ---
     tutor_name = models.CharField(
+        "Nombre del tutor",
         max_length=100, 
         blank=True, 
         null=True, 
         help_text="Nombre del tutor (ej. Carolina). Si se deja vacío, se usará 'el Profesor'."
     )
     tutor_image = models.ImageField(
+        "Imagen del tutor",
         upload_to='tutors/', 
         blank=True, 
         null=True, 
         help_text="Imagen del tutor para el chat."
     )
     
+    class Meta:
+        verbose_name = "Curso"
+        verbose_name_plural = "Cursos"
+
     def __str__(self):
         return self.title
     
@@ -88,12 +110,19 @@ class Course(models.Model):
         return int((completed_lessons / total_lessons) * 100)
 
 class Module(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='modules')
-    title = models.CharField(max_length=200)
-    order = models.IntegerField(default=0)
+    course = models.ForeignKey(
+        Course, 
+        on_delete=models.CASCADE, 
+        related_name='modules',
+        verbose_name="Curso"
+    )
+    title = models.CharField("Título", max_length=200)
+    order = models.IntegerField("Orden", default=0)
     
     class Meta:
         ordering = ['order']
+        verbose_name = "Módulo"
+        verbose_name_plural = "Módulos"
     
     def __str__(self):
         return f"{self.course.title} - {self.title}"
@@ -101,31 +130,63 @@ class Module(models.Model):
 class Lesson(models.Model):
     LESSON_TYPES = (
         ('video', 'Video'),
-        ('article', 'Article'),
-        ('quiz', 'Quiz'),
+        ('article', 'Artículo'),
+        ('quiz', 'Cuestionario'),
     )
     
-    module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='lessons')
-    title = models.CharField(max_length=200)
-    content = models.TextField(blank=True)
-    type = models.CharField(max_length=10, choices=LESSON_TYPES, default='article')
-    order = models.IntegerField(default=0)
+    module = models.ForeignKey(
+        Module, 
+        on_delete=models.CASCADE, 
+        related_name='lessons',
+        verbose_name="Módulo"
+    )
+    title = models.CharField("Título", max_length=200)
+    content = models.TextField("Contenido", blank=True)
+    type = models.CharField("Tipo", max_length=10, choices=LESSON_TYPES, default='article')
+    order = models.IntegerField("Orden", default=0)
     
     # For video lessons
-    video_url = models.URLField(blank=True, null=True, help_text="URL for Video lessons")
+    video_url = models.URLField("URL del Video", blank=True, null=True, help_text="URL para lecciones de Video")
     
     # For quiz lessons
-    quiz = models.ForeignKey('quizzes.Quiz', on_delete=models.SET_NULL, blank=True, null=True, help_text="Quiz for Quiz lessons")
+    quiz = models.ForeignKey(
+        'quizzes.Quiz', 
+        on_delete=models.SET_NULL, 
+        blank=True, 
+        null=True, 
+        help_text="Cuestionario para lecciones de tipo Cuestionario",
+        verbose_name="Cuestionario"
+    )
 
     # Transcript for video lessons
-    transcript = models.TextField(blank=True, null=True, help_text="Transcripción opcional del video para la IA y los alumnos")
+    transcript = models.TextField(
+        "Transcripción", 
+        blank=True, 
+        null=True, 
+        help_text="Transcripción opcional del video para la IA y los alumnos"
+    )
 
     # Content Drip fields
-    release_date = models.DateTimeField(null=True, blank=True, help_text="Fecha y hora específica para liberar esta lección")
-    days_after_enrollment = models.PositiveIntegerField(null=True, blank=True, help_text="Días después de la inscripción para liberar esta lección")
+    release_date = models.DateTimeField(
+        "Fecha de liberación", 
+        null=True, 
+        blank=True, 
+        help_text="Fecha y hora específica para liberar esta lección"
+    )
+    days_after_enrollment = models.PositiveIntegerField(
+        "Días después de inscripción", 
+        null=True, 
+        blank=True, 
+        help_text="Días después de la inscripción para liberar esta lección"
+    )
     
     # Duration for the lesson (e.g., video length)
-    duration = models.DurationField(null=True, blank=True, help_text="Duración de la lección (ej. 00:05:00)")
+    duration = models.DurationField(
+        "Duración", 
+        null=True, 
+        blank=True, 
+        help_text="Duración de la lección (ej. 00:05:00)"
+    )
     
     def get_embed_url(self):
         """Convert video URL to embeddable format"""
@@ -191,6 +252,8 @@ class Lesson(models.Model):
     
     class Meta:
         ordering = ['order']
+        verbose_name = "Lección"
+        verbose_name_plural = "Lecciones"
 
     def get_absolute_url(self):
         from django.urls import reverse
@@ -212,14 +275,25 @@ class Lesson(models.Model):
 
 class LessonProgress(models.Model):
     """Track user progress for each lesson"""
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='lesson_progress')
-    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='progress')
-    completed = models.BooleanField(default=False)
-    completed_at = models.DateTimeField(null=True, blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        related_name='lesson_progress',
+        verbose_name="Usuario"
+    )
+    lesson = models.ForeignKey(
+        Lesson, 
+        on_delete=models.CASCADE, 
+        related_name='progress',
+        verbose_name="Lección"
+    )
+    completed = models.BooleanField("Completado", default=False)
+    completed_at = models.DateTimeField("Completado el", null=True, blank=True)
     
     class Meta:
         unique_together = ('user', 'lesson')
-        verbose_name_plural = 'Lesson Progress'
+        verbose_name = "Progreso de lección"
+        verbose_name_plural = "Progreso de lecciones"
     
     def __str__(self):
         return f"{self.user.username} - {self.lesson.title} - {'✓' if self.completed else '✗'}"
@@ -230,12 +304,25 @@ class Enrollment(models.Model):
     Tracks when a user started a course.
     Used for 'Content Drip' to unlock lessons X days after enrollment.
     """
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='enrollments')
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='enrollments')
-    date_enrolled = models.DateTimeField(auto_now_add=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        related_name='enrollments',
+        verbose_name="Usuario"
+    )
+    course = models.ForeignKey(
+        Course, 
+        on_delete=models.CASCADE, 
+        related_name='enrollments',
+        verbose_name="Curso"
+    )
+    date_enrolled = models.DateTimeField("Fecha de inscripción", auto_now_add=True)
     
     class Meta:
         unique_together = ('user', 'course')
+        verbose_name = "Inscripción"
+        verbose_name_plural = "Inscripciones"
         
     def __str__(self):
         return f"{self.user.username} - {self.course.title}"
+

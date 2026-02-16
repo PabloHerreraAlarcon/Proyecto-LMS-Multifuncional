@@ -20,7 +20,7 @@ class LessonInline(nested_admin.NestedStackedInline):
         ('Evaluación', {
             'fields': ('quiz',),
         }),
-        ('Content Drip', {
+        ('Liberación Programada (Content Drip)', {
             'fields': ('release_date', 'days_after_enrollment'),
             'description': "Configure el desbloqueo programado de esta lección.",
             'classes': ('collapse',),
@@ -76,7 +76,7 @@ class LessonAdmin(admin.ModelAdmin):
         ('Evaluación', {
             'fields': ('quiz',),
         }),
-        ('Content Drip', {
+        ('Liberación Programada (Content Drip)', {
             'fields': ('release_date', 'days_after_enrollment'),
             'description': "Configure el desbloqueo programado de esta lección.",
             'classes': ('collapse',),

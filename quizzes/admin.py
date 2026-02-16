@@ -28,7 +28,7 @@ class QuizAdmin(admin.ModelAdmin):
         (None, {
             'fields': ('title', 'slug', 'description')
         }),
-        ('Quiz Settings', {
+        ('Configuración del Cuestionario', {
             'fields': ('pass_mark', 'time_limit', 'max_attempts', 'randomize_questions', 'question_layout')
         }),
     )

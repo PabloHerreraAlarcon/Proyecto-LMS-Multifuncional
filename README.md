@@ -1,6 +1,6 @@
-# Mi Propio Tutor - LMS Platform
+# Lanta - LMS Platform
 
-**Mi Propio Tutor** es una plataforma de gestión de aprendizaje (LMS) robusta y profesional diseñada para ofrecer una experiencia educativa fluida y controlada. Desarrollada con **Django**, integra funciones avanzadas de reproducción de video, cuestionarios interactivos y un sistema de progresión secuencial.
+**Lanta** es una plataforma de gestión de aprendizaje (LMS) robusta y profesional diseñada para ofrecer una experiencia educativa fluida y controlada. Desarrollada con **Django**, integra funciones avanzadas de reproducción de video, cuestionarios interactivos y un sistema de progresión secuencial.
 
 ## Características Principales
 

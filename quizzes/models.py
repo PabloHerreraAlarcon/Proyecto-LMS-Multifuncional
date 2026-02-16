@@ -4,44 +4,50 @@ from django.utils import timezone
 
 
 class Quiz(models.Model):
-    title = models.CharField(max_length=200)
-    description = models.TextField(blank=True)
-    slug = models.SlugField(max_length=200, unique=True)
-    pass_mark = models.PositiveIntegerField(default=50, help_text="Percentage required to pass")
+    title = models.CharField("Título", max_length=200)
+    description = models.TextField("Descripción", blank=True)
+    slug = models.SlugField("Slug", max_length=200, unique=True)
+    pass_mark = models.PositiveIntegerField("Nota de aprobación", default=50, help_text="Porcentaje requerido para aprobar")
 
     # New configurable fields (Tutor LMS style)
     time_limit = models.PositiveIntegerField(
+        "Límite de tiempo",
         default=0,
-        help_text="Time limit in minutes. 0 = no limit."
+        help_text="Límite de tiempo en minutos. 0 = sin límite."
     )
     max_attempts = models.PositiveIntegerField(
+        "Intentos máximos",
         default=0,
-        help_text="Maximum attempts allowed. 0 = unlimited."
+        help_text="Intentos máximos permitidos. 0 = ilimitados."
     )
     randomize_questions = models.BooleanField(
+        "Aleatorizar preguntas",
         default=False,
-        help_text="Randomize question order for each attempt."
+        help_text="Aleatorizar el orden de las preguntas en cada intento."
     )
     max_questions = models.PositiveIntegerField(
+        "Límite de preguntas",
         default=0,
-        help_text="Limit the number of questions displayed. 0 = show all."
+        help_text="Limitar el número de preguntas mostradas. 0 = mostrar todas."
     )
 
     LAYOUT_CHOICES = (
-        ('one_by_one', 'One question at a time'),
-        ('all_at_once', 'All questions at once'),
+        ('one_by_one', 'Una pregunta a la vez'),
+        ('all_at_once', 'Todas las preguntas a la vez'),
     )
     question_layout = models.CharField(
+        "Diseño de preguntas",
         max_length=20,
         choices=LAYOUT_CHOICES,
         default='one_by_one'
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField("Creado el", auto_now_add=True)
+    updated_at = models.DateTimeField("Actualizado el", auto_now=True)
 
     class Meta:
-        verbose_name_plural = "Quizzes"
+        verbose_name = "Cuestionario"
+        verbose_name_plural = "Cuestionarios"
 
     def __str__(self):
         return self.title
@@ -49,54 +55,90 @@ class Quiz(models.Model):
 
 class Question(models.Model):
     QUESTION_TYPES = (
-        ('single', 'Single Choice'),
-        ('multiple', 'Multiple Choice'),
-        ('true_false', 'True / False'),
-        ('fill_in_the_blank', 'Fill in the Blank'),
-        ('short_answer', 'Short Answer'),
-        ('open_ended', 'Open Ended'),
+        ('single', 'Opción Única'),
+        ('multiple', 'Opción Múltiple'),
+        ('true_false', 'Verdadero / Falso'),
+        ('fill_in_the_blank', 'Completar Espacio'),
+        ('short_answer', 'Respuesta Corta'),
+        ('open_ended', 'Pregunta Abierta'),
     )
 
-    quiz = models.ForeignKey(Quiz, related_name='questions', on_delete=models.CASCADE)
-    text = models.CharField(max_length=500)
-    description = models.TextField(blank=True, help_text="Optional subtitle or hint for the question")
-    question_type = models.CharField(max_length=20, choices=QUESTION_TYPES, default='single')
-    order = models.PositiveIntegerField(default=0)
-    points = models.PositiveIntegerField(default=1, help_text="Points/marks for this question")
-    answer_required = models.BooleanField(default=True, help_text="Whether an answer is required to proceed")
+    quiz = models.ForeignKey(
+        Quiz, 
+        related_name='questions', 
+        on_delete=models.CASCADE,
+        verbose_name="Cuestionario"
+    )
+    text = models.CharField("Texto de la pregunta", max_length=500)
+    description = models.TextField("Descripción", blank=True, help_text="Subtítulo opcional o pista para la pregunta")
+    question_type = models.CharField("Tipo de pregunta", max_length=20, choices=QUESTION_TYPES, default='single')
+    order = models.PositiveIntegerField("Orden", default=0)
+    points = models.PositiveIntegerField("Puntos", default=1, help_text="Puntos/nota para esta pregunta")
+    answer_required = models.BooleanField("Respuesta obligatoria", default=True, help_text="Si se requiere una respuesta para continuar")
 
     class Meta:
         ordering = ['order']
+        verbose_name = "Pregunta"
+        verbose_name_plural = "Preguntas"
 
     def __str__(self):
         return self.text
 
 
 class Answer(models.Model):
-    question = models.ForeignKey(Question, related_name='answers', on_delete=models.CASCADE)
-    text = models.CharField(max_length=200)
-    is_correct = models.BooleanField(default=False)
+    question = models.ForeignKey(
+        Question, 
+        related_name='answers', 
+        on_delete=models.CASCADE,
+        verbose_name="Pregunta"
+    )
+    text = models.CharField("Texto de la respuesta", max_length=200)
+    is_correct = models.BooleanField("Es correcta", default=False)
     text_answer = models.CharField(
+        "Respuesta de texto",
         max_length=500,
         blank=True,
-        help_text="Correct text for fill-in-the-blank questions"
+        help_text="Texto correcto para preguntas de completar espacios"
     )
+
+    class Meta:
+        verbose_name = "Respuesta"
+        verbose_name_plural = "Respuestas"
 
     def __str__(self):
         return self.text
 
 
 class QuizAttempt(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='quiz_attempts')
-    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='attempts')
-    score = models.PositiveIntegerField(default=0)
-    passed = models.BooleanField(default=False)
-    total_points = models.PositiveIntegerField(default=0)
-    earned_points = models.PositiveIntegerField(default=0)
-    questions = models.ManyToManyField(Question, related_name='attempts', blank=True)
-    started_at = models.DateTimeField(auto_now_add=True)
-    completed_at = models.DateTimeField(null=True, blank=True)
-    timestamp = models.DateTimeField(auto_now_add=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        related_name='quiz_attempts',
+        verbose_name="Usuario"
+    )
+    quiz = models.ForeignKey(
+        Quiz, 
+        on_delete=models.CASCADE, 
+        related_name='attempts',
+        verbose_name="Cuestionario"
+    )
+    score = models.PositiveIntegerField("Puntaje", default=0)
+    passed = models.BooleanField("Aprobado", default=False)
+    total_points = models.PositiveIntegerField("Puntos totales", default=0)
+    earned_points = models.PositiveIntegerField("Puntos obtenidos", default=0)
+    questions = models.ManyToManyField(
+        Question, 
+        related_name='attempts', 
+        blank=True,
+        verbose_name="Preguntas"
+    )
+    started_at = models.DateTimeField("Iniciado el", auto_now_add=True)
+    completed_at = models.DateTimeField("Completado el", null=True, blank=True)
+    timestamp = models.DateTimeField("Fecha/Hora", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Intento de cuestionario"
+        verbose_name_plural = "Intentos de cuestionario"
 
     def __str__(self):
         return f"{self.user.username} - {self.quiz.title} - {self.score}%"
@@ -152,14 +194,35 @@ class QuizAttempt(models.Model):
 
 
 class UserQuestionAnswer(models.Model):
-    attempt = models.ForeignKey(QuizAttempt, related_name='user_answers', on_delete=models.CASCADE)
-    question = models.ForeignKey(Question, on_delete=models.CASCADE)
-    selected_answer = models.ForeignKey(Answer, on_delete=models.CASCADE, null=True, blank=True)
+    attempt = models.ForeignKey(
+        QuizAttempt, 
+        related_name='user_answers', 
+        on_delete=models.CASCADE,
+        verbose_name="Intento"
+    )
+    question = models.ForeignKey(
+        Question, 
+        on_delete=models.CASCADE,
+        verbose_name="Pregunta"
+    )
+    selected_answer = models.ForeignKey(
+        Answer, 
+        on_delete=models.CASCADE, 
+        null=True, 
+        blank=True,
+        verbose_name="Respuesta seleccionada"
+    )
     text_response = models.TextField(
+        "Respuesta de texto",
         blank=True,
         default='',
-        help_text="Text response for short_answer, open_ended, and fill_in_the_blank questions"
+        help_text="Respuesta de texto para preguntas cortas, abiertas y completar espacios"
     )
+
+    class Meta:
+        verbose_name = "Respuesta de usuario"
+        verbose_name_plural = "Respuestas de usuario"
 
     def __str__(self):
         return f"{self.attempt} - {self.question}"
+
