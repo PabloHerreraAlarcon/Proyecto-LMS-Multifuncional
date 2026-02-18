@@ -207,18 +207,22 @@
     <div class="modal fade" id="lessonModal" tabindex="-1" ref="lessonModal">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">[[ currentLesson.id ? 'Editar Lección' : 'Agregar Nueva Lección' ]]</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <div class="modal-header modal-header-premium border-0"
+                    :style="{ backgroundColor: course.color_accent || '#ef4444', color: '#ffffff' }">
+                    <h5 class="modal-title fw-bold" style="font-size: 1.1rem;"><i
+                            class="fas fa-book-open me-2 opacity-75"></i>[[ currentLesson.id ? 'Editar Lección'
+                        : 'Agregar Nueva Lección' ]]</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label">Título</label>
-                        <input type="text" class="form-control" v-model="currentLesson.title">
+                        <label class="form-label-premium">Título</label>
+                        <input type="text" class="form-control form-control-premium" v-model="currentLesson.title"
+                            placeholder="Ej. Introducción al curso">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Tipo</label>
-                        <select class="form-select" v-model="currentLesson.type">
+                        <label class="form-label-premium">Tipo</label>
+                        <select class="form-select form-control-premium" v-model="currentLesson.type">
                             <option value="article">Artículo (Texto)</option>
                             <option value="video">Video</option>
                             <option value="quiz">Cuestionario</option>
@@ -226,45 +230,61 @@
                     </div>
 
                     <div class="mb-3" v-if="currentLesson.type === 'video'">
-                        <label class="form-label">URL del Video</label>
-                        <input type="text" class="form-control" v-model="currentLesson.video_url"
+                        <label class="form-label-premium">URL del Video</label>
+                        <input type="text" class="form-control form-control-premium" v-model="currentLesson.video_url"
                             placeholder="URL de YouTube o Vimeo">
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Contenido / Descripción</label>
-                        <textarea class="form-control" rows="4" v-model="currentLesson.content"></textarea>
+                    <div class="mb-3" v-if="currentLesson.type !== 'quiz'">
+                        <label class="form-label-premium text-primary"><i class="fas fa-edit me-1 opacity-75"></i>
+                            Contenido /
+                            Descripción</label>
+                        <textarea id="lesson-content-editor" class="form-control" rows="10"></textarea>
                     </div>
 
                     <div class="mb-3" v-if="currentLesson.type === 'video'">
-                        <label class="form-label text-primary fw-bold"><i class="fas fa-closed-captioning me-1"></i>
-                            Transcripción del Video</label>
-                        <textarea class="form-control bg-light" rows="10" v-model="currentLesson.transcript"
-                            placeholder="Pega subtítulos de Premiere (TXT/SRT) o una transcripción aquí..."></textarea>
-                        <small class="text-muted">La IA usará esta transcripción para responder preguntas precisas
-                            sobre el contenido del video.</small>
+                        <label class="form-label-premium text-secondary"><i
+                                class="fas fa-closed-captioning me-1 opacity-75"></i>
+                            Transcripción del Video (Opcional)</label>
+                        <textarea class="form-control form-control-premium bg-light" rows="6"
+                            v-model="currentLesson.transcript"
+                            placeholder="Pega subtítulos o transcripción aquí..."></textarea>
+                        <small class="text-muted" style="font-size: 0.75rem;">La IA usará esta transcripción para
+                            responder preguntas precisas.</small>
                     </div>
 
-                    <hr>
-                    <h6 class="text-primary"><i class="fas fa-lock me-2"></i>Configuración de Liberación Programada
-                        (Content Drip)</h6>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Desbloquear en Fecha Específica</label>
-                            <input type="datetime-local" class="form-control" v-model="currentLesson.release_date">
+                    <div class="premium-section-container mt-4">
+                        <h6 class="form-label-premium text-primary mb-3"><i
+                                class="fas fa-lock me-2 opacity-75"></i>Liberación Programada</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label-premium" style="font-size: 0.75rem;">Fecha Específica</label>
+                                <input type="datetime-local" class="form-control form-control-premium"
+                                    v-model="currentLesson.release_date">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-premium" style="font-size: 0.75rem;">Días tras
+                                    Inscripción</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control form-control-premium"
+                                        v-model="currentLesson.days_after_enrollment" min="0">
+                                    <span class="input-group-text bg-white border-start-0 text-muted small"
+                                        style="border-radius: 0 10px 10px 0; border: 1.5px solid var(--card-border); border-left: none;">días</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Desbloquear X Días Después de la Inscripción</label>
-                            <input type="number" class="form-control" v-model="currentLesson.days_after_enrollment"
-                                min="0">
-                            <small class="text-muted">Actual: [[ currentLesson.days_after_enrollment || 0 ]]
-                                días</small>
-                        </div>
+                    </div>
+                    <div v-if="currentLesson.type === 'quiz'" class="alert alert-info py-2 small">
+                        <i class="fas fa-info-circle me-1"></i> Configurará las preguntas y parámetros del cuestionario
+                        en el siguiente paso.
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-primary" @click="saveLesson">Guardar Lección</button>
+                    <button type="button" class="btn btn-premium btn-secondary"
+                        data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-premium btn-primary" @click="saveLesson">
+                        [[ currentLesson.type === 'quiz' ? 'Crear y Continuar' : 'Guardar Lección' ]]
+                    </button>
                 </div>
             </div>
         </div>
@@ -354,8 +374,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="button" class="btn btn-primary"
+                    <button type="button" class="btn btn-premium btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-premium btn-primary"
                         @click="updateSettings(); appearanceModal.hide()">Guardar
                         Cambios</button>
                 </div>
@@ -365,23 +385,28 @@
 
     <!-- Quiz Editor Modal -->
     <div class="modal fade" id="quizEditorModal" ref="quizEditorModal" data-bs-focus="false">
-        <div class="modal-dialog modal-xl">
+        <div class="modal-dialog modal-lg">
             <div class="modal-content">
-                <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Quiz Editor — [[ quizData.title ]]</h5>
+                <div class="modal-header modal-header-premium border-0"
+                    :style="{ backgroundColor: course.color_accent || '#ef4444', color: '#ffffff' }">
+                    <h5 class="modal-title fw-bold" style="font-size: 1.1rem;"><i
+                            class="fas fa-edit me-2 opacity-75"></i>Editor de Cuestionario — [[ quizData.title ]]</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
 
                     <!-- Tabs -->
-                    <ul class="nav nav-tabs mb-3" role="tablist">
+                    <ul class="nav nav-tabs mb-4 border-0 bg-light-subtle p-1 rounded-3" role="tablist"
+                        style="width: fit-content;">
                         <li class="nav-item">
-                            <button class="nav-link active" data-bs-toggle="tab"
-                                data-bs-target="#quiz-settings-tab">Configuración</button>
+                            <button class="nav-link active border-0 fw-bold py-2 px-4 rounded-pill" data-bs-toggle="tab"
+                                data-bs-target="#quiz-settings-tab" style="font-size: 0.85rem;">Configuración</button>
                         </li>
                         <li class="nav-item">
-                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#quiz-questions-tab">
-                                Preguntas <span class="badge bg-secondary ms-1">[[ quizData.questions ?
+                            <button class="nav-link border-0 fw-bold py-2 px-4 rounded-pill" data-bs-toggle="tab"
+                                data-bs-target="#quiz-questions-tab" style="font-size: 0.85rem;">
+                                Preguntas <span class="badge bg-secondary-subtle text-secondary ms-1">[[
+                                    quizData.questions ?
                                     quizData.questions.length : 0 ]]</span>
                             </button>
                         </li>
@@ -392,178 +417,249 @@
                         <div class="tab-pane fade show active" id="quiz-settings-tab">
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Título</label>
-                                    <input type="text" class="form-control" v-model="quizData.title">
+                                    <label class="form-label-premium">Título</label>
+                                    <input type="text" class="form-control form-control-premium"
+                                        v-model="quizData.title">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Aprobación (%)</label>
-                                    <input type="number" class="form-control" v-model.number="quizData.pass_mark"
-                                        min="0" max="100">
+                                    <label class="form-label-premium">Aprobación (%)</label>
+                                    <input type="number" class="form-control form-control-premium"
+                                        v-model.number="quizData.pass_mark" min="0" max="100">
                                 </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Descripción <small class="text-muted">(Opcional - Úselo solo
-                                        si necesita dar instrucciones especiales)</small></label>
+                            <div class="mb-4">
+                                <label class="form-label-premium">Descripción</label>
+                                <div class="lanta-tip-banner">
+                                    <i class="fas fa-robot"></i>
+                                    <span><strong>TIPS DE LANTA:</strong> (Opcional - Úselo solo si necesita dar
+                                        instrucciones especiales)</span>
+                                </div>
                                 <!-- Replaced with TinyMCE target -->
                                 <textarea id="quiz-description-editor" class="form-control" rows="2"></textarea>
                             </div>
                             <div class="row">
                                 <div class="col-md-4 mb-3">
-                                    <label class="form-label">Tiempo Límite (Minutos)</label>
-                                    <input type="number" class="form-control" v-model.number="quizData.time_limit"
-                                        min="0">
-                                    <small class="text-muted">Ejemplo: 60 = 1 hora completa. (0 = sin límite)</small>
+                                    <label class="form-label-premium">Tiempo Límite (Minutos)</label>
+                                    <input type="number" class="form-control form-control-premium"
+                                        v-model.number="quizData.time_limit" min="0">
+                                    <small class="text-muted" style="font-size: 0.7rem;">0 = sin límite</small>
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label class="form-label">Máx. Intentos</label>
-                                    <input type="number" class="form-control" v-model.number="quizData.max_attempts"
-                                        min="0">
-                                    <small class="text-muted">0 = ilimitados</small>
+                                    <label class="form-label-premium">Máx. Intentos</label>
+                                    <input type="number" class="form-control form-control-premium"
+                                        v-model.number="quizData.max_attempts" min="0">
+                                    <small class="text-muted" style="font-size: 0.7rem;">0 = ilimitados</small>
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label class="form-label">Máx. Preguntas (Azar)</label>
-                                    <input type="number" class="form-control" v-model.number="quizData.max_questions"
-                                        min="0">
-                                    <small class="text-muted">¿Cuántas preguntas al azar se mostrarán? (0 =
-                                        todas)</small>
+                                    <label class="form-label-premium">Máx. Preguntas (Azar)</label>
+                                    <input type="number" class="form-control form-control-premium"
+                                        v-model.number="quizData.max_questions" min="0">
+                                    <small class="text-muted" style="font-size: 0.7rem;">0 = mostrar todas</small>
                                 </div>
 
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Diseño</label>
-                                    <select class="form-select" v-model="quizData.question_layout">
+                                <div class="col-md-4 mb-3 mt-2">
+                                    <label class="form-label-premium">Diseño</label>
+                                    <select class="form-select form-control-premium" v-model="quizData.question_layout">
                                         <option value="one_by_one">Una a la vez</option>
                                         <option value="all_at_once">Todas juntas</option>
                                     </select>
                                 </div>
                             </div>
-                            <div class="form-check form-switch mb-3">
-                                <input class="form-check-input" type="checkbox" v-model="quizData.randomize_questions">
-                                <label class="form-check-label">Randomizar orden de preguntas</label>
+                            <div class="row mb-4 bg-light p-3 rounded-3 border">
+                                <div class="col-md-6 d-flex align-items-center">
+                                    <div class="form-check form-switch ps-5">
+                                        <input class="form-check-input" type="checkbox" v-model="quizData.allow_review"
+                                            id="allowReviewCheck"
+                                            style="width: 2.8rem; height: 1.4rem; cursor: pointer;">
+                                        <label class="form-check-label ms-3 fw-medium text-dark" for="allowReviewCheck"
+                                            style="padding-top: 0.15rem; cursor: pointer;">Permitir revisión de
+                                            intentos</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6" v-if="quizData.allow_review">
+                                    <label class="form-label-premium">Límite de Revisiones</label>
+                                    <input type="number" class="form-control form-control-premium"
+                                        v-model.number="quizData.review_limit" min="0">
+                                    <small class="text-muted" style="font-size: 0.7rem;">0 = ilimitadas. Cantidad de
+                                        veces que un alumno puede ver su resultado detallado.</small>
+                                </div>
                             </div>
 
-                            <hr>
-                            <h6 class="text-primary"><i class="fas fa-lock me-2"></i>Liberación Programada (Content
-                                Drip)</h6>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Desbloquear en Fecha Específica</label>
-                                    <input type="datetime-local" class="form-control"
-                                        v-model="currentLesson.release_date">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Desbloquear X Días Después</label>
-                                    <input type="number" class="form-control"
-                                        v-model="currentLesson.days_after_enrollment" min="0">
+                            <div class="form-check form-switch mb-4 mt-4 ps-5">
+                                <input class="form-check-input" type="checkbox" v-model="quizData.randomize_questions"
+                                    id="randomizeCheck" style="width: 2.8rem; height: 1.4rem; cursor: pointer;">
+                                <label class="form-check-label ms-3 fw-medium text-dark" for="randomizeCheck"
+                                    style="padding-top: 0.15rem; cursor: pointer;">Randomizar orden de preguntas</label>
+                            </div>
+
+                            <div class="premium-section-container mt-4 mb-4">
+                                <h6 class="form-label-premium text-primary mb-3"><i
+                                        class="fas fa-lock me-2 opacity-75"></i>Liberación Programada</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label-premium" style="font-size: 0.75rem;">Fecha
+                                            Específica</label>
+                                        <input type="datetime-local" class="form-control form-control-premium"
+                                            v-model="currentLesson.release_date">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label-premium" style="font-size: 0.75rem;">Días tras
+                                            Inscripción</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control form-control-premium"
+                                                v-model="currentLesson.days_after_enrollment" min="0">
+                                            <span class="input-group-text bg-white border-start-0 text-muted small"
+                                                style="border-radius: 0 10px 10px 0; border: 1.5px solid var(--card-border); border-left: none;">días</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <button class="btn btn-primary" @click="saveQuizSettings">Guardar Configuración</button>
+                            <button class="btn btn-premium btn-primary" @click="saveQuizSettings">Guardar
+                                Configuración</button>
                         </div>
 
                         <!-- Questions Tab -->
                         <div class="tab-pane fade" id="quiz-questions-tab">
                             <div v-if="!quizData.questions || quizData.questions.length === 0"
-                                class="text-center text-muted p-4">
-                                No hay preguntas. Agrega una nueva pregunta.
+                                class="text-center text-muted p-5 bg-light rounded-4 border border-dashed my-4">
+                                <i class="fas fa-question-circle fa-2x mb-3 opacity-25"></i>
+                                <p class="mb-0 fw-medium">No hay preguntas aún. Agrega una nueva para comenzar el
+                                    cuestionario.</p>
                             </div>
 
-                            <div v-for="(q, qi) in quizData.questions" :key="q.id || qi" class="card mb-3">
-                                <div class="card-header d-flex justify-content-between align-items-center py-2">
-                                    <strong>Pregunta [[ qi + 1 ]] — [[ qTypeLabel(q.question_type) ]]</strong>
-                                    <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-outline-primary" @click="toggleEditQuestion(qi)">
+                            <div v-for="(q, qi) in quizData.questions" :key="q.id || qi"
+                                class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden">
+                                <div class="card-header border-0 d-flex justify-content-between align-items-center py-3 px-4"
+                                    :class="editingQuestionIndex === qi ? 'bg-light text-primary' : 'bg-white text-dark'">
+                                    <span class="form-label-premium mb-0"
+                                        style="font-size: 0.9rem; text-transform: none;"><i
+                                            class="fas fa-file-alt me-2 opacity-50"></i>Pregunta [[ qi + 1 ]] — [[
+                                        qTypeLabel(q.question_type) ]]</span>
+                                    <div class="btn-group shadow-sm rounded-3">
+                                        <button class="btn btn-sm btn-white border-0 py-2 px-3"
+                                            @click="toggleEditQuestion(qi)"
+                                            :title="editingQuestionIndex === qi ? 'Cerrar' : 'Editar'">
                                             <i class="fas"
-                                                :class="editingQuestionIndex === qi ? 'fa-chevron-up' : 'fa-pencil-alt'"></i>
+                                                :class="editingQuestionIndex === qi ? 'fa-chevron-up text-primary' : 'fa-pencil-alt text-muted'"></i>
                                         </button>
-                                        <button class="btn btn-outline-danger" @click="deleteQuestion(q)">
-                                            <i class="fas fa-trash-alt"></i>
+                                        <button class="btn btn-sm btn-white border-0 py-2 px-3"
+                                            @click="deleteQuestion(q)" title="Eliminar">
+                                            <i class="fas fa-trash-alt text-danger opacity-75"></i>
                                         </button>
                                     </div>
                                 </div>
-                                <div class="card-body" v-if="editingQuestionIndex !== qi">
-                                    <p class="mb-1">[[ q.text ]]</p>
-                                    <small class="text-muted">[[ q.points ]] pts | [[ q.answers ? q.answers.length : 0
-                                        ]] respuestas</small>
+                                <div class="card-body px-4 pb-4" v-if="editingQuestionIndex !== qi">
+                                    <p class="mb-2 fw-medium text-dark" style="font-size: 0.95rem;">[[ q.text ]]</p>
+                                    <div class="d-flex gap-3">
+                                        <span class="badge bg-light text-muted border px-2 py-1 rounded-pill"
+                                            style="font-size: 0.75rem;"><i class="fas fa-star me-1 opacity-50"></i>[[
+                                            q.points ]] pts</span>
+                                        <span class="badge bg-light text-muted border px-2 py-1 rounded-pill"
+                                            style="font-size: 0.75rem;"><i class="fas fa-tasks me-1 opacity-50"></i>[[
+                                            q.answers ? q.answers.length : 0 ]] respuestas</span>
+                                    </div>
                                 </div>
                                 <!-- Edit Mode -->
-                                <div class="card-body" v-if="editingQuestionIndex === qi">
-                                    <div class="row mb-2">
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label form-label-sm">Tipo</label>
-                                            <select class="form-select form-select-sm" v-model="q.question_type"
+                                <div class="card-body bg-white px-4 pb-4 border-top" v-if="editingQuestionIndex === qi">
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label-premium">Tipo de Pregunta</label>
+                                            <select class="form-select form-control-premium" v-model="q.question_type"
                                                 @change="onTypeChange(q)">
                                                 <option value="single">Selección Única</option>
                                                 <option value="multiple">Selección Múltiple</option>
                                                 <option value="true_false">Verdadero / Falso</option>
-                                                <option value="fill_in_the_blank">Completar</option>
+                                                <option value="fill_in_the_blank">Completar Espacio</option>
                                                 <option value="short_answer">Respuesta Corta</option>
                                                 <option value="open_ended">Respuesta Abierta</option>
                                             </select>
                                         </div>
-                                        <div class="col-md-3 mb-2">
-                                            <label class="form-label form-label-sm">Puntos</label>
-                                            <input type="number" class="form-control form-control-sm"
+                                        <div class="col-md-3">
+                                            <label class="form-label-premium">Puntos</label>
+                                            <input type="number" class="form-control form-control-premium"
                                                 v-model.number="q.points" min="1">
                                         </div>
-                                        <div class="col-md-3 mb-2 d-flex align-items-end">
-                                            <div class="form-check form-switch">
+                                        <div class="col-md-3 d-flex align-items-end">
+                                            <div class="form-check form-switch mb-2 ps-5">
                                                 <input class="form-check-input" type="checkbox"
-                                                    v-model="q.answer_required">
-                                                <label class="form-check-label small">Obligatoria</label>
+                                                    v-model="q.answer_required" :id="'requiredQuestion-' + qi"
+                                                    style="width: 2.5rem; height: 1.25rem;">
+                                                <label class="form-check-label ms-2 small fw-medium"
+                                                    :for="'requiredQuestion-' + qi">Obligatoria</label>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="mb-2">
-                                        <label class="form-label form-label-sm">Pregunta</label>
-                                        <input type="text" class="form-control form-control-sm" v-model="q.text">
+                                    <div class="mb-4">
+                                        <label class="form-label-premium">Enunciado de la Pregunta</label>
+                                        <input type="text" class="form-control form-control-premium fw-medium"
+                                            v-model="q.text" placeholder="Escribe tu pregunta aquí...">
                                     </div>
-                                    <div class="mb-2">
-                                        <label class="form-label form-label-sm">Descripción (opcional)</label>
-                                        <textarea :id="'question-editor-' + qi" class="form-control form-control-sm"
-                                            rows="2"></textarea>
+                                    <div class="mb-4">
+                                        <label class="form-label-premium">Descripción Detallada</label>
+                                        <div class="lanta-tip-banner py-2 shadow-none border-0"
+                                            style="margin-bottom: 0.75rem;">
+                                            <i class="fas fa-robot"></i>
+                                            <span><strong>TIPS DE LANTA:</strong> (Opcional) Úselo para dar contexto
+                                                adicional.</span>
+                                        </div>
+                                        <textarea :id="'question-editor-' + qi" class="form-control"
+                                            rows="3"></textarea>
                                     </div>
 
                                     <!-- Answers (for choice types) -->
-                                    <div v-if="['single','multiple','true_false'].includes(q.question_type)">
-                                        <label class="form-label form-label-sm">Respuestas</label>
+                                    <div v-if="['single','multiple','true_false'].includes(q.question_type)"
+                                        class="premium-section-container">
+                                        <label class="form-label-premium text-primary mb-3 small"><i
+                                                class="fas fa-list-ul me-1 opacity-75"></i> Opciones de
+                                            Respuesta</label>
                                         <div v-for="(a, ai) in q.answers" :key="ai"
-                                            class="input-group input-group-sm mb-1"
+                                            class="input-group mb-2 shadow-sm rounded-3 overflow-hidden border-0"
                                             :class="{'answer-correct': a.is_correct}">
-                                            <div class="input-group-text bg-white" style="cursor: pointer;"
+                                            <div class="input-group-text bg-white border-0 pe-1"
+                                                style="cursor: pointer;"
                                                 @click="a.is_correct = !a.is_correct; onAnswerCorrectChange(q, a)"
                                                 title="Marcar como correcta">
-                                                <!-- Custom friendly checkbox: Green tick on white/transparent bg -->
-                                                <i class="fas fa-check text-success fs-5" v-if="a.is_correct"></i>
-                                                <i class="far fa-square text-muted fs-5" v-else></i>
+                                                <i class="fas fa-check-circle text-success fs-5"
+                                                    v-if="a.is_correct"></i>
+                                                <i class="far fa-circle text-muted opacity-50 fs-5" v-else></i>
                                             </div>
-                                            <input type="text" class="form-control" v-model="a.text"
-                                                placeholder="Texto de la respuesta">
-                                            <button class="btn btn-outline-danger" @click="q.answers.splice(ai, 1)"
+                                            <input type="text" class="form-control border-0 py-2" v-model="a.text"
+                                                placeholder="Respuesta..." style="font-size: 0.9rem;">
+                                            <button class="btn btn-white border-0 text-danger opacity-50 px-3"
+                                                @click="q.answers.splice(ai, 1)"
                                                 v-if="q.question_type !== 'true_false'">
                                                 <i class="fas fa-times"></i>
                                             </button>
                                         </div>
                                         <button v-if="q.question_type !== 'true_false'"
-                                            class="btn btn-sm btn-outline-secondary mt-1" @click="addAnswer(q)">
-                                            <i class="fas fa-plus me-1"></i>Agregar Respuesta
+                                            class="btn btn-sm btn-link text-primary mt-2 fw-medium text-decoration-none"
+                                            @click="addAnswer(q)">
+                                            <i class="fas fa-plus-circle me-1"></i>Agregar Respuesta
                                         </button>
                                     </div>
 
                                     <!-- Fill in blank correct text -->
-                                    <div v-if="q.question_type === 'fill_in_the_blank'" class="mt-2">
-                                        <label class="form-label form-label-sm">Respuesta Correcta</label>
-                                        <input type="text" class="form-control form-control-sm" v-model="q._fill_answer"
-                                            placeholder="Texto correcto">
+                                    <div v-if="q.question_type === 'fill_in_the_blank'"
+                                        class="premium-section-container mt-3">
+                                        <label class="form-label-premium text-primary small"><i
+                                                class="fas fa-keyboard me-1 opacity-75"></i> Respuesta Correcta</label>
+                                        <input type="text" class="form-control form-control-premium"
+                                            v-model="q._fill_answer" placeholder="Escribe la respuesta esperada...">
                                     </div>
 
-                                    <button class="btn btn-sm btn-primary mt-3" @click="saveQuestion(q)">
-                                        <i class="fas fa-save me-1"></i>Guardar Pregunta
-                                    </button>
+                                    <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                                        <button class="btn btn-premium btn-primary px-4" @click="saveQuestion(q)">
+                                            <i class="fas fa-save me-2"></i>Guardar Pregunta
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
-                            <button class="btn btn-outline-primary w-100" @click="addQuestion">
-                                <i class="fas fa-plus-circle me-1"></i> Agregar Pregunta
+                            <button class="btn btn-premium btn-white border border-2 w-100 py-3 mt-2 shadow-sm"
+                                @click="addQuestion"
+                                style="border-style: dashed !important; background: #fff; border-color: #e2e8f0 !important;">
+                                <i class="fas fa-plus-circle me-2 text-primary"></i>Agregar Pregunta al Cuestionario
                             </button>
                         </div>
                     </div>
@@ -578,17 +674,19 @@
 
 <style>
     :root {
-        --builder-bg: #f3f4f6;
-        /* Lighter gray for outer space */
+        --builder-bg: #f8fafc;
         --sidebar-bg: #ffffff;
         --card-border: #e2e8f0;
         --accent-color: #3b82f6;
-        --text-dark: #1f2937;
+        --text-dark: #0f172a;
         --text-muted: #64748b;
+        --glass-bg: rgba(255, 255, 255, 0.7);
+        --glass-blur: blur(10px);
     }
 
     body {
         background-color: var(--builder-bg);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     /* Fixed Centered Container */
@@ -692,7 +790,81 @@
         cursor: pointer;
     }
 
-    /* TinyMCE / Quizzes */
+    /* Premium Modal Styling */
+    .modal-content {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+
+    .modal-header-premium {
+        background: var(--accent-color);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 1.25rem 1.5rem;
+    }
+
+    .modal-header-premium.glass-effect {
+        background: rgba(255, 255, 255, 0.8) !important;
+        color: var(--text-dark) !important;
+    }
+
+    .form-label-premium {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control-premium {
+        border-radius: 10px;
+        border: 1.5px solid var(--card-border);
+        font-size: 0.88rem;
+        padding: 0.6rem 0.85rem;
+        transition: all 0.2s ease;
+        background-color: #fdfdfd;
+    }
+
+    .form-control-premium:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        background-color: #fff;
+    }
+
+    .modal-footer {
+        border-top: 1px solid var(--card-border);
+        padding: 1.25rem 1.5rem;
+        background-color: #f8fafc;
+    }
+
+    .btn-premium {
+        border-radius: 10px;
+        padding: 0.6rem 1.25rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+
+    .premium-section-container {
+        background: #f8fafc;
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-top: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .premium-section-container:hover {
+        border-color: var(--accent-color);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.05);
+    }
+
+    /* TinyMCE / Quizzes UI Support */
     .tox-tinymce-aux {
         z-index: 1300 !important;
     }
@@ -706,17 +878,24 @@
         border: 1px solid #bbf7d0 !important;
     }
 
-    .dashed-btn {
-        border: 2px dashed var(--card-border);
-        background: transparent;
-        color: var(--accent-color);
-        font-weight: 500;
-        transition: all 0.2s;
+    /* Lanta Tip Banner Style */
+    .lanta-tip-banner {
+        background-color: #f0f9ff !important;
+        border: 1px solid #e0f2fe !important;
+        color: #0369a1 !important;
+        border-radius: 12px;
+        padding: 0.45rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        font-size: 0.82rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
     }
 
-    .dashed-btn:hover {
-        border-color: var(--accent-color);
-        background: #f0f7ff;
+    .lanta-tip-banner i {
+        font-size: 1.1rem;
+        opacity: 0.9;
     }
 
     [v-cloak] {
@@ -752,8 +931,6 @@
                 quizEditorModal: null,
                 quizData: {},
                 editingQuestionIndex: null,
-                quizData: {},
-                editingQuestionIndex: null,
                 tinyMceInitialized: false,
                 // Palettes Data
                 palettes: [
@@ -774,6 +951,19 @@
                     { name: 'Cereza (Rosa)', nav: '#831843', text: '#fff1f2', accent: '#ec4899', border: '#9d174d', hover: '#9d174d' },
                     { name: 'Minimalista (Gris)', nav: '#343a40', text: '#f8f9fa', accent: '#6c757d', border: '#495057', hover: '#495057' },
                 ],
+            }
+        },
+        watch: {
+            'currentLesson.type': function (newType) {
+                if (newType === 'quiz') {
+                    if (tinymce.get('lesson-content-editor')) {
+                        tinymce.remove('#lesson-content-editor');
+                    }
+                } else {
+                    this.$nextTick(() => {
+                        this.initLessonEditor(this.currentLesson.content);
+                    });
+                }
             }
         },
         mounted() {
@@ -961,8 +1151,20 @@
                     };
                 }
                 this.lessonModal.show();
+
+                // Initialize editor after modal shown
+                this.$nextTick(() => {
+                    if (this.currentLesson.type !== 'quiz') {
+                        this.initLessonEditor(this.currentLesson.content);
+                    }
+                });
             },
             async saveLesson() {
+                // Sync TinyMCE content if applicable
+                if (this.currentLesson.type !== 'quiz' && tinymce.get('lesson-content-editor')) {
+                    this.currentLesson.content = tinymce.get('lesson-content-editor').getContent();
+                }
+
                 const isNew = !this.currentLesson.id;
                 const url = isNew
                     ? `/courses/api/module/${this.currentModuleId}/lesson/create/`
@@ -975,6 +1177,12 @@
 
                 if (res.ok) {
                     const data = await res.json();
+
+                    // Cleanup editor
+                    if (tinymce.get('lesson-content-editor')) {
+                        tinymce.remove('#lesson-content-editor');
+                    }
+
                     this.lessonModal.hide();
                     this.fetchData();
                     // Auto-open quiz editor if it's a quiz
@@ -1092,12 +1300,26 @@
             },
 
             // ===== QUIZ EDITOR =====
-            async openQuizEditor(lesson) {
-                if (!lesson.quiz_id) return;
+            async openQuizEditor(quizId, lesson = null) {
+                if (lesson) {
+                    this.currentLesson = { ...lesson };
+                } else {
+                    for (const m of this.modules) {
+                        const l = m.lessons.find(ls => ls.quiz_id === quizId);
+                        if (l) {
+                            this.currentLesson = { ...l };
+                            break;
+                        }
+                    }
+                }
+
                 try {
-                    const res = await fetch(`/quizzes/api/${lesson.quiz_id}/`);
+                    const res = await fetch(`/quizzes/api/${quizId}/`);
                     if (!res.ok) throw new Error('API Error');
-                    this.quizData = await res.json();
+                    const data = await res.json();
+
+                    this.quizData = data;
+
                     // Prepare fill_in_the_blank helper
                     this.quizData.questions.forEach(q => {
                         if (q.question_type === 'fill_in_the_blank' && q.answers.length > 0) {
@@ -1106,22 +1328,64 @@
                             q._fill_answer = '';
                         }
                     });
+
                     this.editingQuestionIndex = null;
+
                     if (!this.quizEditorModal) {
                         const el = this.$refs.quizEditorModal;
                         if (el && window.bootstrap) {
                             this.quizEditorModal = new bootstrap.Modal(el);
+                            el.addEventListener('focusin', (e) => {
+                                if (e.target.closest(".tox-tinymce-aux, .moxman-window, .tam-assetmanager-root") !== null) {
+                                    e.stopImmediatePropagation();
+                                }
+                            });
                         }
                     }
-                    this.quizEditorModal.show();
+
+                    if (this.quizEditorModal) {
+                        this.quizEditorModal.show();
+                        this.$nextTick(() => {
+                            this.initTinyMCE();
+                        });
+                    }
                 } catch (e) {
                     console.error(e);
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: 'Error cargando datos del cuestionario'
-                    });
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'Error al abrir el editor de cuestionarios' });
                 }
+            },
+
+            initLessonEditor(content) {
+                if (tinymce.get('lesson-content-editor')) {
+                    tinymce.remove('#lesson-content-editor');
+                }
+
+                tinymce.init({
+                    selector: '#lesson-content-editor',
+                    language: 'es',
+                    language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@26.2.9/langs/es.js',
+                    height: 350,
+                    menubar: false,
+                    toolbar_mode: 'wrap',
+                    help_accessibility: false,
+                    plugins: [
+                        'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+                        'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+                        'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount'
+                    ],
+                    toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | image media link code | help',
+                    promotion: false,
+                    content_style: 'body { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; color: #334155; line-height: 1.6; padding: 1rem; }',
+                    paste_data_images: true,
+                    setup: (editor) => {
+                        editor.on('init', () => {
+                            editor.setContent(content || '');
+                        });
+                        editor.on('Change KeyUp', () => {
+                            this.currentLesson.content = editor.getContent();
+                        });
+                    }
+                });
             },
 
             initTinyMCE() {
@@ -1134,7 +1398,7 @@
                     selector: '#quiz-description-editor',
                     language: 'es',
                     language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@26.2.9/langs/es.js',
-                    height: 300,
+                    height: 200,
                     menubar: false,
                     toolbar_mode: 'wrap',
                     help_accessibility: false,
@@ -1143,12 +1407,9 @@
                         'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
                         'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount'
                     ],
-                    toolbar: [
-                        'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify',
-                        'bullist numlist outdent indent | removeformat | image media link | help'
-                    ],
+                    toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | image media link code | help',
                     promotion: false,
-                    content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px }',
+                    content_style: 'body { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; color: #334155; line-height: 1.6; padding: 1rem; }',
                     // Enable image pasting (Base64)
                     paste_data_images: true,
                     setup: (editor) => {
@@ -1186,12 +1447,9 @@
                         'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
                         'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount'
                     ],
-                    toolbar: [
-                        'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify',
-                        'bullist numlist outdent indent | removeformat | image media link | help'
-                    ],
+                    toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | image media link code | help',
                     promotion: false,
-                    content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px }',
+                    content_style: 'body { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; color: #334155; line-height: 1.6; padding: 1rem; }',
                     paste_data_images: true,
                     setup: (editor) => {
                         editor.on('init', () => {
@@ -1206,70 +1464,6 @@
                 });
             },
 
-            openQuizEditor(quizId, lesson = null) {
-                console.log("Opening Quiz Editor for ID:", quizId);
-                if (lesson) {
-                    this.currentLesson = { ...lesson };
-                } else {
-                    // Try to find lesson in modules if not provided
-                    for (const m of this.modules) {
-                        const l = m.lessons.find(ls => ls.quiz_id === quizId);
-                        if (l) {
-                            this.currentLesson = { ...l };
-                            break;
-                        }
-                    }
-                }
-
-                // Fetch full Quiz Data including questions
-                fetch(`/quizzes/api/${quizId}/`)
-                    .then(r => {
-                        if (!r.ok) throw new Error(`HTTP error! status: ${r.status}`);
-                        return r.json();
-                    })
-                    .then(data => {
-                        console.log("Quiz data loaded:", data);
-                        this.quizData = data;
-
-                        // Initialize Modal if not already done
-                        if (!this.quizEditorModal) {
-                            const el = this.$refs.quizEditorModal;
-                            if (el && window.bootstrap) {
-                                this.quizEditorModal = new bootstrap.Modal(el);
-                            } else {
-                                console.error("Bootstrap modal element or library missing");
-                            }
-                        }
-
-                        if (this.quizEditorModal) {
-                            this.quizEditorModal.show();
-
-                            // FIX: Allow focus in TinyMCE dialogs inside Bootstrap modal
-                            const el = this.$refs.quizEditorModal;
-                            el.addEventListener('focusin', (e) => {
-                                if (e.target.closest(".tox-tinymce-aux, .moxman-window, .tam-assetmanager-root") !== null) {
-                                    e.stopImmediatePropagation();
-                                }
-                            });
-
-                            // Initialize TinyMCE after modal is shown
-                            this.$nextTick(() => {
-                                try {
-                                    this.initTinyMCE();
-                                } catch (err) {
-                                    console.error("TinyMCE Init Error:", err);
-                                }
-                            });
-                        } else {
-                            console.error("Modal element not found or Bootstrap missing");
-                            Swal.fire('Error', 'Error: Bootstrap Modal no disponible (quizEditorModal)', 'error');
-                        }
-                    })
-                    .catch(e => {
-                        console.error("Error fetching quiz:", e);
-                        Swal.fire('Error', 'No se pudo cargar el cuestionario: ' + e.message, 'error');
-                    });
-            },
 
             async saveQuizSettings() {
                 // Ensure TinyMCE content is synced to the textarea/model
@@ -1289,7 +1483,9 @@
                         max_attempts: this.quizData.max_attempts,
                         randomize_questions: this.quizData.randomize_questions,
                         max_questions: this.quizData.max_questions,
-                        question_layout: this.quizData.question_layout
+                        question_layout: this.quizData.question_layout,
+                        allow_review: this.quizData.allow_review,
+                        review_limit: this.quizData.review_limit
                     })
                 });
 

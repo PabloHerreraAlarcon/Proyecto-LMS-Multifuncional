@@ -21,7 +21,7 @@ class QuestionInline(admin.StackedInline):
 
 
 class QuizAdmin(admin.ModelAdmin):
-    list_display = ('title', 'pass_mark', 'time_limit', 'max_attempts', 'question_layout')
+    list_display = ('title', 'pass_mark', 'time_limit', 'max_attempts', 'allow_review', 'review_limit')
     prepopulated_fields = {"slug": ("title",)}
     inlines = [QuestionInline]
     fieldsets = (
@@ -29,7 +29,10 @@ class QuizAdmin(admin.ModelAdmin):
             'fields': ('title', 'slug', 'description')
         }),
         ('Configuración del Cuestionario', {
-            'fields': ('pass_mark', 'time_limit', 'max_attempts', 'randomize_questions', 'question_layout')
+            'fields': (
+                'pass_mark', 'time_limit', 'max_attempts', 'randomize_questions', 
+                'question_layout', 'allow_review', 'review_limit'
+            )
         }),
     )
 
@@ -41,9 +44,9 @@ class UserQuestionAnswerInline(admin.TabularInline):
 
 
 class QuizAttemptAdmin(admin.ModelAdmin):
-    list_display = ('user', 'quiz', 'score', 'passed', 'earned_points', 'total_points', 'started_at')
+    list_display = ('user', 'quiz', 'score', 'passed', 'earned_points', 'total_points', 'review_count', 'started_at')
     list_filter = ('passed', 'quiz')
-    readonly_fields = ('score', 'passed', 'total_points', 'earned_points')
+    readonly_fields = ('score', 'passed', 'total_points', 'earned_points', 'review_count')
     inlines = [UserQuestionAnswerInline]
 
 

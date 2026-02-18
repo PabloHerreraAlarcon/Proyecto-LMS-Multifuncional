@@ -1,0 +1,352 @@
+<style>
+    .modal-result-container {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #1e293b;
+        background-color: #f8fafc;
+        max-height: 85vh;
+        overflow-y: auto !important;
+    }
+
+    .modal-result-header {
+        background: #ffffff;
+        padding: 40px 32px 60px;
+        text-align: center;
+        border-bottom: 1px solid #f1f5f9;
+        position: relative;
+    }
+
+    .modal-result-header h2 {
+        margin-bottom: 4px;
+        font-weight: 500;
+        font-size: 1.4rem;
+        color: #1e293b;
+        letter-spacing: -0.01em;
+    }
+
+    .modal-result-header p {
+        margin: 0;
+        opacity: 0.8;
+        font-size: 0.85rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    /* Score Circle */
+    .score-circle-wrapper {
+        display: flex;
+        justify-content: center;
+        margin: -45px auto 24px;
+        position: relative;
+        z-index: 5;
+    }
+
+    .score-circle {
+        width: 110px;
+        height: 110px;
+        background: #fff;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        border: 4px solid #f1f5f9;
+        transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: scaleIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes scaleIn {
+        from {
+            transform: scale(0.8);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .score-circle:hover {
+        transform: scale(1.04);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .score-circle.passed {
+        border-color: #10b981 !important;
+    }
+
+    .score-circle.failed {
+        border-color: #ef4444 !important;
+    }
+
+    .score-value {
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: #1e293b;
+        line-height: 1;
+        letter-spacing: -0.02em;
+    }
+
+    .score-label {
+        font-size: 0.65rem;
+        color: #64748b;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-top: 2px;
+        letter-spacing: 0.05em;
+    }
+
+    /* Status Badge */
+    .status-badge {
+        padding: 8px 24px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        transition: all 0.5s ease;
+        animation: fadeIn 1.2s ease both 0.5s;
+    }
+
+    .status-badge:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .status-passed {
+        background-color: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #d1fae5;
+    }
+
+    .status-failed {
+        background-color: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fee2e2;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        padding: 0 32px 12px;
+    }
+
+    .stat-card {
+        background: #f8fafc;
+        padding: 10px 16px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid #f1f5f9;
+        transition: transform 0.2s ease;
+        min-width: fit-content;
+    }
+
+    .stat-val {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1e293b;
+        line-height: normal;
+    }
+
+    .stat-label {
+        font-size: 0.65rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-top: 1px;
+    }
+
+    /* Breakdown */
+    .breakdown-header {
+        padding: 16px 32px;
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .q-result-item {
+        padding: 20px;
+        background: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-radius: 18px;
+        margin-bottom: 15px;
+        animation: fadeInUp 0.9s cubic-bezier(0.23, 1, 0.32, 1) both;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .ans-box {
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        margin-top: 10px;
+        transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ans-box:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.05);
+    }
+
+    .ans-user {
+        background: #f8fafc;
+        color: #475569;
+        border: 1px solid #f1f5f9;
+    }
+
+    .ans-correct {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #d1fae5;
+    }
+</style>
+
+<div class="modal-body p-0 modal-result-container">
+    <div class="modal-result-header">
+        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"
+            aria-label="Close"></button>
+        <h2 style="font-size: 1.4rem;">Revisión Cuestionario</h2>
+        <p>{{ quiz.title }} — {{ attempt.timestamp|date:"d/m/Y H:i" }}</p>
+    </div>
+
+    <div class="score-circle-wrapper">
+        <div class="score-circle {% if attempt.passed %}passed{% else %}failed{% endif %}">
+            <span class="score-value">{{ attempt.score }}%</span>
+            <span class="score-label">Puntaje</span>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <div class="status-badge {% if attempt.passed %}status-passed{% else %}status-failed{% endif %}">
+            {% if attempt.passed %}
+            <i class="fas fa-check-circle"></i> ¡Aprobado!
+            {% else %}
+            <i class="fas fa-times-circle"></i> Reprobado
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="stats-grid" style="display: flex; justify-content: center; flex-wrap: wrap;">
+        <div class="stat-card">
+            <span class="stat-val text-success">{{ correct_count|default:0 }}</span>
+            <span class="stat-label">Correctas</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-val text-dark">{{ total_questions|default:0 }}</span>
+            <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-val {% if attempt.passed %}text-success{% else %}text-danger{% endif %}">
+                {{ attempt.score }}%
+            </span>
+            <span class="stat-label">Nota</span>
+        </div>
+    </div>
+
+    <div class="breakdown-header">
+        <h6 style="margin:0; font-weight:500; color:#64748b; font-size:0.7rem; text-transform:uppercase;">
+            Revisión Detallada
+        </h6>
+        <span class="small" style="color:#64748b; font-size:0.75rem; font-weight: 700;">
+            INTENTO #{{ attempt.attempt_number|default:"1" }}
+        </span>
+    </div>
+
+    <div style="padding: 24px 32px;">
+        {% if review_blocked %}
+        <div class="text-center py-4">
+            <i class="fas fa-lock fa-3x text-muted mb-3 opacity-30"></i>
+            <h5>Revisión Restringida</h5>
+            <p class="text-muted small">{{ block_reason }}</p>
+        </div>
+        {% else %}
+        {% for result in results %}
+        <div class="q-result-item" style="animation-delay: {{ forloop.counter0|add:forloop.counter0 }}50ms;">
+            <div class="d-flex justify-content-between align-items-start gap-4">
+                <span style="font-size: 0.95rem;">
+                    <span style="color:#64748b; opacity:0.5; margin-right:4px;">#{{ forloop.counter }}</span>
+                    {{ result.question.text }}
+                </span>
+                {% if result.is_correct %}
+                <i class="fas fa-check-circle text-success fs-5"></i>
+                {% else %}
+                <i class="fas fa-times-circle text-danger fs-5"></i>
+                {% endif %}
+            </div>
+
+            <div class="ans-box ans-user">
+                <span
+                    style="font-size: 0.6rem; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 2px; font-weight: 700;">
+                    TU RESPUESTA
+                </span>
+                <div>
+                    {% if result.question.question_type == 'short_answer' %}
+                    {{ result.user_text|default:"Sin respuesta" }}
+                    {% elif result.question.question_type == 'open_ended' %}
+                    {{ result.user_text|default:"Sin respuesta" }}
+                    {% else %}
+                    {{ result.user_text|join:", "|default:"Sin respuesta" }}
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if not result.is_correct %}
+            {% if result.question.question_type != 'short_answer' %}
+            {% if result.question.question_type != 'open_ended' %}
+            <div class="ans-box ans-correct">
+                <span
+                    style="font-size: 0.6rem; text-transform: uppercase; color: #065f46; display: block; margin-bottom: 2px;">
+                    RESPUESTA CORRECTA
+                </span>
+                <div>
+                    {% if result.question.question_type == 'short_answer' %}
+                    {{ result.correct_text }}
+                    {% elif result.question.question_type == 'open_ended' %}
+                    {{ result.correct_text }}
+                    {% else %}
+                    {% for ca in result.correct_answers %}
+                    {{ ca.text }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+</div>

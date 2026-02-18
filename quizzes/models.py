@@ -30,6 +30,16 @@ class Quiz(models.Model):
         default=0,
         help_text="Limitar el número de preguntas mostradas. 0 = mostrar todas."
     )
+    allow_review = models.BooleanField(
+        "Permitir revisión",
+        default=True,
+        help_text="Permitir que el alumno revise sus respuestas después de completar el cuestionario."
+    )
+    review_limit = models.PositiveIntegerField(
+        "Límite de revisiones",
+        default=0,
+        help_text="Número máximo de veces que el alumno puede revisar este intento. 0 = ilimitado."
+    )
 
     LAYOUT_CHOICES = (
         ('one_by_one', 'Una pregunta a la vez'),
@@ -135,6 +145,7 @@ class QuizAttempt(models.Model):
     started_at = models.DateTimeField("Iniciado el", auto_now_add=True)
     completed_at = models.DateTimeField("Completado el", null=True, blank=True)
     timestamp = models.DateTimeField("Fecha/Hora", auto_now_add=True)
+    review_count = models.PositiveIntegerField("Contador de revisiones", default=0)
 
     class Meta:
         verbose_name = "Intento de cuestionario"
@@ -142,6 +153,21 @@ class QuizAttempt(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.quiz.title} - {self.score}%"
+
+    def can_review(self, user=None):
+        """Calcula si el intento puede ser revisado según las reglas del cuestionario."""
+        if not self.quiz.allow_review:
+            return False
+        
+        # If a user is provided, check if they are staff viewing someone else's attempt
+        if user and (user.is_staff or user.is_superuser) and self.user != user:
+            return True
+
+        # Handle cases where review_count might be None
+        current_reviews = self.review_count or 0
+        if self.quiz.review_limit > 0 and current_reviews >= self.quiz.review_limit:
+            return False
+        return True
 
     def calculate_score(self):
         """Calculate score handling all question types with points-based grading."""

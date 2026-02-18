@@ -202,9 +202,7 @@
         margin: 0 auto;
     }
 
-    #main-layout-row {
-        /* Removed overflow-x: hidden to allow sticky children to work correctly */
-    }
+    /* Layout Logic Restored */
 
     #open-sidebar-btn.d-none {
         display: none !important;
@@ -222,6 +220,16 @@
 
     #open-sidebar-btn:hover {
         background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Global Premium Utilities */
+    .transition-all {
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .hover-shadow-md:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+        transform: translateY(-2px);
     }
 </style>
 {% endblock %}
@@ -468,36 +476,66 @@
 
                             <!-- Previous Attempts -->
                             {% if previous_attempts %}
-                            <div class="mt-5">
-                                <h4 class="mb-4">Intentos Anteriores</h4>
-                                <div class="list-group">
+                            <div class="mt-5 pt-4 border-top">
+                                <h5 class="mb-4 fw-bold text-dark d-flex align-items-center">
+                                    <i class="fas fa-history me-2 themed-accent-text"></i> Intentos Anteriores
+                                </h5>
+                                <div class="row g-3">
                                     {% for prev_attempt in previous_attempts %}
-                                    <div class="list-group-item d-flex justify-content-between align-items-center bg-white text-dark shadow-sm mb-3 border py-3"
-                                        style="background-color: #fff !important; color: #212529 !important; border-radius: 8px !important;">
-                                        <div class="fw-medium">
-                                            <i class="far fa-calendar-alt me-2 text-muted"></i>
-                                            Fecha: {{ prev_attempt.timestamp|date:"d/m/Y H:i" }}
-                                        </div>
-                                        <div>
-                                            <div class="d-flex align-items-center gap-2">
-                                                {% if prev_attempt.passed %}
-                                                <span class="badge bg-success rounded-pill px-3 py-2">
-                                                    <i class="fas fa-check-circle me-1"></i> {{ prev_attempt.score }}% -
-                                                    Aprobado
-                                                </span>
-                                                {% else %}
-                                                <span class="badge bg-danger rounded-pill px-3 py-2">
-                                                    <i class="fas fa-times-circle me-1"></i> {{ prev_attempt.score }}% -
-                                                    Reprobado
-                                                </span>
-                                                {% endif %}
+                                    <div class="col-12">
+                                        <a href="javascript:void(0)"
+                                            data-url="{% url 'quizzes:quiz_result' current_lesson.quiz.slug prev_attempt.id %}"
+                                            class="text-decoration-none transition-all view-quiz-result">
+                                            <div class="card border border-light shadow-sm hover-shadow-md transition-all h-100 p-3"
+                                                style="border-radius: 12px; border-color: #f1f5f9 !important;">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                                                            style="width: 40px; height: 40px; background: #f8fafc;">
+                                                            <i class="far fa-calendar-alt text-muted"></i>
+                                                        </div>
+                                                        <div>
+                                                            <div class="fw-bold text-dark" style="font-size: 0.95rem;">
+                                                                Fecha: {{ prev_attempt.timestamp|date:"d M, Y" }}
+                                                            </div>
+                                                            <div class="text-muted" style="font-size: 0.8rem;">
+                                                                {{ prev_attempt.timestamp|date:"H:i" }} hrs
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="text-end">
+                                                        <div class="mb-1">
+                                                            {% if prev_attempt.passed %}
+                                                            <span class="badge"
+                                                                style="background-color: #f0fdf4; color: #166534; font-size: 0.75rem; padding: 0.5rem 1rem; border-radius: 20px;">
+                                                                <i class="fas fa-check-circle me-1 text-success"></i>
+                                                                Aprobado
+                                                            </span>
+                                                            {% else %}
+                                                            <span class="badge"
+                                                                style="background-color: #fef2f2; color: #991b1b; font-size: 0.75rem; padding: 0.5rem 1rem; border-radius: 20px;">
+                                                                <i class="fas fa-times-circle me-1 text-danger"></i>
+                                                                Reprobado
+                                                            </span>
+                                                            {% endif %}
+                                                        </div>
+                                                        <div class="fw-bold {% if prev_attempt.passed %}text-success{% else %}text-danger{% endif %}"
+                                                            style="font-size: 1.1rem;">
+                                                            {{ prev_attempt.score }}%
+                                                        </div>
+                                                    </div>
+                                                    <div class="ms-3 d-none d-md-block">
+                                                        <i class="fas fa-chevron-right text-muted opacity-50"></i>
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
+                                        </a>
                                     </div>
                                     {% endfor %}
                                 </div>
                             </div>
-                            {% endif %} <!-- End of quiz type block -->
+                            {% endif %}
+                            <!-- End of quiz type block -->
                         </div>
 
                         <!-- Transcript Tab -->
@@ -533,339 +571,394 @@
                 </div>
             </div>
 
-        </div>
-    </div>
-</div>
+            <!-- Modal para Resultados de Cuestionario -->
+            <div class="modal fade" id="quizResultModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                        <div id="modal-loader" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Cargando resultados...</p>
+                        </div>
+                        <div id="modal-content-placeholder"></div>
+                    </div>
+                </div>
+            </div>
 
-{% include 'courses/partials/chat_professor.html' %}
-{% endblock %}
+            {% include 'courses/partials/chat_professor.html' %}
+            {% endblock %}
 
-{% block extra_js %}
-<script>
-    /* 
-       Instant Theme Injection 
-       Executes immediately to prevent Flash of Default Theme (FODT)
-    */
-    (function () {
-        const navBg = "{{ course.color_nav_bg }}";
-        const txtColor = "{{ course.color_text }}";
-        const accentColor = "{{ course.color_accent }}";
-        const borderColor = "{{ course.color_border }}";
-        const hoverColor = "{{ course.color_hover }}";
-        const root = document.documentElement;
+            {% block extra_js %}
+            <script>
+                /* 
+                   Instant Theme Injection 
+                   Executes immediately to prevent Flash of Default Theme (FODT)
+                */
+                (function () {
+                    const navBg = "{{ course.color_nav_bg }}";
+                    const txtColor = "{{ course.color_text }}";
+                    const accentColor = "{{ course.color_accent }}";
+                    const borderColor = "{{ course.color_border }}";
+                    const hoverColor = "{{ course.color_hover }}";
+                    const root = document.documentElement;
 
-        if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
-        if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
-        if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
-        if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
-        if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
-    })();
+                    if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
+                    if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
+                    if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
+                    if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
+                    if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
+                })();
 
-    document.addEventListener('DOMContentLoaded', () => {
-        // Sidebar Toggle Logic
-        (function () {
-            const mainRow = document.getElementById('main-layout-row');
-            const openBtn = document.getElementById('open-sidebar-btn');
-            const closeBtn = document.getElementById('close-sidebar-btn');
+                document.addEventListener('DOMContentLoaded', () => {
+                    // Sidebar Toggle Logic
+                    (function () {
+                        const mainRow = document.getElementById('main-layout-row');
+                        const openBtn = document.getElementById('open-sidebar-btn');
+                        const closeBtn = document.getElementById('close-sidebar-btn');
 
-            if (!mainRow || !openBtn || !closeBtn) return;
+                        if (!mainRow || !openBtn || !closeBtn) return;
 
-            const updateUI = (collapsed) => {
-                if (collapsed) {
-                    mainRow.classList.add('sidebar-collapsed');
-                    openBtn.classList.remove('d-none');
-                } else {
-                    mainRow.classList.remove('sidebar-collapsed');
-                    openBtn.classList.add('d-none');
-                }
-            };
+                        const updateUI = (collapsed) => {
+                            if (collapsed) {
+                                mainRow.classList.add('sidebar-collapsed');
+                                openBtn.classList.remove('d-none');
+                            } else {
+                                mainRow.classList.remove('sidebar-collapsed');
+                                openBtn.classList.add('d-none');
+                            }
+                        };
 
-            // Initialize from sessionStorage (defaults to open on new tabs/sessions)
-            const isCollapsed = sessionStorage.getItem('sidebar-collapsed') === 'true';
-            updateUI(isCollapsed);
+                        // Initialize from sessionStorage (defaults to open on new tabs/sessions)
+                        const isCollapsed = sessionStorage.getItem('sidebar-collapsed') === 'true';
+                        updateUI(isCollapsed);
 
-            openBtn.addEventListener('click', () => {
-                sessionStorage.setItem('sidebar-collapsed', 'false');
-                updateUI(false);
-            });
+                        openBtn.addEventListener('click', () => {
+                            sessionStorage.setItem('sidebar-collapsed', 'false');
+                            updateUI(false);
+                        });
 
-            closeBtn.addEventListener('click', () => {
-                sessionStorage.setItem('sidebar-collapsed', 'true');
-                updateUI(true);
-            });
-        })();
+                        closeBtn.addEventListener('click', () => {
+                            sessionStorage.setItem('sidebar-collapsed', 'true');
+                            updateUI(true);
+                        });
+                    })();
 
-        // Init tooltips
-        const ttList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        ttList.map(tEl => new bootstrap.Tooltip(tEl));
+                    // Init tooltips
+                    const ttList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                    ttList.map(tEl => new bootstrap.Tooltip(tEl));
 
-        const pEl = document.getElementById('player');
-        if (!pEl) return;
+                    const pEl = document.getElementById('player');
+                    if (!pEl) return;
 
-        // Config from Django (Safe string-wrapped variables)
-        const vProv = "{{ video_provider|default:'other' }}";
-        const mPerc = Number("{{ course.min_video_percentage|default:80 }}");
-        const isStrict = ("{{ course.is_video_strict|yesno:'true,false' }}" === "true") && vProv === 'youtube';
-        const isComp = ("{{ current_lesson_completed|yesno:'true,false' }}" === "true");
-        const uId = "{{ request.user.id|default:'anon' }}";
-        const lId = "{{ current_lesson.id }}";
-        const sKey = `video_progress_${uId}_${lId}`;
+                    // Config from Django (Safe string-wrapped variables)
+                    const vProv = "{{ video_provider|default:'other' }}";
+                    const mPerc = Number("{{ course.min_video_percentage|default:80 }}");
+                    const isStrict = ("{{ course.is_video_strict|yesno:'true,false' }}" === "true") && vProv === 'youtube';
+                    const isComp = ("{{ current_lesson_completed|yesno:'true,false' }}" === "true");
+                    const uId = "{{ request.user.id|default:'anon' }}";
+                    const lId = "{{ current_lesson.id }}";
+                    const sKey = `video_progress_${uId}_${lId}`;
 
-        // Utility: Show Warning Toast
-        function showTutorToast() {
-            const warning = document.getElementById('seek-warning');
-            if (warning) {
-                warning.classList.add('show');
-                clearTimeout(window.warningTimeout);
-                window.warningTimeout = setTimeout(() => {
-                    warning.classList.remove('show');
+                    // Utility: Show Warning Toast
+                    function showTutorToast() {
+                        const warning = document.getElementById('seek-warning');
+                        if (warning) {
+                            warning.classList.add('show');
+                            clearTimeout(window.warningTimeout);
+                            window.warningTimeout = setTimeout(() => {
+                                warning.classList.remove('show');
 
-                }, 3000);
-            }
-        }
-
-        console.log(`[PlayerDEBUG] Prov: ${vProv}, Strict: ${isStrict}, Comp: ${isComp}, Req: ${mPerc}%`);
-
-        // Fetch YouTube Poster Image dynamically
-        let posterUrl = '';
-        const ytId = "{{ current_lesson.get_youtube_id }}";
-        if (vProv === 'youtube' && ytId) {
-            posterUrl = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
-        }
-
-        // Handle Curtain
-        const curtain = document.getElementById('video-curtain');
-        if (curtain && ytId) {
-            curtain.style.backgroundImage = `url('https://img.youtube.com/vi/${ytId}/maxresdefault.jpg')`;
-            curtain.addEventListener('click', () => {
-                curtain.classList.add('hidden');
-                if (player) {
-                    player.play();
-                }
-            });
-        }
-
-        // Init Plyr with EXPLICIT YouTube control blocking
-        const player = new Plyr('#player', {
-            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay',
-                'fullscreen'],
-            settings: ['captions', 'quality', 'speed', 'loop'],
-            quality: {
-                default: 1080,
-                // YouTube might ignore these, but we suggest them to Plyr
-                options: [4320, 2880, 2160, 1440, 1080, 720, 576, 480, 360, 240],
-                forced: true,
-                onChange: (e) => console.log(`[PlayerDEBUG] Quality changed to: ${e}`)
-            },
-            clickToPlay: false, // We handle clicks via the shield/curtain
-            speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
-            youtube: {
-                noCookie: true,
-                rel: 0,
-                showinfo: 0,
-                iv_load_policy: 3,
-                modestbranding: 1,
-                controls: 0, // CRITICAL: Disable YouTube controls
-                disablekb: 1, // Disable keyboard controls
-                fs: 0, // Disable fullscreen button
-                playsinline: 1,
-                // Attempting to force highres via vq parameter (internal Plyr behavior varies)
-                vq: 'hd1080'
-            },
-            poster: posterUrl,
-            listeners: {
-                seek(e) {
-                    if (isStrict && !isComp) {
-                        let target = 0;
-                        if (typeof e === 'object' && (e.type === 'input' || e.type === 'change')) {
-                            target = (e.target.value / e.target.max) * (player.duration || 0);
-                        } else {
-                            target = Number(e);
-                        }
-
-                        if (target > maxW + 2) {
-                            e.preventDefault();
-                            showTutorToast();
-                            return false;
-
+                            }, 3000);
                         }
                     }
-                    return true;
-                }
-            }
-        });
 
-        // Ensure curtain hides if player starts by other means
-        player.on('playing', () => {
-            if (curtain && !curtain.classList.contains('hidden')) {
-                curtain.classList.add('hidden');
-            }
-        });
+                    console.log(`[PlayerDEBUG] Prov: ${vProv}, Strict: ${isStrict}, Comp: ${isComp}, Req: ${mPerc}%`);
 
-        // Global reference for listeners
-        let videoIframe = null;
-
-        // ========== DEFINITIVE YOUTUBE BLOCK & SETUP ==========
-        player.on('ready', () => {
-            const plyrEl = document.querySelector('.plyr');
-            videoIframe = document.querySelector('.plyr__video-embed iframe');
-
-            if (videoIframe) {
-                // 1. SANDBOX: Physically prevent iframe from navigating parent
-                videoIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
-                videoIframe.setAttribute('tabindex', '-1');
-                videoIframe.style.pointerEvents = 'none';
-                console.log('[PlayerDEBUG] Sandbox + pointer-events applied to iframe');
-            }
-
-            if (plyrEl) {
-                // 2. Shield (Internal Click Bridge)
-                const shield = document.createElement('div');
-                shield.className = 'video-shield';
-                shield.style.cssText =
-                    'position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;background:transparent;pointer-events:auto;cursor:default;';
-
-                const controls = plyrEl.querySelector('.plyr__controls');
-                if (controls) {
-                    plyrEl.insertBefore(shield, controls);
-                } else {
-                    plyrEl.appendChild(shield);
-                }
-
-                shield.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    player.togglePlay();
-                });
-
-                shield.addEventListener('dblclick', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    player.fullscreen.toggle();
-                });
-
-                shield.addEventListener('mousemove', () => {
-                    player.toggleControls(true);
-                });
-
-                shield.addEventListener('contextmenu', (e) => {
-                    e.preventDefault();
-                    return false;
-                });
-
-                // 3. Warning Overlay
-                const warning = document.createElement('div');
-                warning.id = 'seek-warning';
-                warning.className = 'plyr-warning';
-                warning.innerHTML = '<i class="fas fa-exclamation-triangle text-danger"></i> <span>Advertencia: Adelantar está deshabilitado</span>';
-                plyrEl.appendChild(warning);
-
-                console.log('[PlayerDEBUG] UI Components (Shield & Warning) Injected');
-            }
-
-            // 4. Progress Restoration
-            if (maxW > 0 && maxW !== Infinity && !isComp) {
-                setTimeout(() => {
-                    player.currentTime = maxW;
-                    console.log(`[PlayerDEBUG] Restored progression to ${maxW}`);
-
-                }, 1000);
-            }
-        });
-
-        // Restore Config
-        if (localStorage.getItem('plyr_speed')) player.speed = parseFloat(localStorage.getItem('plyr_speed'));
-        if (localStorage.getItem('plyr_volume')) player.volume = parseFloat(localStorage.getItem('plyr_volume'));
-
-        // Progress Variable
-        let maxW = parseFloat(localStorage.getItem(sKey)) || 0;
-        if (isComp) maxW = Infinity;
-
-        player.on('ratechange', () => localStorage.setItem('plyr_speed', player.speed));
-        player.on('volumechange', () => localStorage.setItem('plyr_volume', player.volume));
-
-        // Progression Logic
-        player.on('timeupdate', () => {
-            const ct = player.currentTime;
-            const dur = player.duration;
-
-            // Update Max Watch
-            if (ct > maxW && ct < (dur || Infinity)) {
-                maxW = ct;
-                if (!isComp) { localStorage.setItem(sKey, maxW.toFixed(2)); }
-            }
-
-            // Re-enforce iframe blocking
-            if (videoIframe && videoIframe.style.pointerEvents !== 'none') {
-                videoIframe.style.pointerEvents = 'none';
-            }
-
-            // Requirements Check (Complete Button)
-            if (dur > 0 && !isComp && mPerc > 0 && vProv === 'youtube') {
-                const perc = (ct / dur) * 100;
-                const btn = document.getElementById('complete-btn');
-                if (btn && btn.hasAttribute('disabled') && perc >= mPerc) {
-                    btn.removeAttribute('disabled');
-                    btn.style.pointerEvents = 'auto';
-                    btn.classList.remove('btn-outline-light');
-                    btn.classList.add('btn-light');
-                    const wrap = document.getElementById('complete-btn-wrapper');
-                    if (wrap) {
-                        const tt = bootstrap.Tooltip.getInstance(wrap);
-                        if (tt) tt.dispose();
-                        wrap.removeAttribute('title');
-                        wrap.removeAttribute('data-bs-toggle');
+                    // Fetch YouTube Poster Image dynamically
+                    let posterUrl = '';
+                    const ytId = "{{ current_lesson.get_youtube_id }}";
+                    if (vProv === 'youtube' && ytId) {
+                        posterUrl = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
                     }
-                }
-            }
-        });
 
-        // Backup Seek Block (Event Layer)
-        player.on('seeking', () => {
-            if (isStrict && !isComp) {
-                if (player.currentTime > maxW + 2) {
-                    player.currentTime = maxW;
-                    showTutorToast();
-                }
-            }
-        });
-
-        // AUTO-COMPLETE & ADVANCE ON END
-        player.on('ended', () => {
-            console.log('[PlayerDEBUG] Video ended');
-            const btn = document.getElementById('complete-btn');
-
-            if (!isComp) {
-                const canComplete = btn ? !btn.hasAttribute('disabled') : true;
-
-                if (canComplete) {
-                    Swal.fire({
-                        title: '¡Lección terminada!',
-                        text: 'Marcando como completada y avanzando...',
-                        icon: 'success',
-                        timer: 2000,
-                        showConfirmButton: false,
-                        toast: true,
-                        position: 'top-end'
-                    });
-
-                    if (window.toggleLessonCompletion) {
-                        window.toggleLessonCompletion(btn).catch(err => {
-                            console.error('[PlayerDEBUG] Auto-completion failed:', err);
+                    // Handle Curtain
+                    const curtain = document.getElementById('video-curtain');
+                    if (curtain && ytId) {
+                        curtain.style.backgroundImage = `url('https://img.youtube.com/vi/${ytId}/maxresdefault.jpg')`;
+                        curtain.addEventListener('click', () => {
+                            curtain.classList.add('hidden');
+                            if (player) {
+                                player.play();
+                            }
                         });
                     }
-                } else {
-                    Swal.fire({
-                        title: 'Atención',
-                        text: `Debes ver al menos el ${mPerc}% del video para completar.`,
-                        icon: 'warning',
-                        confirmButtonText: 'Contenido entendido'
-                    });
-                }
-            }
-        });
-    });
-</script>
 
-{% include 'courses/lesson_completion.html' %}
-{% endblock %}
+                    // Init Plyr with EXPLICIT YouTube control blocking
+                    const player = new Plyr('#player', {
+                        controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay',
+                            'fullscreen'],
+                        settings: ['captions', 'quality', 'speed', 'loop'],
+                        quality: {
+                            default: 1080,
+                            // YouTube might ignore these, but we suggest them to Plyr
+                            options: [4320, 2880, 2160, 1440, 1080, 720, 576, 480, 360, 240],
+                            forced: true,
+                            onChange: (e) => console.log(`[PlayerDEBUG] Quality changed to: ${e}`)
+                        },
+                        clickToPlay: false, // We handle clicks via the shield/curtain
+                        speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
+                        youtube: {
+                            noCookie: true,
+                            rel: 0,
+                            showinfo: 0,
+                            iv_load_policy: 3,
+                            modestbranding: 1,
+                            controls: 0, // CRITICAL: Disable YouTube controls
+                            disablekb: 1, // Disable keyboard controls
+                            fs: 0, // Disable fullscreen button
+                            playsinline: 1,
+                            // Attempting to force highres via vq parameter (internal Plyr behavior varies)
+                            vq: 'hd1080'
+                        },
+                        poster: posterUrl,
+                        listeners: {
+                            seek(e) {
+                                if (isStrict && !isComp) {
+                                    let target = 0;
+                                    if (typeof e === 'object' && (e.type === 'input' || e.type === 'change')) {
+                                        target = (e.target.value / e.target.max) * (player.duration || 0);
+                                    } else {
+                                        target = Number(e);
+                                    }
+
+                                    if (target > maxW + 2) {
+                                        e.preventDefault();
+                                        showTutorToast();
+                                        return false;
+
+                                    }
+                                }
+                                return true;
+                            }
+                        }
+                    });
+
+                    // Ensure curtain hides if player starts by other means
+                    player.on('playing', () => {
+                        if (curtain && !curtain.classList.contains('hidden')) {
+                            curtain.classList.add('hidden');
+                        }
+                    });
+
+                    // Global reference for listeners
+                    let videoIframe = null;
+
+                    // ========== DEFINITIVE YOUTUBE BLOCK & SETUP ==========
+                    player.on('ready', () => {
+                        const plyrEl = document.querySelector('.plyr');
+                        videoIframe = document.querySelector('.plyr__video-embed iframe');
+
+                        if (videoIframe) {
+                            // 1. SANDBOX: Physically prevent iframe from navigating parent
+                            videoIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+                            videoIframe.setAttribute('tabindex', '-1');
+                            videoIframe.style.pointerEvents = 'none';
+                            console.log('[PlayerDEBUG] Sandbox + pointer-events applied to iframe');
+                        }
+
+                        if (plyrEl) {
+                            // 2. Shield (Internal Click Bridge)
+                            const shield = document.createElement('div');
+                            shield.className = 'video-shield';
+                            shield.style.cssText =
+                                'position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;background:transparent;pointer-events:auto;cursor:default;';
+
+                            const controls = plyrEl.querySelector('.plyr__controls');
+                            if (controls) {
+                                plyrEl.insertBefore(shield, controls);
+                            } else {
+                                plyrEl.appendChild(shield);
+                            }
+
+                            shield.addEventListener('click', (e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                player.togglePlay();
+                            });
+
+                            shield.addEventListener('dblclick', (e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                player.fullscreen.toggle();
+                            });
+
+                            shield.addEventListener('mousemove', () => {
+                                player.toggleControls(true);
+                            });
+
+                            shield.addEventListener('contextmenu', (e) => {
+                                e.preventDefault();
+                                return false;
+                            });
+
+                            // 3. Warning Overlay
+                            const warning = document.createElement('div');
+                            warning.id = 'seek-warning';
+                            warning.className = 'plyr-warning';
+                            warning.innerHTML = '<i class="fas fa-exclamation-triangle text-danger"></i> <span>Advertencia: Adelantar está deshabilitado</span>';
+                            plyrEl.appendChild(warning);
+
+                            console.log('[PlayerDEBUG] UI Components (Shield & Warning) Injected');
+                        }
+
+                        // 4. Progress Restoration
+                        if (maxW > 0 && maxW !== Infinity && !isComp) {
+                            setTimeout(() => {
+                                player.currentTime = maxW;
+                                console.log(`[PlayerDEBUG] Restored progression to ${maxW}`);
+
+                            }, 1000);
+                        }
+                    });
+
+                    // Restore Config
+                    if (localStorage.getItem('plyr_speed')) player.speed = parseFloat(localStorage.getItem('plyr_speed'));
+                    if (localStorage.getItem('plyr_volume')) player.volume = parseFloat(localStorage.getItem('plyr_volume'));
+
+                    // Progress Variable
+                    let maxW = parseFloat(localStorage.getItem(sKey)) || 0;
+                    if (isComp) maxW = Infinity;
+
+                    player.on('ratechange', () => localStorage.setItem('plyr_speed', player.speed));
+                    player.on('volumechange', () => localStorage.setItem('plyr_volume', player.volume));
+
+                    // Progression Logic
+                    player.on('timeupdate', () => {
+                        const ct = player.currentTime;
+                        const dur = player.duration;
+
+                        // Update Max Watch
+                        if (ct > maxW && ct < (dur || Infinity)) {
+                            maxW = ct;
+                            if (!isComp) { localStorage.setItem(sKey, maxW.toFixed(2)); }
+                        }
+
+                        // Re-enforce iframe blocking
+                        if (videoIframe && videoIframe.style.pointerEvents !== 'none') {
+                            videoIframe.style.pointerEvents = 'none';
+                        }
+
+                        // Requirements Check (Complete Button)
+                        if (dur > 0 && !isComp && mPerc > 0 && vProv === 'youtube') {
+                            const perc = (ct / dur) * 100;
+                            const btn = document.getElementById('complete-btn');
+                            if (btn && btn.hasAttribute('disabled') && perc >= mPerc) {
+                                btn.removeAttribute('disabled');
+                                btn.style.pointerEvents = 'auto';
+                                btn.classList.remove('btn-outline-light');
+                                btn.classList.add('btn-light');
+                                const wrap = document.getElementById('complete-btn-wrapper');
+                                if (wrap) {
+                                    const tt = bootstrap.Tooltip.getInstance(wrap);
+                                    if (tt) tt.dispose();
+                                    wrap.removeAttribute('title');
+                                    wrap.removeAttribute('data-bs-toggle');
+                                }
+                            }
+                        }
+                    });
+
+                    // Backup Seek Block (Event Layer)
+                    player.on('seeking', () => {
+                        if (isStrict && !isComp) {
+                            if (player.currentTime > maxW + 2) {
+                                player.currentTime = maxW;
+                                showTutorToast();
+                            }
+                        }
+                    });
+
+                    // AUTO-COMPLETE & ADVANCE ON END
+                    player.on('ended', () => {
+                        console.log('[PlayerDEBUG] Video ended');
+                        const btn = document.getElementById('complete-btn');
+
+                        if (!isComp) {
+                            const canComplete = btn ? !btn.hasAttribute('disabled') : true;
+
+                            if (canComplete) {
+                                Swal.fire({
+                                    title: '¡Lección terminada!',
+                                    text: 'Marcando como completada y avanzando...',
+                                    icon: 'success',
+                                    timer: 2000,
+                                    showConfirmButton: false,
+                                    toast: true,
+                                    position: 'top-end'
+                                });
+
+                                if (window.toggleLessonCompletion) {
+                                    window.toggleLessonCompletion(btn).catch(err => {
+                                        console.error('[PlayerDEBUG] Auto-completion failed:', err);
+                                    });
+                                }
+                            } else {
+                                Swal.fire({
+                                    title: 'Atención',
+                                    text: `Debes ver al menos el ${mPerc}% del video para completar.`,
+                                    icon: 'warning',
+                                    confirmButtonText: 'Contenido entendido'
+                                });
+                            }
+                        }
+                    });
+
+                    // Logic for Quiz Results Modal (AJAX)
+                    const modalEl = document.getElementById('quizResultModal');
+                    const modalInstance = new bootstrap.Modal(modalEl);
+                    const placeholder = document.getElementById('modal-content-placeholder');
+                    const loader = document.getElementById('modal-loader');
+
+                    document.querySelectorAll('.view-quiz-result').forEach(link => {
+                        link.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            const url = this.getAttribute('data-url');
+
+                            // Show loader, hide placeholder
+                            loader.classList.remove('d-none');
+                            placeholder.innerHTML = '';
+                            modalInstance.show();
+
+                            fetch(url, {
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }
+                            })
+                                .then(response => response.text())
+                                .then(html => {
+                                    loader.classList.add('d-none');
+                                    placeholder.innerHTML = html;
+
+                                    // Re-calculate some styles if needed after injection
+                                    // (mostly CSS animations will just trigger)
+                                })
+                                .catch(err => {
+                                    console.error('Error loading quiz result:', err);
+                                    placeholder.innerHTML = `
+                        <div class="p-5 text-center">
+                            <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+                            <h5>Error al cargar el resultado</h5>
+                            <p class="text-muted">No se pudo obtener la información del intento. Por favor intenta de nuevo.</p>
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        </div>
+                    `;
+                                    loader.classList.add('d-none');
+                                });
+                        });
+                    });
+                });
+            </script>
+
+            {% include 'courses/lesson_completion.html' %}
+            {% endblock %}

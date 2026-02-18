@@ -23,18 +23,38 @@
     }
 
     :root {
-        /* Neutral Defaults (Clean White style) to avoid FODT */
+        /* Neutral Defaults (Lanta Style) */
         --course-nav-bg: #ffffff;
-        --course-text: #1f2937;
+        --course-text: #1e293b;
         --course-accent: #3b82f6;
-        --course-border: #e2e8f0;
+        --course-border: #f1f5f9;
         --course-hover: #f8fafc;
+        --lanta-label: #64748b;
+        --quiz-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    body {
+        font-family: 'Inter', sans-serif !important;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-size: 14px;
+        color: #1e293b;
+    }
+
+    .themed-nav-bg {
+        background-color: var(--course-nav-bg, #ffffff) !important;
+        color: var(--course-text, #1e293b) !important;
+    }
+
+    .themed-accent-bg {
+        background-color: var(--course-accent, #3b82f6) !important;
+        color: white !important;
     }
 
     /* Layout adjustments */
     .quiz-layout-wrapper {
         min-height: 100vh;
-        background-color: #f8f9fa;
+        background-color: #f8fafc;
         display: block;
         width: 100% !important;
         margin: 0 !important;
@@ -42,43 +62,43 @@
     }
 
     .quiz-content-area {
-        background-color: #f8f9fa;
+        background-color: #f8fafc;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
-        color: #212529;
+        color: #334155;
     }
 
     /* Top Bar Sync */
     .themed-top-bar {
-        background-color: var(--course-nav-bg) !important;
-        color: var(--course-text) !important;
-        padding: 0.8rem 1.5rem !important;
-        /* Compact Standard Padding */
+        background-color: #3b82f6 !important;
+        /* Lanta Blue */
+        color: #ffffff !important;
+        padding: 0.75rem 2rem !important;
         z-index: 1030;
-        /* Ensure above content but below modals */
-        border-bottom: 1px solid var(--course-border) !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     }
 
     .quiz-container {
-        max-width: 800px;
-        /* Tighter container */
-        margin: 25px auto;
+        max-width: 780px;
+        margin: 40px auto;
         background: #ffffff;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        border-radius: 24px;
+        box-shadow: var(--quiz-shadow);
         overflow: hidden;
         flex-grow: 1;
-        width: 100%;
-        border: 1px solid #dee2e6;
+        width: 95%;
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
     }
 
     /* Header */
     .quiz-container .quiz-header-card {
-        background: var(--course-nav-bg) !important;
+        background: #ffffff !important;
         color: var(--course-text) !important;
-        padding: 20px 25px;
-        /* Compact */
+        padding: 24px 32px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -87,39 +107,47 @@
 
     .quiz-container .quiz-header-card h5 {
         margin: 0;
-        font-weight: 600;
+        font-weight: 700;
         font-size: 1.1rem;
-        color: inherit !important;
+        color: #1e293b !important;
+        letter-spacing: -0.01em;
     }
 
     .quiz-container .quiz-header-card small {
         display: block;
         opacity: 0.8;
         font-size: 0.8rem;
-        margin-top: 3px;
-        color: inherit !important;
+        color: var(--lanta-label) !important;
+        margin-top: 2px;
+        font-weight: 500;
+        color: #64748b !important;
     }
 
     /* Timer */
     .quiz-timer {
         display: flex;
         align-items: center;
-        gap: 8px;
-        /* Increased gap */
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.95rem;
-        padding: 5px 10px;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 6px;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        color: inherit !important;
+        gap: 10px;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 0.9rem;
+        padding: 8px 16px;
+        background: #f1f5f9;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        color: #475569 !important;
+        font-weight: 600;
+    }
+
+    .quiz-timer i {
+        font-size: 0.85rem;
+        opacity: 0.7;
     }
 
     .quiz-timer.warning {
-        background: rgba(239, 68, 68, 0.9);
-        color: #fff !important;
-        border-color: #ef4444;
-        animation: pulse-timer 1s infinite;
+        background: #fef2f2;
+        color: #dc2626 !important;
+        border-color: #fecaca;
+        animation: pulse-timer 1.5s infinite;
     }
 
     @keyframes pulse-timer {
@@ -130,123 +158,161 @@
         }
 
         50% {
-            opacity: 0.8;
+            opacity: 0.7;
         }
     }
 
     /* Body */
     .quiz-body {
-        padding: 30px;
-        color: #333;
+        padding: 40px 48px;
+        color: #334155;
         background-color: #fff;
+        flex-grow: 1;
     }
 
-    /* Progress & Badges (Using Course Accent - Red) */
+    /* Progress & Badges */
     .progress-bar-bg {
         width: 100%;
         height: 6px;
-        background: #e9ecef;
-        border-radius: 3px;
+        background: #f1f5f9;
+        border-radius: 10px;
         overflow: hidden;
-        margin-bottom: 25px;
+        margin-bottom: 32px;
     }
 
     .progress-bar-fill {
         height: 100%;
         background: var(--course-accent) !important;
-        /* Red */
         width: 0%;
-        transition: width 0.3s ease;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 10px;
     }
 
     .quiz-meta-bar {
-        margin-bottom: 20px;
+        margin-bottom: 24px;
         display: flex;
-        flex-direction: column;
-        gap: 8px;
+        justify-content: space-between;
+        align-items: center;
     }
 
     .type-badge {
         display: inline-block;
-        padding: 5px 10px;
-        border-radius: 4px;
-        font-size: 0.75rem;
+        padding: 6px 14px;
+        border-radius: 30px;
+        font-size: 0.65rem;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        font-weight: 700;
-        background: var(--course-accent) !important;
-        /* Red */
-        color: #fff !important;
-        width: fit-content;
+        letter-spacing: 0.05em;
+        font-weight: 800;
+        background: #f0f7ff;
+        color: var(--course-accent) !important;
+        border: 1px solid #e0efff;
     }
 
     .question-points {
         display: inline-block;
-        background: #f8f9fa;
-        padding: 4px 10px;
-        border-radius: 4px;
-        font-size: 0.8rem;
-        color: #6c757d;
-        margin-bottom: 20px;
-        border: 1px solid #dee2e6;
-        font-weight: 500;
+        font-size: 0.85rem;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    .question-text {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 24px;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
     }
 
     .answer-option {
-        margin-bottom: 8px;
-        /* Tighter Spacing as requested */
+        margin-bottom: 12px;
     }
 
     /* Answer Label - Elegant & Subtle Selection */
     .answer-label {
         display: flex;
         align-items: center;
-        padding: 12px 16px;
-        border: 1px solid #dee2e6;
-        border-radius: 6px;
+        padding: 14px 18px;
+        border: 1px solid #f1f5f9;
+        border-radius: 14px;
         cursor: pointer;
-        transition: all 0.15s ease;
-        background: #fff;
-        color: #212529;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        background: #ffffff;
+        color: #475569;
         width: 100%;
         box-sizing: border-box;
-        font-size: 1rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        position: relative;
+    }
+
+    .answer-label:hover {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        transform: translateX(4px);
     }
 
     .answer-option input:checked+.answer-label {
         border-color: var(--course-accent) !important;
-        /* Red Border */
-        background: #fffafa;
-        /* Very subtle warm tint, barely visible */
-        box-shadow: 0 0 0 1px var(--course-accent);
-        /* Red ring */
+        background: #f0f7ff;
+        color: #1e293b;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
     }
 
     .answer-marker {
-        width: 18px;
-        height: 18px;
-        border: 2px solid #adb5bd;
-        margin-right: 12px;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #e2e8f0;
+        margin-right: 16px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
+        transition: all 0.2s ease;
+        background: #fff;
     }
 
     .answer-option input:checked+.answer-label .answer-marker {
-        background: var(--course-accent) !important;
-        /* Red Dot */
         border-color: var(--course-accent) !important;
+        background: var(--course-accent) !important;
     }
 
-    .answer-marker::after {
-        content: '';
-        width: 8px;
-        height: 8px;
-        background: #fff;
-        border-radius: 50%;
+    .answer-marker i {
+        color: #fff;
+        font-size: 10px;
+        display: none;
+    }
+
+    .answer-option input:checked+.answer-label .answer-marker i {
         display: block;
+    }
+
+    /* Open ended / Short answer */
+    .quiz-input-area {
+        margin-top: 10px;
+    }
+
+    .quiz-input-area textarea,
+    .quiz-input-area input {
+        width: 100%;
+        padding: 14px 18px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    .quiz-input-area textarea:focus,
+    .quiz-input-area input:focus {
+        outline: none;
+        border-color: var(--course-accent);
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
     }
 
     /* Footer Buttons */
@@ -254,50 +320,56 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-top: 35px;
-        padding-top: 20px;
-        border-top: 1px solid #dee2e6;
+        margin-top: 40px;
+        padding-top: 32px;
+        border-top: 1px solid #f1f5f9;
     }
 
     .btn-quiz-primary {
         background: var(--course-accent) !important;
-        /* Red */
         color: #fff !important;
-        padding: 10px 24px;
-        border-radius: 6px;
+        padding: 12px 28px;
+        border-radius: 14px;
         border: none;
-        font-weight: 600;
+        font-weight: 700;
         cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 0.95rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 1rem;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        /* Added gap for icon spacing */
+        gap: 10px;
+        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+        margin-left: auto;
     }
 
     .btn-quiz-primary:hover {
-        filter: brightness(0.9);
-        transform: translateY(-1px);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+        filter: brightness(1.05);
+    }
+
+    .btn-quiz-primary:active {
+        transform: translateY(0);
     }
 
     .btn-quiz-outline {
         background: transparent;
-        color: #6c757d;
-        border: 1px solid #dee2e6;
-        padding: 10px 20px;
-        border-radius: 6px;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+        padding: 12px 24px;
+        border-radius: 14px;
         font-weight: 600;
-        font-size: 0.95rem;
+        font-size: 1rem;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        /* Added gap for icon spacing */
+        gap: 10px;
+        transition: all 0.2s ease;
     }
 
     .btn-quiz-outline:hover {
-        background: #f8f9fa;
-        color: #495057;
+        background: #f8fafc;
+        color: #1e293b;
+        border-color: #cbd5e1;
     }
 
     .btn-quiz-link {
@@ -317,15 +389,15 @@
     .q-text {
         font-size: 1.25rem;
         font-weight: 700;
-        color: #212529;
-        margin-bottom: 15px;
+        color: #1e293b;
+        margin-bottom: 24px;
         line-height: 1.4;
     }
 
     .q-desc {
         font-size: 0.95rem;
-        color: #6c757d;
-        margin-bottom: 20px;
+        color: #64748b;
+        margin-bottom: 24px;
     }
 
     .themed-accent-bg {
@@ -336,10 +408,6 @@
     /* Immersive Mode / Sidebar Toggle */
     #main-layout-row.sidebar-collapsed .sidebar-container {
         margin-left: -400px !important;
-    }
-
-    #main-layout-row {
-        /* Removed overflow-x: hidden to allow sticky children to work correctly */
     }
 
     #open-sidebar-btn.d-none {
@@ -356,8 +424,14 @@
         transition: background-color 0.2s;
     }
 
-    #open-sidebar-btn:hover {
-        background-color: rgba(255, 255, 255, 0.1);
+    /* SweetAlert2 Rounded Overrides */
+    .swal2-rounded-32 {
+        border-radius: 32px !important;
+    }
+
+    .swal2-rounded-32 .swal2-confirm,
+    .swal2-rounded-32 .swal2-cancel {
+        border-radius: 14px !important;
     }
 </style>
 
@@ -371,25 +445,33 @@
 
         <!-- Main Area -->
         <div class="col p-0 bg-white quiz-content-area">
-            <!-- Top Bar -->
-            <div class="d-flex justify-content-between align-items-center sticky-top themed-top-bar"
-                style="z-index: 1020; min-height: 60px; color: var(--course-text) !important;">
+            <!-- Top Bar (Navigation Back + Progress) -->
+            <div class="d-flex justify-content-between align-items-center p-3 sticky-top themed-nav-bg"
+                style="z-index: 1000; top: 0; color: var(--course-text) !important; border-bottom: 1px solid var(--course-border) !important;">
                 <div class="d-flex align-items-center">
                     <button id="open-sidebar-btn" class="btn btn-sm p-0 border-0 me-2 d-none"
                         style="color: inherit; opacity: 0.8;" title="Mostrar Menú">
                         <i class="fas fa-bars fa-lg"></i>
                     </button>
-                    <a href="{% url 'courses:lesson_detail' course.slug quiz.id %}" class="me-2"
-                        style="color: var(--course-text) !important;">
+                    <a href="{% url 'courses:lesson_detail' course.slug current_lesson.id %}"
+                        class="me-2 p-1 rounded-circle hover-bg text-decoration-none"
+                        style="color: inherit !important; transition: background 0.2s;">
                         <i class="fas fa-arrow-left"></i>
                     </a>
-                    <h5 v-pre class="m-0 fw-bold" style="color: var(--course-text) !important; font-size: 1.1rem;">
-                        {{ quiz.title }}</h5>
+                    <h6 v-pre class="m-0 ms-2 fw-bold"
+                        style="font-size: 0.95rem; color: var(--course-text) !important;">
+                        Cuestionario: {{ quiz.title }}
+                    </h6>
                 </div>
                 <div class="d-flex align-items-center gap-3">
-                    <span class="badge themed-accent-bg" style="font-weight:500; font-size:0.8rem;">
+                    <span class="badge themed-accent-bg" id="course-progress-badge">
                         {{ user_progress|default:0 }}% Completado
                     </span>
+                    <a href="{% url 'courses:detail' course.slug %}" class="btn btn-sm"
+                        style="color: var(--course-text) !important; border-color: var(--course-text) !important;"
+                        title="Salir de la lección">
+                        <i class="fas fa-times"></i> <span class="d-none d-sm-inline">Salir</span>
+                    </a>
                 </div>
             </div>
 
@@ -545,7 +627,12 @@
                     return;
                 }
                 el.totalQNum.innerText = questions.length;
-                this.loadQuestion(0);
+
+                if (config.layout === 'all_at_once') {
+                    this.renderAllQuestions();
+                } else {
+                    this.loadQuestion(0);
+                }
 
                 if (config.timeLimitInfo > 0) {
                     el.quizTimer.style.display = 'flex';
@@ -554,17 +641,42 @@
                     el.quizTimer.style.display = 'none';
                 }
 
+                // Clean URL: remove ?start=true so refresh/back doesn't bypass validation
+                const url = new URL(window.location.href);
+                if (url.searchParams.has('start')) {
+                    url.searchParams.delete('start');
+                    window.history.replaceState(null, null, url.pathname + url.search);
+                }
+
                 el.btnNext.addEventListener('click', () => this.nextQuestion());
                 el.btnPrev.addEventListener('click', () => this.prevQuestion());
                 el.btnSkip.addEventListener('click', () => this.nextQuestion());
                 el.btnSubmit.addEventListener('click', () => this.submitQuiz());
 
+                // Intercept browser back button
+                history.pushState(null, null, window.location.href);
+                window.onpopstate = () => {
+                    if (!isSubmitting) {
+                        this.confirmExit();
+                        // Push state again to keep intercepting if they stay
+                        history.pushState(null, null, window.location.href);
+                    }
+                };
+
+                // Prevent accidentally leaving
                 window.onbeforeunload = (e) => {
                     if (!isSubmitting) {
                         e.preventDefault();
-                        e.returnValue = '';
+                        e.returnValue = 'Si sales ahora, tu intento se cerrará y se marcará como finalizado. ¿Estás seguro?';
                     }
                 };
+
+                // Forced reload if page is loaded from cache (bfcache)
+                window.addEventListener('pageshow', (event) => {
+                    if (event.persisted) {
+                        window.location.reload();
+                    }
+                });
             },
 
             startTimer() {
@@ -590,7 +702,9 @@
                 currentQuestionIndex = index;
                 const q = questions[index];
                 el.currentQNum.innerText = index + 1;
-                el.progressFill.style.width = ((index + 1) / questions.length * 100) + '%';
+
+                // Progress Bar: Initial state for this question is progress until previous
+                this.updateProgressBar(false);
 
                 const typeLabels = {
                     'single': 'Selección Única',
@@ -602,28 +716,70 @@
                 };
                 el.qTypeBadge.innerText = typeLabels[q.question_type] || 'Pregunta';
 
-                this.renderQuestionHTML(q);
+                el.questionContainer.innerHTML = this.getQuestionHTML(q);
                 this.updateButtons();
             },
 
-            renderQuestionHTML(q) {
-                let html = '<div class="q-text">' + q.text + '</div>';
-                if (q.description) html += '<div class="q-desc">' + q.description + '</div>';
-                html += '<div class="question-points">' + q.points + ' Punto/s</div>';
+            updateProgressBar(itemSelected) {
+                const total = questions.length;
+                let progress = (currentQuestionIndex / total) * 100;
+                if (itemSelected) {
+                    progress = ((currentQuestionIndex + 1) / total) * 100;
+                }
+                el.progressFill.style.width = progress + '%';
+            },
+
+            renderAllQuestions() {
+                // For all-at-once layout
+                el.currentQNum.innerText = questions.length;
+                el.progressFill.style.width = '100%';
+                el.qTypeBadge.innerText = 'Cuestionario Completo';
+
+                let html = '<div class="all-questions-list" style="display:flex; flex-direction:column; gap:40px;">';
+                questions.forEach((q, idx) => {
+                    html += `<div class="question-block" style="border-bottom: 2px solid #f1f5f9; padding-bottom: 30px;">
+                        <div style="font-weight:700; color:#64748b; font-size:0.8rem; margin-bottom:10px; text-transform:uppercase;">Pregunta ${idx + 1}</div>
+                        ${this.getQuestionHTML(q)}
+                    </div>`;
+                });
+                html += '</div>';
+                el.questionContainer.innerHTML = html;
+                this.updateButtons();
+            },
+
+            getQuestionHTML(q) {
+                let html = '<div class="question-text">' + q.text + '</div>';
+                if (q.description) html += '<div class="q-desc text-muted mb-4">' + q.description + '</div>';
 
                 if (['single', 'multiple', 'true_false'].includes(q.question_type)) {
                     html += '<div style="display:flex; flex-direction:column; gap:4px;">';
                     const type = q.question_type === 'multiple' ? 'checkbox' : 'radio';
                     q.answers.forEach(ans => {
                         const checked = this.isSelected(q.id, ans.id) ? 'checked' : '';
-                        html += '<div class="answer-option"><label style="width:100%; display:block; cursor:pointer;"><input type="' + type + '" name="question_' + q.id + '" value="' + ans.id + '" ' + checked + ' style="display:none;" onchange="QuizEngine.saveAnswer(' + q.id + ', \'' + q.question_type + '\')"><div class="answer-label"><div class="answer-marker"></div><span>' + ans.text + '</span></div></label></div>';
+                        html += `
+                        <div class="answer-option">
+                            <label style="width:100%; display:block; cursor:pointer;">
+                                <input type="${type}" name="question_${q.id}" value="${ans.id}" ${checked} 
+                                    style="display:none;" onclick="QuizEngine.saveAnswer(${q.id}, '${q.question_type}', this)">
+                                <div class="answer-label">
+                                    <div class="answer-marker">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <span>${ans.text}</span>
+                                </div>
+                            </label>
+                        </div>`;
                     });
                     html += '</div>';
                 } else {
                     const val = this.getValue(q.id);
-                    html += '<textarea class="form-control" placeholder="Escribe tu respuesta aquí..." style="padding:15px; border-radius:8px; font-size:1rem; min-height:120px; margin-bottom:20px; border: 1px solid #dee2e6;" oninput="QuizEngine.saveAnswer(' + q.id + ', \'' + q.question_type + '\', this.value)">' + val + '</textarea>';
+                    html += `
+                    <div class="quiz-input-area">
+                        <textarea placeholder="Escribe tu respuesta aquí..." rows="4"
+                            oninput="QuizEngine.saveAnswer(${q.id}, '${q.question_type}', this.value)">${val}</textarea>
+                    </div>`;
                 }
-                el.questionContainer.innerHTML = html;
+                return html;
             },
 
             isSelected(qId, ansId) {
@@ -634,21 +790,45 @@
 
             getValue(qId) { return userAnswers[qId] ? userAnswers[qId].value : ''; },
 
-            saveAnswer(qId, type, val) {
+            saveAnswer(qId, type, elementOrVal) {
                 if (!userAnswers[qId]) userAnswers[qId] = { type };
+
                 if (type === 'multiple') {
                     const selected = Array.from(document.querySelectorAll('input[name="question_' + qId + '"]:checked')).map(cb => cb.value);
                     userAnswers[qId].value = selected;
                 } else if (['single', 'true_false'].includes(type)) {
-                    const radio = document.querySelector('input[name="question_' + qId + '"]:checked');
-                    userAnswers[qId].value = radio ? radio.value : null;
+                    // Deselect logic for radio-like behavior
+                    const input = elementOrVal;
+                    const val = input.value;
+                    if (input.dataset.wasChecked === 'true') {
+                        input.checked = false;
+                        input.dataset.wasChecked = 'false';
+                        userAnswers[qId].value = null;
+                    } else {
+                        // Reset all inputs of same question
+                        document.querySelectorAll(`input[name="question_${qId}"]`).forEach(i => i.dataset.wasChecked = 'false');
+                        input.dataset.wasChecked = 'true';
+                        userAnswers[qId].value = val;
+                    }
                 } else {
-                    userAnswers[qId].value = val;
+                    userAnswers[qId].value = elementOrVal;
                 }
+
+                const hasAns = !!userAnswers[qId].value && (Array.isArray(userAnswers[qId].value) ? userAnswers[qId].value.length > 0 : true);
+                this.updateProgressBar(hasAns);
                 this.updateButtons();
             },
 
             updateButtons() {
+                if (config.layout === 'all_at_once') {
+                    // Hide navigation, only show submit
+                    el.btnPrev.style.display = 'none';
+                    el.btnNext.style.display = 'none';
+                    el.btnSkip.style.display = 'none';
+                    el.btnSubmit.style.display = 'inline-flex';
+                    return;
+                }
+
                 const isLast = currentQuestionIndex === questions.length - 1;
                 const hasAns = userAnswers[questions[currentQuestionIndex].id] &&
                     (Array.isArray(userAnswers[questions[currentQuestionIndex].id].value) ?
@@ -674,7 +854,10 @@
                     showCancelButton: true,
                     confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--course-accent').trim(),
                     confirmButtonText: 'Sí, finalizar',
-                    cancelButtonText: 'Cancelar'
+                    cancelButtonText: 'Cancelar',
+                    customClass: {
+                        popup: 'swal2-rounded-32'
+                    }
                 }).then((result) => { if (result.isConfirmed) this.doSubmit(); });
             },
 
@@ -698,6 +881,30 @@
                 }
                 el.form.appendChild(container);
                 el.form.submit();
+            },
+
+            confirmExit() {
+                Swal.fire({
+                    title: '¿Abandonar cuestionario?',
+                    text: "Si sales ahora, se enviará tu intento automáticamente y se cerrará.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ef4444',
+                    confirmButtonText: 'Salir y Enviar',
+                    cancelButtonText: 'Seguir aquí',
+                    customClass: {
+                        popup: 'swal2-rounded-32'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'force_submit';
+                        input.value = 'true';
+                        el.form.appendChild(input);
+                        this.doSubmit();
+                    }
+                });
             }
         };
 
@@ -710,22 +917,7 @@
                 const href = link.getAttribute('href');
                 if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
                 e.preventDefault();
-                Swal.fire({
-                    title: '¿Abandonar?',
-                    text: "Si sales ahora, se enviará tu intento automáticamente.",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#ef4444',
-                    confirmButtonText: 'Salir y Enviar',
-                    cancelButtonText: 'Seguir aquí'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        const input = document.createElement('input');
-                        input.type = 'hidden'; input.name = 'force_submit'; input.value = 'true';
-                        el.form.appendChild(input);
-                        QuizEngine.doSubmit();
-                    }
-                });
+                QuizEngine.confirmExit();
             }
         });
     });

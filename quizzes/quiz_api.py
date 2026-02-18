@@ -55,6 +55,8 @@ def _quiz_to_dict(quiz):
         'randomize_questions': quiz.randomize_questions,
         'max_questions': quiz.max_questions,
         'question_layout': quiz.question_layout,
+        'allow_review': quiz.allow_review,
+        'review_limit': quiz.review_limit,
         'questions': questions,
     }
 
@@ -92,6 +94,8 @@ def quiz_create_api(request):
         randomize_questions=data.get('randomize_questions', False),
         max_questions=data.get('max_questions', 0),
         question_layout=data.get('question_layout', 'one_by_one'),
+        allow_review=data.get('allow_review', True),
+        review_limit=data.get('review_limit', 0),
     )
     return JsonResponse(_quiz_to_dict(quiz))
 
@@ -105,7 +109,8 @@ def quiz_update_api(request, quiz_id):
     data = _parse_body(request)
 
     for field in ('title', 'description', 'pass_mark', 'time_limit',
-                  'max_attempts', 'randomize_questions', 'max_questions', 'question_layout'):
+                  'max_attempts', 'randomize_questions', 'max_questions', 
+                  'question_layout', 'allow_review', 'review_limit'):
         if field in data:
             setattr(quiz, field, data[field])
 

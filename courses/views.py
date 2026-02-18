@@ -177,6 +177,34 @@ class LessonDetailView(View):
             if lesson.quiz.max_questions and 0 < lesson.quiz.max_questions < q_count:
                 d_count = lesson.quiz.max_questions
             context['display_questions_count'] = d_count
+            context['quiz_pass_mark'] = lesson.quiz.pass_mark
+            
+            # Additional metrics for results display
+            if attempt:
+                # Use attempt associated questions if available, else all quiz questions
+                qs = attempt.questions.all() if attempt.questions.exists() else lesson.quiz.questions.all()
+                total_q = qs.count()
+                correct_q = 0
+                for q in qs:
+                    u_answers = attempt.user_answers.filter(question=q)
+                    if q.question_type in ('single', 'multiple', 'true_false'):
+                        c_ids = set(q.answers.filter(is_correct=True).values_list('id', flat=True))
+                        s_ids = set(u_answers.values_list('selected_answer_id', flat=True))
+                        s_ids.discard(None)
+                        if c_ids and s_ids == c_ids:
+                            correct_q += 1
+                    elif q.question_type == 'fill_in_the_blank':
+                        ans_obj = q.answers.first()
+                        u_ans = u_answers.first()
+                        if ans_obj and u_ans:
+                            u_text = u_ans.text_response.strip().lower()
+                            c_text = ans_obj.text_answer.strip().lower()
+                            if u_text == c_text:
+                                correct_q += 1
+                
+                context['correct_count'] = correct_q
+                context['total_questions'] = total_q
+                context['quiz_pass_mark'] = lesson.quiz.pass_mark
 
         return render(request, 'courses/lesson_detail_v3.html', context)
 
