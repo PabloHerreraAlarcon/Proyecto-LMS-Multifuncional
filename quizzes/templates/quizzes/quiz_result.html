@@ -119,6 +119,32 @@
         font-weight: 500;
     }
 
+    /* Supervisor Mode CSS - Single definition */
+    .supervisor-badge {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.55rem;
+        background: #1e293b;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 10px;
+        white-space: nowrap;
+        font-weight: 700;
+        z-index: 10;
+        letter-spacing: 0.5px;
+        transition: opacity 0.3s ease;
+    }
+
+    body:not(.supervisor-active) .hide-in-student-mode {
+        display: none !important;
+    }
+
+    body.supervisor-active .supervisor-badge {
+        opacity: 1;
+    }
+
     /* Score Circle */
     .score-circle-wrapper {
         display: flex;
@@ -168,6 +194,51 @@
         border-color: #ef4444 !important;
     }
 
+    /* Supervisor Mode Toggle Styles */
+    .supervisor-mode-float {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1150;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        padding: 0.75rem 1.25rem;
+        border-radius: 50px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        color: #1e293b;
+    }
+
+    .supervisor-mode-float:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .supervisor-mode-float.active {
+        background: #1e293b;
+        color: #ffffff;
+        border-color: #334155;
+    }
+
+    .supervisor-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #94a3b8;
+        transition: background 0.3s;
+    }
+
+    .active .supervisor-indicator {
+        background: #10b981;
+        box-shadow: 0 0 10px #10b981;
+    }
+
+    /* Score Value Styles */
     .score-value {
         font-size: 1.6rem;
         font-weight: 600;
@@ -416,7 +487,11 @@
                         <p>{{ quiz.title }} — {{ attempt.timestamp|date:"d/m/Y H:i" }}</p>
                     </div>
 
-                    <div class="score-circle-wrapper">
+                    <div
+                        class="score-circle-wrapper {% if not quiz.show_final_grade and not quiz.show_percentage %}hide-in-student-mode{% endif %}">
+                        {% if request.user.is_staff and not quiz.show_final_grade and not quiz.show_percentage %}
+                        <span class="supervisor-badge">OCULTO PARA ALUMNO</span>
+                        {% endif %}
                         <div class="score-circle {% if attempt.passed %}passed{% else %}failed{% endif %}">
                             <span class="score-value">{{ attempt.score }}%</span>
                             <span class="score-label">Puntaje</span>
@@ -425,7 +500,10 @@
 
                     <div class="text-center">
                         <div
-                            class="status-badge {% if attempt.passed %}status-passed{% else %}status-failed{% endif %}">
+                            class="status-badge {% if attempt.passed %}status-passed{% else %}status-failed{% endif %} {% if not quiz.show_final_grade %}hide-in-student-mode{% endif %}">
+                            {% if request.user.is_staff and not quiz.show_final_grade %}
+                            <span class="supervisor-badge">OCULTO PARA ALUMNO</span>
+                            {% endif %}
                             {% if attempt.passed %}
                             <i class="fas fa-check-circle"></i> ¡Aprobado!
                             {% else %}
@@ -443,7 +521,11 @@
                             <span class="stat-val text-dark">{{ total_questions|default:0 }}</span>
                             <span class="stat-label">Total</span>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card {% if not quiz.show_percentage %}hide-in-student-mode{% endif %}"
+                            style="position: relative;">
+                            {% if request.user.is_staff and not quiz.show_percentage %}
+                            <span class="supervisor-badge" style="top: -15px;">OCULTO</span>
+                            {% endif %}
                             <span class="stat-val {% if attempt.passed %}text-success{% else %}text-danger{% endif %}">
                                 {{ attempt.score }}%
                             </span>
@@ -462,19 +544,29 @@
                     </div>
 
                     <div style="padding: 24px 48px;">
-                        {% if review_blocked %}
+                        {% if review_blocked and not is_supervisor_mode %}
                         <div class="text-center py-5">
                             <i class="fas fa-lock fa-3x text-muted mb-3 opacity-30"></i>
                             <h5 class="fw-bold">Revisión Restringida</h5>
                             <p class="text-muted small">{{ block_reason }}</p>
                         </div>
                         {% else %}
+                        {% if is_supervisor_mode and student_review_blocked %}
+                        <div class="alert alert-info py-2 px-3 small d-flex align-items-center gap-2 mb-4"
+                            style="border-radius: 12px; border: none; background: rgba(59, 130, 246, 0.1); color: #1e40af;">
+                            <i class="fas fa-info-circle"></i>
+                            <span><strong>Modo Supervisor Activo:</strong> Estás visualizando un intento que está
+                                normalmente bloqueado
+                                para el alumno.</span>
+                        </div>
+                        {% endif %}
                         {% for result in results %}
                         <div class="q-result-item"
                             style="animation-delay: {{ forloop.counter0|add:forloop.counter0 }}50ms;">
                             <div class="d-flex justify-content-between align-items-start gap-4">
                                 <span style="font-size: 0.95rem;">
-                                    <span style="color:#64748b; opacity:0.5; margin-right:4px;">#{{ forloop.counter }}</span>
+                                    <span style="color:#64748b; opacity:0.5; margin-right:4px;">#{{ forloop.counter
+                                        }}</span>
                                     {{ result.question.text }}
                                 </span>
                                 {% if result.is_correct %}
@@ -501,14 +593,16 @@
                             </div>
 
                             {% if not result.is_correct %}
-                            {% if result.question.question_type != 'short_answer' and result.question.question_type != 'open_ended' %}
+                            {% if result.question.question_type != 'short_answer' and result.question.question_type !=
+                            'open_ended' %}
                             <div class="ans-box ans-correct">
                                 <span
                                     style="font-size: 0.6rem; text-transform: uppercase; color: #065f46; display: block; margin-bottom: 2px;">
                                     RESPUESTA CORRECTA
                                 </span>
                                 <div>
-                                    {% if result.question.question_type == 'short_answer' or result.question.question_type == 'open_ended' %}
+                                    {% if result.question.question_type == 'short_answer' or
+                                    result.question.question_type == 'open_ended' %}
                                     {{ result.correct_text }}
                                     {% else %}
                                     {% for ca in result.correct_answers %}
@@ -572,6 +666,62 @@
             sessionStorage.setItem('sidebar-collapsed', 'true');
             updateUI(true);
         });
+    })();
+
+    // Supervisor Mode Logic
+    (function () {
+        const isStaff = "{{ request.user.is_staff|yesno:'true,false' }}" === 'true' || "{{ request.user.is_superuser|yesno:'true,false' }}" === 'true';
+        if (!isStaff) return;
+
+        // Create toggle UI
+        const toggleHtml = `
+            <div id="supervisorToggle" class="supervisor-mode-float" title="Alternar Modo Supervisor">
+                <div class="supervisor-indicator"></div>
+                <span class="fw-bold" style="font-size: 0.85rem; letter-spacing: 0.5px;">MODO SUPERVISOR</span>
+                <div class="form-check form-switch ms-1 mb-0">
+                    <input class="form-check-input" type="checkbox" id="supervisorModeSwitch" style="cursor: pointer;">
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', toggleHtml);
+
+        const supervisorBtn = document.getElementById('supervisorToggle');
+        const supervisorSwitch = document.getElementById('supervisorModeSwitch');
+
+        if (supervisorBtn && supervisorSwitch) {
+            // Load state
+            const isActive = localStorage.getItem('supervisorMode') === 'true';
+            if (isActive) {
+                document.body.classList.add('supervisor-active');
+                supervisorBtn.classList.add('active');
+                supervisorSwitch.checked = true;
+            }
+
+            const toggleSupervisor = (state) => {
+                const active = state !== undefined ? state : !document.body.classList.contains('supervisor-active');
+                if (active) {
+                    document.body.classList.add('supervisor-active');
+                    supervisorBtn.classList.add('active');
+                    supervisorSwitch.checked = true;
+                    localStorage.setItem('supervisorMode', 'true');
+                } else {
+                    document.body.classList.remove('supervisor-active');
+                    supervisorBtn.classList.remove('active');
+                    supervisorSwitch.checked = false;
+                    localStorage.setItem('supervisorMode', 'false');
+                }
+            };
+
+            supervisorBtn.addEventListener('click', (e) => {
+                if (e.target !== supervisorSwitch) {
+                    toggleSupervisor();
+                }
+            });
+
+            supervisorSwitch.addEventListener('change', (e) => {
+                toggleSupervisor(e.target.checked);
+            });
+        }
     })();
 </script>
 {% endblock %}

@@ -40,6 +40,16 @@ class Quiz(models.Model):
         default=0,
         help_text="Número máximo de veces que el alumno puede revisar este intento. 0 = ilimitado."
     )
+    show_final_grade = models.BooleanField(
+        "Mostrar nota final",
+        default=True,
+        help_text="Permitir que el alumno vea su nota final (aprobado/reprobado)."
+    )
+    show_percentage = models.BooleanField(
+        "Mostrar porcentaje",
+        default=True,
+        help_text="Permitir que el alumno vea el porcentaje total obtenido."
+    )
 
     LAYOUT_CHOICES = (
         ('one_by_one', 'Una pregunta a la vez'),
@@ -156,14 +166,12 @@ class QuizAttempt(models.Model):
 
     def can_review(self, user=None):
         """Calcula si el intento puede ser revisado según las reglas del cuestionario."""
-        if not self.quiz.allow_review:
-            return False
-        
-        # If a user is provided, check if they are staff viewing someone else's attempt
         if user and (user.is_staff or user.is_superuser) and self.user != user:
             return True
-
-        # Handle cases where review_count might be None
+            
+        if not self.quiz.allow_review:
+            return False
+            
         current_reviews = self.review_count or 0
         if self.quiz.review_limit > 0 and current_reviews >= self.quiz.review_limit:
             return False
@@ -171,7 +179,6 @@ class QuizAttempt(models.Model):
 
     def calculate_score(self):
         """Calculate score handling all question types with points-based grading."""
-        # Use only the questions associated with this attempt if set, otherwise fallback to all
         questions = self.questions.all()
         if not questions.exists():
              questions = self.quiz.questions.all()
@@ -184,21 +191,18 @@ class QuizAttempt(models.Model):
             user_answers = self.user_answers.filter(question=question)
 
             if question.question_type in ('single', 'multiple', 'true_false'):
-                # Check if selected answers match correct answers
                 correct_ids = set(
                     question.answers.filter(is_correct=True).values_list('id', flat=True)
                 )
                 selected_ids = set(
                     user_answers.values_list('selected_answer_id', flat=True)
                 )
-                # Remove None values
                 selected_ids.discard(None)
 
                 if correct_ids and selected_ids == correct_ids:
                     earned_points += question.points
 
             elif question.question_type == 'fill_in_the_blank':
-                # Compare text responses with correct text_answer
                 answer_obj = question.answers.first()
                 if answer_obj and user_answers.exists():
                     user_text = user_answers.first().text_response.strip().lower()
@@ -207,7 +211,6 @@ class QuizAttempt(models.Model):
                         earned_points += question.points
 
             elif question.question_type in ('short_answer', 'open_ended'):
-                # These need manual grading — skip auto-scoring
                 pass
 
         self.total_points = total_points
@@ -238,17 +241,8 @@ class UserQuestionAnswer(models.Model):
         blank=True,
         verbose_name="Respuesta seleccionada"
     )
-    text_response = models.TextField(
-        "Respuesta de texto",
-        blank=True,
-        default='',
-        help_text="Respuesta de texto para preguntas cortas, abiertas y completar espacios"
-    )
+    text_response = models.TextField("Respuesta de texto", blank=True)
 
     class Meta:
         verbose_name = "Respuesta de usuario"
         verbose_name_plural = "Respuestas de usuario"
-
-    def __str__(self):
-        return f"{self.attempt} - {self.question}"
-

@@ -1,0 +1,60 @@
+<div class="attempts-list-container">
+    {% for prev_attempt in previous_attempts %}
+    <div class="mb-2">
+        {% with r=prev_attempt.can_review s=request.user.is_staff %}
+        {% with d=prev_attempt.timestamp|date:"d M, Y" t=prev_attempt.timestamp|date:"H:i" %}
+        <a href="javascript:void(0)"
+            data-url="{% if prev_attempt.id %}{% url 'quizzes:quiz_result' current_lesson.quiz.slug prev_attempt.id %}{% endif %}"
+            data-can-review="{{ r|yesno:'true,false' }}"
+            data-reason="{% if not current_lesson.quiz.allow_review %}La revisión detallada está desactivada para este cuestionario.{% else %}Has alcanzado el límite de revisiones permitidas ({{ current_lesson.quiz.review_limit }}) para este intento.{% endif %}"
+            class="text-decoration-none transition-all view-quiz-result">
+            <div class="card border-0 shadow-sm hover-shadow-md transition-all py-2 px-3 {% if not r and request.user == prev_attempt.user %}review-locked{% endif %}"
+                style="border-radius: 16px; background: #ffffff; border: 1px solid #f1f5f9 !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center flex-grow-1">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                            style="width: 34px; height: 34px; background: #f1f5f9; flex-shrink: 0;"><i
+                                class="far fa-calendar-check text-muted" style="font-size: 0.85rem;"></i></div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-dark" style="font-size: 0.95rem;">{{ d }}</span>
+                            <span class="text-muted opacity-50">&bull;</span>
+                            <span class="text-muted" style="font-size: 0.85rem;">Finalizado a las {{ t }} hrs</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        {% if current_lesson.quiz.show_final_grade or s %}
+                        <div class="hide-in-student-mode-grade {% if not current_lesson.quiz.show_final_grade %}hide-in-student-mode{% endif %}"
+                            style="position: relative;">
+                            {% if s and not current_lesson.quiz.show_final_grade %}
+                            <span class="supervisor-badge">OCULTO</span>
+                            {% endif %}
+                            {% if prev_attempt.passed %}
+                            <span class="badge rounded-pill bg-success-subtle text-success px-3"
+                                style="font-size: 0.7rem;"><i class="fas fa-check-circle me-1"></i> APROBADO</span>
+                            {% else %}
+                            <span class="badge rounded-pill bg-danger-subtle text-danger px-3"
+                                style="font-size: 0.7rem;"><i class="fas fa-times-circle me-1"></i> REPROBADO</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% if current_lesson.quiz.show_percentage or s %}
+                        <div class="fw-bold {% if prev_attempt.passed %}text-success{% else %}text-danger{% endif %} d-flex align-items-center gap-1 hide-in-student-mode-perc {% if not current_lesson.quiz.show_percentage %}hide-in-student-mode{% endif %}"
+                            style="font-size: 1.15rem; min-width: 50px; text-align: right; position: relative;">
+                            {% if s and not current_lesson.quiz.show_percentage %}
+                            <span class="supervisor-badge">OCULTO</span>
+                            {% endif %}
+                            {{ prev_attempt.score }}%
+                            {% if not r and request.user == prev_attempt.user %}<i
+                                class="fas fa-lock text-muted opacity-50" style="font-size: 0.8rem;"
+                                title="Revisión Bloqueada"></i>{% endif %}
+                        </div>
+                        {% endif %}
+                        <div class="opacity-30"><i class="fas fa-chevron-right text-muted small"></i></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endwith %}{% endwith %}
+    </div>
+    {% endfor %}
+</div>

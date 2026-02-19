@@ -176,33 +176,37 @@ def quiz_result(request, slug, attempt_id):
         # Check permissions
         is_staff = request.user.is_staff or request.user.is_superuser
         is_owner = (attempt.user == request.user)
-
-        if not is_staff and not is_owner:
-            from django.http import Http404
-            raise Http404("No tienes permiso para ver este intento.")
         
-        enforce_restrictions = is_owner or not is_staff
-        review_blocked = False
+        # Admin bypasses restrictions ONLY if supervisor mode is active OR if they are staff and we want to allow it
+        # Prefer the parameter for explicit toggle, but ensure it works for superusers/staff
+        param_active = request.GET.get('supervisor_active') == 'true'
+        supervisor_active = is_staff and param_active
+        
+        # Determine if a regular student would be blocked
+        student_review_blocked = False
         block_reason = ""
-
-        if enforce_restrictions:
-            if not quiz.allow_review:
-                review_blocked = True
-                block_reason = "La revisión detallada está desactivada para este cuestionario."
-            else:
-                current_reviews = attempt.review_count or 0
-                if quiz.review_limit > 0 and current_reviews >= quiz.review_limit:
-                    review_blocked = True
-                    block_reason = f"Has alcanzado el límite de revisiones permitidas ({quiz.review_limit}) para este intento."
-
-        if enforce_restrictions and not review_blocked:
+        
+        if not quiz.allow_review:
+            student_review_blocked = True
+            block_reason = "La revisión detallada está desactivada para este cuestionario."
+        else:
+            current_reviews = attempt.review_count or 0
+            if quiz.review_limit > 0 and current_reviews >= quiz.review_limit:
+                student_review_blocked = True
+                block_reason = f"Has alcanzado el límite de revisiones permitidas ({quiz.review_limit}) para este intento."
+        
+        # Actual access block depends on supervisor mode
+        review_blocked = student_review_blocked and not supervisor_active
+        
+        if not review_blocked and is_owner:
+            # Only increment count if the owner is viewing (student mode)
             attempt.review_count = (attempt.review_count or 0) + 1
             attempt.save(update_fields=['review_count'])
 
         results = []
         can_bypass = is_staff and not is_owner
         
-        if not review_blocked or can_bypass:
+        if not review_blocked or can_bypass or supervisor_active:
             all_questions = quiz.questions.all().order_by('order')
             for question in all_questions:
                 user_answers = attempt.user_answers.filter(question=question)
@@ -276,12 +280,14 @@ def quiz_result(request, slug, attempt_id):
             'correct_count': sum(1 for r in results if r.get('is_correct')),
             'total_questions': len(results),
             'review_blocked': review_blocked,
+            'student_review_blocked': student_review_blocked,
             'block_reason': block_reason,
             'course': course,
             'current_lesson': lesson,
             'modules': modules,
             'user_progress': user_progress,
             'can_retry': can_retry,
+            'is_supervisor_mode': supervisor_active,
         }
 
         if is_ajax:

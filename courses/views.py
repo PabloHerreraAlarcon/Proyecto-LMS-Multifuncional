@@ -163,7 +163,7 @@ class LessonDetailView(View):
             'attempt': attempt,
             'previous_attempts': previous_attempts,
             'user_progress': course.get_user_progress(request.user),
-            'is_locked': is_locked,
+            'lesson_is_locked': is_locked,
             'lock_message': lock_message,
             'lock_date': lock_date,
             'video_provider': video_provider,

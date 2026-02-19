@@ -57,6 +57,8 @@ def _quiz_to_dict(quiz):
         'question_layout': quiz.question_layout,
         'allow_review': quiz.allow_review,
         'review_limit': quiz.review_limit,
+        'show_final_grade': quiz.show_final_grade,
+        'show_percentage': quiz.show_percentage,
         'questions': questions,
     }
 
@@ -96,6 +98,8 @@ def quiz_create_api(request):
         question_layout=data.get('question_layout', 'one_by_one'),
         allow_review=data.get('allow_review', True),
         review_limit=data.get('review_limit', 0),
+        show_final_grade=data.get('show_final_grade', True),
+        show_percentage=data.get('show_percentage', True),
     )
     return JsonResponse(_quiz_to_dict(quiz))
 
@@ -110,7 +114,8 @@ def quiz_update_api(request, quiz_id):
 
     for field in ('title', 'description', 'pass_mark', 'time_limit',
                   'max_attempts', 'randomize_questions', 'max_questions', 
-                  'question_layout', 'allow_review', 'review_limit'):
+                  'question_layout', 'allow_review', 'review_limit',
+                  'show_final_grade', 'show_percentage'):
         if field in data:
             setattr(quiz, field, data[field])
 

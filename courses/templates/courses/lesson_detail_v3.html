@@ -400,6 +400,97 @@
     .card.review-locked i {
         color: #94a3b8 !important;
     }
+
+    /* Force interactivity in supervisor mode */
+    body.supervisor-active .view-quiz-result,
+    body.supervisor-active .view-quiz-result *,
+    body.supervisor-active .card.review-locked {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
+
+    /* Supervisor Mode Toggle Styles */
+    .supervisor-mode-float {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1050;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        padding: 0.75rem 1.25rem;
+        border-radius: 50px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+    }
+
+    .supervisor-mode-float:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .supervisor-mode-float.active {
+        background: #1e293b;
+        color: #ffffff;
+        border-color: #334155;
+    }
+
+    .supervisor-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #94a3b8;
+        transition: background 0.3s;
+    }
+
+    .active .supervisor-indicator {
+        background: #10b981;
+        box-shadow: 0 0 10px #10b981;
+    }
+
+    /* Transition for hiding elements */
+    .supervisor-only-visual {
+        transition: opacity 0.3s ease;
+    }
+
+    body:not(.supervisor-active) .hide-in-student-mode {
+        display: none !important;
+    }
+
+    .supervisor-badge {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.55rem;
+        background: #1e293b;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 10px;
+        white-space: nowrap;
+        font-weight: 700;
+        z-index: 10;
+        letter-spacing: 0.5px;
+    }
+
+    body:not(.supervisor-active) .force-grayscale-in-student,
+    body:not(.supervisor-active) .review-locked {
+        filter: grayscale(1) !important;
+        opacity: 0.6 !important;
+        cursor: not-allowed !important;
+    }
+
+    body.supervisor-active .force-grayscale-in-student,
+    body.supervisor-active .review-locked {
+        filter: none !important;
+        opacity: 1 !important;
+        cursor: pointer !important;
+        pointer-events: auto !important;
+    }
 </style>
 {% endblock %}
 
@@ -421,14 +512,15 @@
                         <i class="fas fa-bars fa-lg"></i>
                     </button>
                     <h6 v-pre class="m-0 ms-2 fw-bold"
-                        style="font-size: 0.95rem; color: var(--course-text) !important;">{{ current_lesson.title }}
+                        style="font-size: 0.95rem; color: var(--course-text) !important;">{{current_lesson.title}}
                     </h6>
                 </div>
                 <div class="d-flex align-items-center gap-3">
                     <!-- Progress Percentage -->
                     <span class="badge themed-accent-bg" id="course-progress-badge">
-                        {{ user_progress|default:0 }}% Completado
+                        {{user_progress|default:0}}% Completado
                     </span>
+
 
                     <!-- Mark as Complete Button -->
                     {% if not current_lesson_completed %}
@@ -439,10 +531,10 @@
                     {% if show_video_requirement %}
                     <span class="d-inline-block" tabindex="0" id="complete-btn-wrapper" data-bs-toggle="tooltip"
                         data-bs-placement="bottom"
-                        title="Mira al menos el {{ course.min_video_percentage }}% para completar la lección.">
+                        title="Mira al menos el {{course.min_video_percentage}}% para completar la lección.">
                         <button id="complete-btn" class="btn btn-sm complete-button"
                             style="border-color: var(--course-text); color: var(--course-text);"
-                            data-lesson-id="{{ current_lesson.id }}" data-completed="false"
+                            data-lesson-id="{{current_lesson.id}}" data-completed="false"
                             data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}"
                             disabled style="pointer-events: none;">
                             <i class="fas fa-check-circle me-1"></i>
@@ -452,7 +544,7 @@
                     {% else %}
                     <button id="complete-btn" class="btn btn-sm complete-button"
                         style="border-color: var(--course-text); color: var(--course-text);"
-                        data-lesson-id="{{ current_lesson.id }}" data-completed="false"
+                        data-lesson-id="{{current_lesson.id}}" data-completed="false"
                         data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}">
                         <i class="fas fa-check-circle me-1"></i>
                         <span id="complete-btn-text">Marcar como Completado</span>
@@ -473,17 +565,17 @@
             </div>
 
             <!-- LOCK SCREEN -->
-            {% if is_locked %}
+            {% if lesson_is_locked %}
             <div class="d-flex flex-column align-items-center justify-content-center p-5 text-center"
                 style="min-height: 400px;">
                 <div class="mb-4 text-muted">
                     <i class="fas fa-lock fa-5x"></i>
                 </div>
                 <h2 class="fw-bold mb-3">Contenido Bloqueado</h2>
-                <p class="lead text-muted">{{ lock_message }}</p>
+                <p class="lead text-muted">{{lock_message}}</p>
                 {% if lock_date %}
                 <div class="alert alert-warning mt-3">
-                    <i class="far fa-clock me-2"></i> Disponible: <strong>{{ lock_date|date:"l d F Y, H:i" }}</strong>
+                    <i class="far fa-clock me-2"></i> Disponible: <strong>{{lock_date|date:"l d F Y, H:i"}}</strong>
                 </div>
                 {% endif %}
             </div>
@@ -502,18 +594,18 @@
                             </div>
                         </div>
                         <div id="player" data-plyr-provider="youtube"
-                            data-plyr-embed-id="{{ current_lesson.get_youtube_id }}">
+                            data-plyr-embed-id="{{current_lesson.get_youtube_id}}">
                         </div>
                     </div>
                     {% elif current_lesson.get_video_provider == 'vimeo' %}
-                    <div id="player" data-plyr-provider="vimeo" data-plyr-embed-id="{{ current_lesson.video_url }}">
+                    <div id="player" data-plyr-provider="vimeo" data-plyr-embed-id="{{current_lesson.video_url}}">
                     </div>
                     {% endif %}
                 </div>
                 {% else %}
                 <div class="w-100 output_wrapper">
                     <div class="ratio ratio-16x9">
-                        <iframe src="{{ current_lesson.get_embed_url }}" title="Content" allowfullscreen></iframe>
+                        <iframe src="{{current_lesson.get_embed_url}}" title="Content" allowfullscreen></iframe>
                     </div>
                 </div>
                 {% endif %}
@@ -549,7 +641,7 @@
                         <div class="tab-pane fade show active" id="general" role="tabpanel">
                             {% if current_lesson.content %}
                             <div class="mb-4 mt-2">
-                                <div>{{ current_lesson.content|safe }}</div>
+                                <div>{{current_lesson.content|safe}}</div>
                             </div>
                             {% endif %}
 
@@ -559,50 +651,61 @@
                                 <div class="card border-0 shadow-lg p-5 text-center"
                                     style="max-width: 650px; width: 100%; border-radius: 20px;">
                                     <h3 class="fw-bold mb-4" style="color: #1e293b;">¡Cuestionario Finalizado!</h3>
-                                    <div class="score-circle-wrapper">
+                                    <div class="score-circle-wrapper {% if not current_lesson.quiz.show_final_grade and not current_lesson.quiz.show_percentage %}hide-in-student-mode{% endif %}"
+                                        style="position: relative;">
+                                        {% if request.user.is_staff and not current_lesson.quiz.show_final_grade and not current_lesson.quiz.show_percentage %}
+                                        <span class="supervisor-badge">OCULTO PARA ALUMNO</span>
+                                        {% endif %}
                                         <div
                                             class="score-circle {% if attempt.passed %}passed{% else %}failed{% endif %}">
-                                            <span class="score-value">{{ attempt.score }}%</span>
+                                            <span class="score-value">{{attempt.score}}%</span>
                                             <span class="score-label">Puntaje</span>
                                         </div>
                                     </div>
                                     <div class="text-center">
-                                        <div
-                                            class="status-badge {% if attempt.passed %}status-passed{% else %}status-failed{% endif %}">
-                                            {% if attempt.passed %}<i class="fas fa-check-circle"></i> ¡Aprobado!{% else
-                                            %}<i class="fas fa-times-circle"></i> Reprobado{% endif %}
+                                        <div class="status-badge {% if attempt.passed %}status-passed{% else %}status-failed{% endif %} {% if not current_lesson.quiz.show_final_grade %}hide-in-student-mode{% endif %}"
+                                            style="position: relative;">
+                                            {% if request.user.is_staff and not current_lesson.quiz.show_final_grade %}
+                                            <span class="supervisor-badge">OCULTO PARA ALUMNO</span>
+                                            {% endif %}
+                                            {% if attempt.passed %}<i class="fas fa-check-circle"></i> ¡Aprobado!{% else %}<i class="fas fa-times-circle"></i> Reprobado{% endif %}
                                         </div>
                                     </div>
                                     <div class="stats-grid">
                                         <div class="stat-card">
-                                            <div class="stat-val">{{ correct_count|default:0 }}</div>
+                                            <div class="stat-val">{{correct_count|default:0}}</div>
                                             <div class="stat-label">Correctas</div>
                                         </div>
                                         <div class="stat-card">
-                                            <div class="stat-val">{{ total_questions|default:0 }}</div>
+                                            <div class="stat-val">{{total_questions|default:0}}</div>
                                             <div class="stat-label">Total</div>
                                         </div>
-                                        <div class="stat-card">
+                                        <div class="stat-card {% if not current_lesson.quiz.show_percentage %}hide-in-student-mode{% endif %}"
+                                            style="position: relative;">
+                                            {% if request.user.is_staff and not current_lesson.quiz.show_percentage %}
+                                            <span class="supervisor-badge">OCULTO</span>
+                                            {% endif %}
                                             <div class="stat-val" style="color:var(--course-accent);">
                                                 {{quiz_pass_mark}}%</div>
                                             <div class="stat-label">Mínimo</div>
                                         </div>
                                     </div>
-                                    <p class="text-muted mb-4" style="font-size: 0.95rem;">Obtenido el {{
-                                        attempt.timestamp|date:"d M, Y H:i" }}</p>
+                                    <p class="text-muted mb-4" style="font-size: 0.95rem;">Obtenido el {{attempt.timestamp|date:"d M, Y H:i"}}</p>
                                     <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-3">
                                         <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
                                             class="btn btn-primary px-4 py-2 themed-btn-accent"
                                             style="border:none; border-radius: 8px; font-weight: 600;">Reintentar
                                             Cuestionario</a>
-                                        {% if attempt.can_review %}
+                                        {% with r=attempt.can_review %}
                                         <a href="javascript:void(0)"
-                                            data-url="{% url 'quizzes:quiz_result' current_lesson.quiz.slug attempt.id %}"
-                                            class="btn btn-outline-light px-4 py-2 text-dark shadow-sm view-quiz-result"
+                                            data-url="{% if attempt.id %}{% url 'quizzes:quiz_result' current_lesson.quiz.slug attempt.id %}{% endif %}"
+                                            data-can-review="{{r|yesno:'true,false'}}"
+                                            data-reason="{% if not current_lesson.quiz.allow_review %}La revisión detallada está desactivada para este cuestionario.{% else %}Has alcanzado el límite de revisiones permitidas ({{current_lesson.quiz.review_limit}}) para este intento.{% endif %}"
+                                            class="btn btn-outline-light px-4 py-2 text-dark shadow-sm view-quiz-result {% if not r %}review-locked{% endif %}"
                                             style="border-radius: 8px; border: 1px solid #e2e8f0; font-weight: 600;">
                                             <i class="fas fa-eye me-1"></i> Ver Revisión
                                         </a>
-                                        {% endif %}
+                                        {% endwith %}
                                     </div>
                                 </div>
                             </div>
@@ -621,7 +724,7 @@
                                             <i class="fas fa-clipboard-check fs-3 themed-accent-text"></i>
                                         </div>
                                         <h2 class="mb-2 fw-bold" style="color: #1e293b; font-size: 1.4rem;">
-                                            {{ current_lesson.quiz.title }}
+                                            {{current_lesson.quiz.title}}
                                         </h2>
                                         <p class="text-muted small text-uppercase fw-bold tracking-wider mb-0"
                                             style="letter-spacing: 0.05em;">Cuestionario de Evaluación</p>
@@ -630,7 +733,7 @@
                                     {% if current_lesson.quiz.description %}
                                     <div class="card-text text-muted mb-4 px-3"
                                         style="font-size: 0.95rem; line-height: 1.6; color: #64748b !important;">
-                                        {{ current_lesson.quiz.description|safe }}
+                                        {{current_lesson.quiz.description|safe}}
                                     </div>
                                     {% endif %}
 
@@ -676,71 +779,11 @@
                                         <i class="fas fa-history me-2 themed-accent-text opacity-75"></i> Intentos
                                         Anteriores
                                     </h5>
-                                    <span class="text-muted small fw-medium">{{ previous_attempts|length }} intentos
+                                    <span class="text-muted small fw-medium">{{previous_attempts|length}} intentos
                                         realizados</span>
                                 </div>
                                 <div class="attempts-list-container">
-                                    {% for prev_attempt in previous_attempts %}
-                                    <div class="mb-2">
-                                        {% with can_rev=prev_attempt.can_review %}
-                                        <a href="javascript:void(0)"
-                                            data-url="{% url 'quizzes:quiz_result' current_lesson.quiz.slug prev_attempt.id %}"
-                                            data-can-review="{{ can_rev|yesno:'true,false' }}"
-                                            data-reason="{% if not current_lesson.quiz.allow_review %}La revisión detallada está desactivada para este cuestionario.{% else %}Has alcanzado el límite de revisiones permitidas ({{ current_lesson.quiz.review_limit }}) para este intento.{% endif %}"
-                                            class="text-decoration-none transition-all view-quiz-result">
-                                            <div class="card border-0 shadow-sm hover-shadow-md transition-all py-2 px-3 {% if not can_rev and request.user == prev_attempt.user %}review-locked{% endif %}"
-                                                style="border-radius: 16px; background: #ffffff; border: 1px solid #f1f5f9 !important;">
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="d-flex align-items-center flex-grow-1">
-                                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
-                                                            style="width: 34px; height: 34px; background: #f1f5f9; flex-shrink: 0;">
-                                                            <i class="far fa-calendar-check text-muted"
-                                                                style="font-size: 0.85rem;"></i>
-                                                        </div>
-                                                        <div class="d-flex align-items-center gap-2">
-                                                            <span class="text-dark" style="font-size: 0.95rem;">
-                                                                {{ prev_attempt.timestamp|date:"d M, Y" }}
-                                                            </span>
-                                                            <span class="text-muted opacity-50">&bull;</span>
-                                                            <span class="text-muted" style="font-size: 0.85rem;">
-                                                                Finalizado a las {{ prev_attempt.timestamp|date:"H:i" }}
-                                                                hrs
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="d-flex align-items-center gap-3">
-                                                        {% if prev_attempt.passed %}
-                                                        <span
-                                                            class="badge d-inline-flex align-items-center justify-content-center"
-                                                            style="background: #ecfdf5; color: #065f46; font-size: 0.65rem; padding: 0.35rem 0; width: 105px; border-radius: 30px; border: 1px solid #d1fae5;">
-                                                            <i class="fas fa-check-circle me-1"></i> APROBADO
-                                                        </span>
-                                                        {% else %}
-                                                        <span
-                                                            class="badge d-inline-flex align-items-center justify-content-center"
-                                                            style="background: #fef2f2; color: #991b1b; font-size: 0.65rem; padding: 0.35rem 0; width: 105px; border-radius: 30px; border: 1px solid #fee2e2;">
-                                                            <i class="fas fa-times-circle me-1"></i> REPROBADO
-                                                        </span>
-                                                        {% endif %}
-                                                        <div class="fw-bold {% if prev_attempt.passed %}text-success{% else %}text-danger{% endif %} d-flex align-items-center gap-1"
-                                                            style="font-size: 1.15rem; min-width: 50px; text-align: right;">
-                                                            {{ prev_attempt.score }}%
-                                                            {% if not can_rev and request.user == prev_attempt.user %}
-                                                            <i class="fas fa-lock text-muted opacity-50"
-                                                                style="font-size: 0.8rem;"
-                                                                title="Revisión Bloqueada"></i>
-                                                            {% endif %}
-                                                        </div>
-                                                        <div class="opacity-30">
-                                                            <i class="fas fa-chevron-right text-muted small"></i>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </a>
-                                        {% endwith %}
-                                    </div>
-                                    {% endfor %}
+                                    {% include 'courses/partials/lesson_attempts_list.html' %}
                                 </div>
                             </div>
                             {% endif %}
@@ -750,7 +793,7 @@
                         <!-- Transcript Tab -->
                         {% if current_lesson.transcript %}
                         <div class="tab-pane fade" id="transcript" role="tabpanel">
-                            <div id="raw-transcript-data" style="display: none;">{{ current_lesson.transcript }}</div>
+                            <div id="raw-transcript-data" style="display: none;">{{current_lesson.transcript}}</div>
                             <div class="transcript-container" id="interactive-transcript">
                                 <div class="text-center py-4 text-muted">
                                     <i class="fas fa-spinner fa-spin me-2"></i> Cargando trascripción...
@@ -761,8 +804,7 @@
                     </div>
 
                     <!-- Action Buttons -->
-                    <div
-                        class="d-flex {% if is_locked %}justify-content-center gap-4{% else %}justify-content-between{% endif %} align-items-center mt-5 pt-3">
+                    <div class="d-flex justify-content-between align-items-center mt-5 pt-3">
                         {% if previous_lesson %}
                         <a href="{% url 'courses:lesson_detail' course.slug previous_lesson.id %}"
                             class="btn btn-outline-secondary">Anterior</a>
@@ -772,7 +814,8 @@
 
                         {% if next_lesson %}
                         <a href="{% url 'courses:lesson_detail' course.slug next_lesson.id %}"
-                            class="btn themed-btn-accent">Siguiente Lección <i class="fas fa-chevron-right"></i></a>
+                            class="btn themed-btn-accent">Siguiente
+                            Lección <i class="fas fa-chevron-right"></i></a>
                         {% else %}
                         <a href="{% url 'courses:detail' course.slug %}" class="btn themed-btn-accent">Finalizar
                             Curso</a>
@@ -780,11 +823,10 @@
                     </div>
                 </div>
             </div>
-
+            {% endif %} <!-- END_OF_LESSON_IS_LOCKED -->
         </div>
     </div>
 </div>
-{% endif %}
 
 <!-- Modal para Resultados de Cuestionario -->
 <div class="modal fade" id="quizResultModal" tabindex="-1" aria-hidden="true">
@@ -807,11 +849,11 @@
 {% block extra_js %}
 <script>
     (function () {
-        const navBg = "{{ course.color_nav_bg }}";
-        const txtColor = "{{ course.color_text }}";
-        const accentColor = "{{ course.color_accent }}";
-        const borderColor = "{{ course.color_border }}";
-        const hoverColor = "{{ course.color_hover }}";
+        const navBg = "{{course.color_nav_bg}}";
+        const txtColor = "{{course.color_text}}";
+        const accentColor = "{{course.color_accent}}";
+        const borderColor = "{{course.color_border}}";
+        const hoverColor = "{{course.color_hover}}";
         const root = document.documentElement;
 
         if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
@@ -855,59 +897,65 @@
             const placeholder = document.getElementById('modal-content-placeholder');
             const loader = document.getElementById('modal-loader');
 
-            document.querySelectorAll('.view-quiz-result').forEach(link => {
-                link.addEventListener('click', (e) => {
-                    e.preventDefault();
+            document.addEventListener('click', (e) => {
+                const link = e.target.closest('.view-quiz-result');
+                if (!link) return;
 
-                    // Review Restriction Logic
-                    const canReview = link.dataset.canReview === 'true';
-                    const isStaff = "{{ request.user.is_staff|yesno:'true,false' }}" === 'true' || "{{ request.user.is_superuser|yesno:'true,false' }}" === 'true';
+                e.preventDefault();
+                console.log("Quiz result link clicked:", link);
 
-                    if (!canReview && !isStaff) {
-                        Swal.fire({
-                            title: 'Revisión no disponible',
-                            text: link.dataset.reason || 'Has alcanzado el límite de revisiones.',
-                            icon: 'info',
-                            confirmButtonText: 'Entendido',
-                            customClass: {
-                                popup: 'swal2-rounded-32'
-                            }
-                        });
-                        return;
-                    }
+                const canReview = link.dataset.canReview === 'true';
+                const supervisorActive = document.body.classList.contains('supervisor-active') || localStorage.getItem('supervisorMode') === 'true';
 
-                    const url = link.dataset.url;
-
-                    // Show loader, hide placeholder
-                    if (loader) loader.classList.remove('d-none');
-                    if (placeholder) placeholder.innerHTML = '';
-                    if (modalInstance) modalInstance.show();
-
-                    fetch(url, {
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
+                if (!canReview && !supervisorActive) {
+                    console.log("Review blocked: attempt is locked and supervisor mode is OFF");
+                    Swal.fire({
+                        title: 'Revisión no disponible',
+                        text: link.dataset.reason || 'Has alcanzado el límite de revisiones.',
+                        icon: 'info',
+                        confirmButtonText: 'Entendido',
+                        customClass: {
+                            popup: 'swal2-rounded-32'
                         }
+                    });
+                    return;
+                }
+                console.log("Opening review. canReview:", canReview, "supervisorActive:", supervisorActive);
+
+                const baseUrl = link.dataset.url;
+                const url = supervisorActive ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}supervisor_active=true&d=${Date.now()}` : `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}d=${Date.now()}`;
+                console.log("Final AJAX URL:", url);
+
+                // Show loader, hide placeholder
+                if (loader) loader.classList.remove('d-none');
+                if (placeholder) placeholder.innerHTML = '';
+                if (modalInstance) modalInstance.show();
+
+                fetch(url, {
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => response.text())
+                    .then(html => {
+                        if (loader) loader.classList.add('d-none');
+                        if (placeholder) placeholder.innerHTML = html;
                     })
-                        .then(response => response.text())
-                        .then(html => {
-                            if (loader) loader.classList.add('d-none');
-                            if (placeholder) placeholder.innerHTML = html;
-                        })
-                        .catch(err => {
-                            console.error('Error loading quiz result:', err);
-                            if (placeholder) {
-                                placeholder.innerHTML = `
-                                <div class="p-5 text-center">
-                                    <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
-                                    <h5>Error al cargar el resultado</h5>
-                                    <p class="text-muted">No se pudo obtener la información del intento. Por favor intenta de nuevo.</p>
-                                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                </div>
-                            `;
-                            }
-                            if (loader) loader.classList.add('d-none');
-                        });
-                });
+                    .catch(err => {
+                        console.error('Error loading quiz result:', err);
+                        if (placeholder) {
+                            placeholder.innerHTML = `
+                        <div class="p-5 text-center">
+                            <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+                            <h5>Error al cargar el resultado</h5>
+                            <p class="text-muted">No se pudo obtener la información del intento. Por favor intenta de nuevo.</p>
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        </div>
+                    `;
+                        }
+                        if (loader) loader.classList.add('d-none');
+                    });
             });
         }
 
@@ -1019,12 +1067,12 @@
             };
         }
 
-        const vProv = "{{ video_provider|default:'other' }}";
-        const mPerc = Number("{{ course.min_video_percentage|default:80 }}");
-        const isStrict = ("{{ course.is_video_strict|yesno:'true,false' }}" === "true") && vProv === 'youtube';
-        const isComp = ("{{ current_lesson_completed|yesno:'true,false' }}" === "true");
-        const uId = "{{ request.user.id|default:'anon' }}";
-        const lId = "{{ current_lesson.id }}";
+        const vProv = "{{video_provider|default:'other'}}";
+        const mPerc = Number("{{course.min_video_percentage|default:80}}");
+        const isStrict = ("{{course.is_video_strict|yesno:'true,false'}}" === "true") && vProv === 'youtube';
+        const isComp = ("{{current_lesson_completed|yesno:'true,false'}}" === "true");
+        const uId = "{{request.user.id|default:'anon'}}";
+        const lId = "{{current_lesson.id}}";
         const sKey = `video_progress_${uId}_${lId}`;
 
         function showTutorToast() {
@@ -1037,7 +1085,7 @@
         }
 
         let posterUrl = '';
-        const ytId = "{{ current_lesson.get_youtube_id }}";
+        const ytId = "{{current_lesson.get_youtube_id}}";
         if (vProv === 'youtube' && ytId) { posterUrl = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`; }
 
         const curtain = document.getElementById('video-curtain');
@@ -1129,7 +1177,58 @@
             }
         });
     });
+
+    // Supervisor Mode Logic - Moved inside DOMContentLoaded
+    const supervisorBtn = document.getElementById('supervisorToggle');
+    const supervisorSwitch = document.getElementById('supervisorModeSwitch');
+
+    if (supervisorBtn && supervisorSwitch) {
+        console.log("Supervisor Mode UI detected, initializing...");
+        // Load state
+        const isActive = localStorage.getItem('supervisorMode') === 'true';
+        if (isActive) {
+            document.body.classList.add('supervisor-active');
+            supervisorBtn.classList.add('active');
+            supervisorSwitch.checked = true;
+        }
+
+        const toggleSupervisor = (state) => {
+            const active = state !== undefined ? state : !document.body.classList.contains('supervisor-active');
+            console.log("Toggling supervisor mode to:", active);
+            if (active) {
+                document.body.classList.add('supervisor-active');
+                supervisorBtn.classList.add('active');
+                supervisorSwitch.checked = true;
+                localStorage.setItem('supervisorMode', 'true');
+            } else {
+                document.body.classList.remove('supervisor-active');
+                supervisorBtn.classList.remove('active');
+                supervisorSwitch.checked = false;
+                localStorage.setItem('supervisorMode', 'false');
+            }
+        };
+
+        supervisorBtn.addEventListener('click', (e) => {
+            if (e.target !== supervisorSwitch) {
+                toggleSupervisor();
+            }
+        });
+
+        supervisorSwitch.addEventListener('change', (e) => {
+            toggleSupervisor(e.target.checked);
+        });
+    }
 </script>
+
+{% if request.user.is_staff or request.user.is_superuser %}
+<div id="supervisorToggle" class="supervisor-mode-float" title="Alternar Modo Supervisor">
+    <div class="supervisor-indicator"></div>
+    <span class="fw-bold" style="font-size: 0.85rem; letter-spacing: 0.5px;">MODO SUPERVISOR</span>
+    <div class="form-check form-switch ms-1 mb-0">
+        <input class="form-check-input" type="checkbox" id="supervisorModeSwitch" style="cursor: pointer;">
+    </div>
+</div>
+{% endif %}
 
 {% include 'courses/lesson_completion.html' %}
 {% endblock %}

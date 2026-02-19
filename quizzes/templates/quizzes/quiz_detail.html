@@ -11,16 +11,68 @@
         transform: translateY(-2px);
     }
 
-    .card.review-locked {
-        opacity: 0.6;
-        filter: grayscale(1);
-        cursor: not-allowed !important;
+    /* Supervisor Mode CSS */
+    .supervisor-mode-float {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1150;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        padding: 0.75rem 1.25rem;
+        border-radius: 50px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        color: #1e293b;
     }
 
-    .card.review-locked h5,
-    .card.review-locked span,
-    .card.review-locked i {
-        color: #94a3b8 !important;
+    .supervisor-mode-float:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .supervisor-mode-float.active {
+        background: #1e293b;
+        color: #ffffff;
+        border-color: #334155;
+    }
+
+    .supervisor-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #94a3b8;
+        transition: background 0.3s;
+    }
+
+    .active .supervisor-indicator {
+        background: #10b981;
+        box-shadow: 0 0 10px #10b981;
+    }
+
+    .supervisor-badge {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.55rem;
+        background: #1e293b;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 10px;
+        white-space: nowrap;
+        font-weight: 700;
+        z-index: 10;
+        letter-spacing: 0.5px;
+    }
+
+    body:not(.supervisor-active) .hide-in-student-mode {
+        display: none !important;
     }
 </style>
 {% endblock %}
@@ -93,8 +145,11 @@
                                                 class="fas {% if attempt.passed %}fa-check-circle text-success{% else %}fa-times-circle text-danger{% endif %} me-1"></i>
                                             {% if attempt.passed %}Aprobado{% else %}Reprobado{% endif %}
                                         </span>
-                                        <div class="fw-bold {% if attempt.passed %}text-success{% else %}text-danger{% endif %} d-flex align-items-center gap-1"
-                                            style="font-size: 1rem; min-width: 45px; text-align: right;">
+                                        <div class="fw-bold {% if attempt.passed %}text-success{% else %}text-danger{% endif %} d-flex align-items-center gap-1 {% if not quiz.show_percentage %}hide-in-student-mode{% endif %}"
+                                            style="font-size: 1rem; min-width: 45px; text-align: right; position: relative;">
+                                            {% if request.user.is_staff and not quiz.show_percentage %}
+                                            <span class="supervisor-badge">OCULTO</span>
+                                            {% endif %}
                                             {{ attempt.score }}%
                                             {% if not can_rev and request.user == attempt.user %}
                                             <i class="fas fa-lock text-muted opacity-50" style="font-size: 0.8rem;"
@@ -166,5 +221,52 @@
                 reviewContainer.innerHTML = '<div class="modal-body p-5 text-center"><i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i><p>Error de conexión.</p></div>';
             });
     };
+
+    // Supervisor Mode Logic
+    (function () {
+        const isStaff = "{{ request.user.is_staff|yesno:'true,false' }}" === 'true' || "{{ request.user.is_superuser|yesno:'true,false' }}" === 'true';
+        if (!isStaff) return;
+
+        const toggleHtml = `
+            <div id="supervisorToggle" class="supervisor-mode-float" title="Alternar Modo Supervisor">
+                <div class="supervisor-indicator"></div>
+                <span class="fw-bold" style="font-size: 0.85rem; letter-spacing: 0.5px;">MODO SUPERVISOR</span>
+                <div class="form-check form-switch ms-1 mb-0">
+                    <input class="form-check-input" type="checkbox" id="supervisorModeSwitch" style="cursor: pointer;">
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', toggleHtml);
+
+        const supervisorBtn = document.getElementById('supervisorToggle');
+        const supervisorSwitch = document.getElementById('supervisorModeSwitch');
+
+        if (supervisorBtn && supervisorSwitch) {
+            const isActive = localStorage.getItem('supervisorMode') === 'true';
+            if (isActive) {
+                document.body.classList.add('supervisor-active');
+                supervisorBtn.classList.add('active');
+                supervisorSwitch.checked = true;
+            }
+
+            const toggleSupervisor = (state) => {
+                const active = state !== undefined ? state : !document.body.classList.contains('supervisor-active');
+                if (active) {
+                    document.body.classList.add('supervisor-active');
+                    supervisorBtn.classList.add('active');
+                    supervisorSwitch.checked = true;
+                    localStorage.setItem('supervisorMode', 'true');
+                } else {
+                    document.body.classList.remove('supervisor-active');
+                    supervisorBtn.classList.remove('active');
+                    supervisorSwitch.checked = false;
+                    localStorage.setItem('supervisorMode', 'false');
+                }
+            };
+
+            supervisorBtn.addEventListener('click', (e) => { if (e.target !== supervisorSwitch) toggleSupervisor(); });
+            supervisorSwitch.addEventListener('change', (e) => toggleSupervisor(e.target.checked));
+        }
+    })();
 </script>
 {% endblock %}
