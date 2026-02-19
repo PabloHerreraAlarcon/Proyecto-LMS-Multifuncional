@@ -206,7 +206,8 @@
         border-radius: 50px;
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
         border: 1px solid rgba(0, 0, 0, 0.05);
-        display: flex;
+        display: none !important;
+        /* OCULTO - NO FUNCIONA CORRECTAMENTE */
         align-items: center;
         gap: 0.75rem;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -434,6 +435,37 @@
         color: #1e293b !important;
     }
 
+    /* Premium Exit Button */
+    .btn-exit-premium {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid var(--course-border, #e2e8f0);
+        background: transparent;
+        color: var(--course-text, #1e293b) !important;
+        text-decoration: none !important;
+    }
+
+    .btn-exit-premium:hover {
+        background-color: #ef4444 !important;
+        color: #ffffff !important;
+        border-color: #ef4444 !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-exit-premium i {
+        transition: transform 0.4s ease;
+    }
+
+    .btn-exit-premium:hover i {
+        transform: rotate(90deg);
+    }
+
     /* Immersive Mode Support */
     #main-layout-row.sidebar-collapsed .sidebar-container {
         margin-left: -400px !important;
@@ -472,8 +504,7 @@
                     <span class="badge themed-accent-bg" id="course-progress-badge">
                         {{ user_progress|default:0 }}% Completado
                     </span>
-                    <a href="{% url 'courses:detail' course.slug %}" class="btn btn-sm"
-                        style="color: var(--course-text) !important; border-color: var(--course-text) !important;"
+                    <a href="{% url 'courses:detail' course.slug %}" class="btn-exit-premium"
                         title="Salir de la lección">
                         <i class="fas fa-times"></i> <span class="d-none d-sm-inline">Salir</span>
                     </a>
@@ -565,8 +596,7 @@
                             style="animation-delay: {{ forloop.counter0|add:forloop.counter0 }}50ms;">
                             <div class="d-flex justify-content-between align-items-start gap-4">
                                 <span style="font-size: 0.95rem;">
-                                    <span style="color:#64748b; opacity:0.5; margin-right:4px;">#{{ forloop.counter
-                                        }}</span>
+                                    <span style="color:#64748b; opacity:0.5; margin-right:4px;">#{{ forloop.counter }}</span>
                                     {{ result.question.text }}
                                 </span>
                                 {% if result.is_correct %}
@@ -593,16 +623,14 @@
                             </div>
 
                             {% if not result.is_correct %}
-                            {% if result.question.question_type != 'short_answer' and result.question.question_type !=
-                            'open_ended' %}
+                            {% if result.question.question_type != 'short_answer' and result.question.question_type != 'open_ended' %}
                             <div class="ans-box ans-correct">
                                 <span
                                     style="font-size: 0.6rem; text-transform: uppercase; color: #065f46; display: block; margin-bottom: 2px;">
                                     RESPUESTA CORRECTA
                                 </span>
                                 <div>
-                                    {% if result.question.question_type == 'short_answer' or
-                                    result.question.question_type == 'open_ended' %}
+                                    {% if result.question.question_type == 'short_answer' or result.question.question_type == 'open_ended' %}
                                     {{ result.correct_text }}
                                     {% else %}
                                     {% for ca in result.correct_answers %}
@@ -668,8 +696,8 @@
         });
     })();
 
-    // Supervisor Mode Logic
-    (function () {
+    // Supervisor Mode Logic - OCULTO
+    /* (function () {
         const isStaff = "{{ request.user.is_staff|yesno:'true,false' }}" === 'true' || "{{ request.user.is_superuser|yesno:'true,false' }}" === 'true';
         if (!isStaff) return;
 
@@ -722,6 +750,6 @@
                 toggleSupervisor(e.target.checked);
             });
         }
-    })();
+    })(); */
 </script>
 {% endblock %}

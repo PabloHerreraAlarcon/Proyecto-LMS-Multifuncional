@@ -231,6 +231,37 @@
         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
         transform: translateY(-2px);
     }
+
+    /* Premium Exit Button */
+    .btn-exit-premium {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid var(--course-border, #e2e8f0);
+        background: transparent;
+        color: var(--course-text, #1e293b) !important;
+        text-decoration: none !important;
+    }
+
+    .btn-exit-premium:hover {
+        background-color: #ef4444 !important;
+        color: #ffffff !important;
+        border-color: #ef4444 !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-exit-premium i {
+        transition: transform 0.4s ease;
+    }
+
+    .btn-exit-premium:hover i {
+        transform: rotate(90deg);
+    }
 </style>
 {% endblock %}
 
@@ -300,8 +331,7 @@
                     <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Completado</span>
                     {% endif %}
                     <!-- Exit Button -->
-                    <a href="{% url 'courses:detail' course.slug %}" class="btn btn-sm"
-                        style="color: var(--course-text) !important; border-color: var(--course-text) !important;"
+                    <a href="{% url 'courses:detail' course.slug %}" class="btn-exit-premium"
                         title="Salir de la lección">
                         <i class="fas fa-times"></i> <span class="d-none d-sm-inline">Salir</span>
                     </a>
@@ -453,9 +483,7 @@
                                                 style="letter-spacing: 1px;">Preguntas</small>
                                             {% with quiz=current_lesson.quiz %}
                                             <span class="fw-bold fs-5">
-                                                {% if quiz.max_questions > 0 and quiz.max_questions <
-                                                    quiz.questions.count %}{{ quiz.max_questions }}{% else %}{{
-                                                    quiz.questions.count }}{% endif %} </span>
+                                                {% if quiz.max_questions > 0 and quiz.max_questions < quiz.questions.count %}{{ quiz.max_questions }}{% else %}{{ quiz.questions.count }}{% endif %} </span>
                                                     {% endwith %}
                                         </div>
                                         <div>
@@ -536,6 +564,7 @@
                             </div>
                             {% endif %}
                             <!-- End of quiz type block -->
+                            {% endif %}
                         </div>
 
                         <!-- Transcript Tab -->

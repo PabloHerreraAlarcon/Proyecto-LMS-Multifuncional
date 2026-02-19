@@ -421,7 +421,8 @@
         border-radius: 50px;
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
         border: 1px solid rgba(0, 0, 0, 0.05);
-        display: flex;
+        display: none !important;
+        /* OCULTO - NO FUNCIONA CORRECTAMENTE */
         align-items: center;
         gap: 0.75rem;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -491,6 +492,37 @@
         cursor: pointer !important;
         pointer-events: auto !important;
     }
+
+    /* Premium Exit Button */
+    .btn-exit-premium {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid var(--course-border, #e2e8f0);
+        background: transparent;
+        color: var(--course-text, #1e293b) !important;
+        text-decoration: none !important;
+    }
+
+    .btn-exit-premium:hover {
+        background-color: #ef4444 !important;
+        color: #ffffff !important;
+        border-color: #ef4444 !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-exit-premium i {
+        transition: transform 0.4s ease;
+    }
+
+    .btn-exit-premium:hover i {
+        transform: rotate(90deg);
+    }
 </style>
 {% endblock %}
 
@@ -556,8 +588,7 @@
                     {% endif %}
 
                     <!-- Exit Button -->
-                    <a href="{% url 'courses:detail' course.slug %}" class="btn btn-sm"
-                        style="color: var(--course-text) !important; border-color: var(--course-text) !important;"
+                    <a href="{% url 'courses:detail' course.slug %}" class="btn-exit-premium"
                         title="Salir de la lección">
                         <i class="fas fa-times"></i> <span class="d-none d-sm-inline">Salir</span>
                     </a>
@@ -690,7 +721,8 @@
                                             <div class="stat-label">Mínimo</div>
                                         </div>
                                     </div>
-                                    <p class="text-muted mb-4" style="font-size: 0.95rem;">Obtenido el {{attempt.timestamp|date:"d M, Y H:i"}}</p>
+                                    <p class="text-muted mb-4" style="font-size: 0.95rem;">Obtenido el
+                                        {{attempt.timestamp|date:"d M, Y H:i"}}</p>
                                     <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-3">
                                         <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
                                             class="btn btn-primary px-4 py-2 themed-btn-accent"
@@ -1220,6 +1252,7 @@
     }
 </script>
 
+{% comment %}
 {% if request.user.is_staff or request.user.is_superuser %}
 <div id="supervisorToggle" class="supervisor-mode-float" title="Alternar Modo Supervisor">
     <div class="supervisor-indicator"></div>
@@ -1229,6 +1262,7 @@
     </div>
 </div>
 {% endif %}
+{% endcomment %}
 
 {% include 'courses/lesson_completion.html' %}
 {% endblock %}
