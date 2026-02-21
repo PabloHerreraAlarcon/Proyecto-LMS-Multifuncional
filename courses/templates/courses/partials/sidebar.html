@@ -118,8 +118,20 @@
                 aria-valuenow="{{ user_progress|default:0 }}" aria-valuemin="0" aria-valuemax="100"
                 id="sidebar-progress-bar"></div>
         </div>
-        <div class="px-3 pb-3">
+        <div class="px-3 pb-3 d-flex justify-content-between align-items-center">
             <small class="text-muted" id="sidebar-progress-text">Tu progreso: {{ user_progress|default:0 }}%</small>
+
+            {% if request.user.is_staff or request.user.is_superuser %}
+            <div id="supervisorToggle" class="supervisor-mode-sidebar" title="Alternar Modo Supervisor"
+                style="padding: 0.2rem 0.5rem; gap: 0.35rem;">
+                <div class="supervisor-indicator" style="width: 8px; height: 8px;"></div>
+                <span class="fw-bold" style="font-size: 0.65rem; letter-spacing: 0.5px;">MODO SUPERVISOR</span>
+                <div class="form-check form-switch ms-1 mb-0" style="min-height: auto;">
+                    <input class="form-check-input" type="checkbox" id="supervisorModeSwitch"
+                        style="cursor: pointer; margin-top: 0; transform: scale(0.75);">
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
     <div id="sidebar-collapsible-content">
@@ -141,8 +153,9 @@
                     <div class="list-group list-group-flush">
                         {% for lesson in module.lessons.all %}
                         <a href="{% if not lesson.is_locked %}{% url 'courses:lesson_detail' course.slug lesson.id %}{% else %}#{% endif %}"
-                            class="list-group-item list-group-item-action {% if current_lesson.id == lesson.id %}active{% endif %} d-flex align-items-start py-2 lesson-item {% if lesson.is_locked %}text-muted{% endif %}"
-                            data-lesson-id="{{ lesson.id }}">
+                            class="list-group-item list-group-item-action {% if current_lesson.id == lesson.id %}active{% endif %} d-flex align-items-start py-2 lesson-item {% if lesson.is_locked %}text-muted locked-lesson-link{% endif %}"
+                            data-lesson-id="{{ lesson.id }}"
+                            data-url="{% url 'courses:lesson_detail' course.slug lesson.id %}">
 
                             <div class="me-2 icon-container">
                                 {% if lesson.type == 'video' %}

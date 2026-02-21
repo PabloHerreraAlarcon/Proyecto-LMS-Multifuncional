@@ -92,6 +92,12 @@ class LessonDetailView(View):
                      lock_message = "Contenido restringido por fecha."
                      if lesson.release_date and timezone.now() < lesson.release_date:
                           lock_date = lesson.release_date
+                          
+            # Supervisor Mode Bypass
+            if is_locked and getattr(request.user, 'is_staff', False) and request.GET.get('supervisor_active') == 'true':
+                is_locked = False
+                lock_message = ""
+                annotated_lesson.is_locked = False
         
         # Find previous/next based on flattened list
         current_index = -1
