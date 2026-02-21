@@ -1,0 +1,213 @@
+<ExtendsNode: extends 'base.html'>
+  <TextNode: '\n\n'>
+  <Block Node: extra_css. Contents: [<TextNode: '\n<!-- Plyr / Presto Playe'>]>
+    <TextNode: '\n<!-- Plyr / Presto Playe'>
+  <TextNode: '\n\n'>
+  <Block Node: content. Contents: [<TextNode: '\n<!-- VERIFICACION: LANTA'>, <Incl
+    <TextNode: '\n<!-- VERIFICACION: LANTA'>
+    <IncludeNode: template=<FilterExpression "'courses/partials/sidebar.html'">>
+    <TextNode: '\n\n        <!-- Main Conte'>
+    <Variable Node: current_lesson.title>
+    <TextNode: '\n                    </h6'>
+    <Variable Node: user_progress|default:0>
+    <TextNode: '% Completado\n            '>
+    <IfNode>
+      <TextNode: '\n                    '>
+      <IfNode>
+        <TextNode: '\n                    <spa'>
+        <TextNode: '\n                    '>
+        <IfNode>
+          <TextNode: '\n                    <spa'>
+          <Variable Node: course.min_video_percentage>
+          <TextNode: '% para completar la lecci'>
+          <Variable Node: current_lesson.id>
+          <TextNode: '" data-completed="false"\n'>
+          <IfNode>
+            <URLNode view_name=''courses:lesson_detail'' args=[<FilterExpression 'course.slu
+          <TextNode: '"\n                       '>
+          <TextNode: '\n                    <but'>
+          <Variable Node: current_lesson.id>
+          <TextNode: '" data-completed="false"\n'>
+          <IfNode>
+            <URLNode view_name=''courses:lesson_detail'' args=[<FilterExpression 'course.slu
+          <TextNode: '">\n                      '>
+        <TextNode: '\n                    '>
+      <TextNode: '\n                    '>
+      <TextNode: '\n                    <spa'>
+    <TextNode: '\n\n                    <!-'>
+    <URLNode view_name=''courses:detail'' args=[<FilterExpression 'course.slug'>] kw
+    <TextNode: '" class="btn-exit-premium'>
+    <IfNode>
+      <TextNode: '\n            <div class="'>
+      <Variable Node: lock_message>
+      <TextNode: '</p>\n                '>
+      <IfNode>
+        <TextNode: '\n                <div cla'>
+        <Variable Node: lock_date|date:"l d F Y, H:i">
+        <TextNode: '</strong>\n               '>
+      <TextNode: '\n            </div>\n     '>
+      <TextNode: '\n\n            <!-- 1. VID'>
+      <IfNode>
+        <TextNode: '\n            <div class="'>
+        <IfNode>
+          <TextNode: '\n                <div cla'>
+          <IfNode>
+            <TextNode: '\n                    <div'>
+            <Variable Node: current_lesson.get_youtube_id>
+            <TextNode: '">\n                      '>
+            <TextNode: '\n                    <div'>
+            <Variable Node: current_lesson.video_url>
+            <TextNode: '">\n                    </'>
+          <TextNode: '\n                </div>\n '>
+          <TextNode: '\n                <div cla'>
+          <Variable Node: current_lesson.get_embed_url>
+          <TextNode: '" title="Content" allowfu'>
+        <TextNode: '\n            </div>\n     '>
+      <TextNode: '\n\n            <!-- 2. CON'>
+      <IfNode>
+        <TextNode: '\n                    <ul '>
+        <IfNode>
+          <TextNode: '\n                        '>
+        <TextNode: '\n                    </ul'>
+      <TextNode: '\n\n                    <di'>
+      <IfNode>
+        <TextNode: '\n                        '>
+        <Variable Node: current_lesson.content|safe>
+        <TextNode: '</div>\n                  '>
+      <TextNode: '\n\n                       '>
+      <IfNode>
+        <TextNode: '\n                        '>
+        <IfNode>
+          <TextNode: '\n                        '>
+          <IfNode>
+            <TextNode: 'hide-in-student-mode'>
+          <TextNode: '"\n                       '>
+        <TextNode: '\n                        '>
+        <IfNode>
+          <TextNode: 'passed'>
+          <TextNode: 'failed'>
+        <TextNode: '">\n                      '>
+        <Variable Node: attempt.score>
+        <TextNode: '%</span>\n                '>
+        <IfNode>
+          <TextNode: 'status-passed'>
+          <TextNode: 'status-failed'>
+        <TextNode: ' '>
+        <IfNode>
+          <TextNode: 'hide-in-student-mode'>
+        <TextNode: '"\n                       '>
+        <IfNode>
+          <TextNode: '\n                        '>
+        <TextNode: '\n                        '>
+        <IfNode>
+          <TextNode: '<i class="fas fa-check-ci'>
+        <TextNode: '\n                        '>
+        <Variable Node: correct_count|default:0>
+        <TextNode: '</div>\n                  '>
+        <Variable Node: total_questions|default:0>
+        <TextNode: '</div>\n                  '>
+        <IfNode>
+          <TextNode: 'hide-in-student-mode'>
+        <TextNode: '"\n                       '>
+        <IfNode>
+          <TextNode: '\n                        '>
+        <TextNode: '\n                        '>
+        <Variable Node: quiz_pass_mark>
+        <TextNode: '%</div>\n                 '>
+        <Variable Node: attempt.timestamp|date:"d M, Y H:i">
+        <TextNode: '</p>\n                    '>
+        <URLNode view_name=''quizzes:quiz_take'' args=[<FilterExpression 'current_lesson
+        <TextNode: '"\n                       '>
+        <WithNode>
+          <TextNode: '\n                        '>
+          <IfNode>
+            <URLNode view_name=''quizzes:quiz_result'' args=[<FilterExpression 'current_less
+          <TextNode: '"\n                       '>
+          <Variable Node: r|yesno:'true,false'>
+          <TextNode: '"\n                       '>
+          <IfNode>
+            <TextNode: 'La revisión detallada est'>
+            <TextNode: 'Has alcanzado el límite d'>
+            <Variable Node: current_lesson.quiz.review_limit>
+            <TextNode: ') para este intento.'>
+          <TextNode: '"\n                       '>
+          <IfNode>
+            <TextNode: 'review-locked'>
+          <TextNode: '"\n                       '>
+        <TextNode: '\n                        '>
+        <TextNode: '\n                        '>
+        <Variable Node: current_lesson.quiz.title>
+        <TextNode: '\n                        '>
+        <IfNode>
+          <TextNode: '\n                        '>
+          <Variable Node: current_lesson.quiz.description|safe>
+          <TextNode: '\n                        '>
+        <TextNode: '\n\n                       '>
+        <Variable Node: display_questions_count>
+        <TextNode: '</span>\n                 '>
+        <Variable Node: quiz_pass_mark>
+        <TextNode: '%</span>\n                '>
+        <URLNode view_name=''quizzes:quiz_take'' args=[<FilterExpression 'current_lesson
+        <TextNode: '?start=true"\n            '>
+      <TextNode: '\n\n                       '>
+      <IfNode>
+        <TextNode: '\n                        '>
+        <Variable Node: previous_attempts|length>
+        <TextNode: ' intentos\n               '>
+        <IncludeNode: template=<FilterExpression "'courses/partials/lesson_attempts_list
+        <TextNode: '\n                        '>
+      <TextNode: '\n                        '>
+      <IfNode>
+        <TextNode: '\n                        '>
+        <Variable Node: current_lesson.transcript>
+        <TextNode: '</div>\n                  '>
+      <TextNode: '\n                    </di'>
+      <IfNode>
+        <TextNode: '\n                        '>
+        <URLNode view_name=''courses:lesson_detail'' args=[<FilterExpression 'course.slu
+        <TextNode: '"\n                       '>
+        <TextNode: '\n                        '>
+      <TextNode: '\n\n                       '>
+      <IfNode>
+        <TextNode: '\n                        '>
+        <URLNode view_name=''courses:lesson_detail'' args=[<FilterExpression 'course.slu
+        <TextNode: '"\n                       '>
+        <TextNode: '\n                        '>
+        <URLNode view_name=''courses:detail'' args=[<FilterExpression 'course.slug'>] kw
+        <TextNode: '" class="btn themed-btn-a'>
+      <TextNode: '\n                    </di'>
+    <TextNode: ' <!-- Fin del if is_locke'>
+    <IncludeNode: template=<FilterExpression "'courses/partials/chat_professor.html'
+    <TextNode: '\n'>
+  <TextNode: '\n\n'>
+  <Block Node: extra_js. Contents: [<TextNode: '\n<script>\n    (function ('>, <Va
+    <TextNode: '\n<script>\n    (function ('>
+    <Variable Node: course.color_nav_bg>
+    <TextNode: '";\n        const txtColor'>
+    <Variable Node: course.color_text>
+    <TextNode: '";\n        const accentCo'>
+    <Variable Node: course.color_accent>
+    <TextNode: '";\n        const borderCo'>
+    <Variable Node: course.color_border>
+    <TextNode: '";\n        const hoverCol'>
+    <Variable Node: course.color_hover>
+    <TextNode: '";\n        const root = d'>
+    <Variable Node: video_provider|default:'other'>
+    <TextNode: '";\n        const mPerc = '>
+    <Variable Node: course.min_video_percentage|default:80>
+    <TextNode: '");\n        const isStric'>
+    <Variable Node: course.is_video_strict|yesno:'true,false'>
+    <TextNode: '" === "true") && vProv =='>
+    <Variable Node: current_lesson_completed|yesno:'true,false'>
+    <TextNode: '" === "true");\n        co'>
+    <Variable Node: request.user.id|default:'anon'>
+    <TextNode: '";\n        const lId = "'>
+    <Variable Node: current_lesson.id>
+    <TextNode: '";\n        const sKey = `'>
+    <Variable Node: current_lesson.get_youtube_id>
+    <TextNode: '";\n        if (vProv === '>
+    <IfNode>
+      <TextNode: '\n<div id="supervisorToggl'>
+    <TextNode: '\n\n'>
+    <IncludeNode: template=<FilterExpression "'courses/lesson_completion.html'">>
+    <TextNode: '\n'>

@@ -6,46 +6,36 @@
 <style>
     /* Custom layout for Tutor LMS style */
     :root {
-        /* Neutral Defaults (Clean White Style) */
-        --course-nav-bg: #ffffff;
-        --course-text: #1f2937;
-        --course-accent: #3b82f6;
-        --course-border: #e2e8f0;
-        --course-hover: #f8fafc;
-        --plyr-color-main: var(--course-accent, #3b82f6);
-    }
-
-    /* Reset base.html container margins for Immersive View */
-    body>.container-fluid.mt-4 {
-        margin-top: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+        --course-nav-bg: {{ course.color_nav_bg|default:"#1f2937" }};
+        --course-text: {{ course.color_text|default:"#ffffff" }};
+        --course-accent: {{ course.color_accent|default:"#ef4444" }};
     }
 
     .lesson-content-wrapper {
         max-width: 900px;
         margin: 0 auto;
         color: #212529 !important;
+        /* Keep content text dark by default */
     }
 
-    /* Override Sidebar & Navbar colors with robust fallbacks */
+    /* Override Sidebar & Navbar colors */
     .themed-nav-bg {
-        background-color: var(--course-nav-bg, #1f2937) !important;
-        color: var(--course-text, #ffffff) !important;
+        background-color: var(--course-nav-bg) !important;
+        color: var(--course-text) !important;
     }
 
     .themed-accent-bg {
-        background-color: var(--course-accent, #ef4444) !important;
+        background-color: var(--course-accent) !important;
         color: white !important;
     }
 
     .themed-accent-text {
-        color: var(--course-accent, #ef4444) !important;
+        color: var(--course-accent) !important;
     }
 
     .themed-btn-accent {
-        background-color: var(--course-accent, #ef4444) !important;
-        border-color: var(--course-accent, #ef4444) !important;
+        background-color: var(--course-accent) !important;
+        border-color: var(--course-accent) !important;
         color: white !important;
     }
 
@@ -53,28 +43,8 @@
         opacity: 0.9;
     }
 
-    /* Additional Plyr Theme Overrides */
-    .plyr--full-ui input[type=range] {
-        color: var(--course-accent) !important;
-    }
-
-    .plyr__control--overlaid {
-        background: var(--course-accent) !important;
-        opacity: 0.9;
-    }
-
-    .plyr__control--pressed,
-    .plyr__control:hover {
-        background: var(--course-accent) !important;
-        color: white !important;
-    }
-
-    .plyr__menu__container [role=menuitemradio][aria-checked=true]::before {
-        background: var(--course-accent) !important;
-    }
-
     .video-section {
-        background-color: #fff !important;
+        background-color: #000 !important;
         width: 100%;
         display: flex;
         justify-content: center;
@@ -87,7 +57,6 @@
         width: 100%;
         max-width: 100%;
         aspect-ratio: 16 / 9;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .output_wrapper #player {
@@ -118,7 +87,7 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background-color: #fff;
+        background-color: #000;
         background-size: cover;
         background-position: center;
         z-index: 10;
@@ -137,8 +106,7 @@
     .presto-curtain .play-btn {
         width: 80px;
         height: 80px;
-        background: var(--course-accent);
-        opacity: 0.9;
+        background: rgba(255, 0, 0, 0.9);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -159,7 +127,7 @@
         top: 20px;
         right: 20px;
         background: rgba(0, 0, 0, 0.85);
-        border-left: 4px solid var(--course-accent);
+        border-left: 4px solid #ff0000;
         color: #fff;
         padding: 12px 20px;
         border-radius: 4px;
@@ -191,83 +159,12 @@
     body>div.container-fluid.mt-4 {
         margin-top: 0 !important;
     }
-
-    /* Immersive Mode / Sidebar Toggle */
-    #main-layout-row.sidebar-collapsed .sidebar-container {
-        margin-left: -400px !important;
-    }
-
-    #main-layout-row.sidebar-collapsed .output_wrapper {
-        max-width: 1280px !important;
-        margin: 0 auto;
-    }
-
-    /* Layout Logic Restored */
-
-    #open-sidebar-btn.d-none {
-        display: none !important;
-    }
-
-    #open-sidebar-btn {
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        border-radius: 4px;
-        transition: background-color 0.2s;
-    }
-
-    #open-sidebar-btn:hover {
-        background-color: rgba(255, 255, 255, 0.1);
-    }
-
-    /* Global Premium Utilities */
-    .transition-all {
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .hover-shadow-md:hover {
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
-        transform: translateY(-2px);
-    }
-
-    /* Premium Exit Button */
-    .btn-exit-premium {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 14px;
-        border-radius: 10px;
-        font-weight: 600;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        border: 1px solid var(--course-border, #e2e8f0);
-        background: transparent;
-        color: var(--course-text, #1e293b) !important;
-        text-decoration: none !important;
-    }
-
-    .btn-exit-premium:hover {
-        background-color: #ef4444 !important;
-        color: #ffffff !important;
-        border-color: #ef4444 !important;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
-    }
-
-    .btn-exit-premium i {
-        transition: transform 0.4s ease;
-    }
-
-    .btn-exit-premium:hover i {
-        transform: rotate(90deg);
-    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid p-0">
-    <div class="row g-0" id="main-layout-row">
+    <div class="row g-0">
         <!-- Sidebar Navigation (Modules & Lessons) -->
         {% include 'courses/partials/sidebar.html' %}
 
@@ -275,15 +172,9 @@
         <div class="col p-0 bg-white" style="min-height: 100vh;">
             <!-- Top Bar (Navigation Back + Complete Button) -->
             <div class="d-flex justify-content-between align-items-center p-3 sticky-top themed-nav-bg"
-                style="z-index: 1000; top: 0; color: var(--course-text) !important; border-bottom: 1px solid var(--course-border) !important;">
+                style="z-index: 1000; top: 0;">
                 <div class="d-flex align-items-center">
-                    <button id="open-sidebar-btn" class="btn btn-sm p-0 border-0 me-2 d-none"
-                        style="color: inherit; opacity: 0.8;" title="Mostrar Menú">
-                        <i class="fas fa-bars fa-lg"></i>
-                    </button>
-                    <h6 v-pre class="m-0 ms-2 fw-bold"
-                        style="font-size: 0.95rem; color: var(--course-text) !important;">{{ current_lesson.title }}
-                    </h6>
+                    <h6 class="m-0 ms-3 text-white fw-bold" style="font-size: 0.95rem;">{{ current_lesson.title }}</h6>
                 </div>
                 <div class="d-flex align-items-center gap-3">
                     <!-- Progress Percentage -->
@@ -305,8 +196,7 @@
                     <span class="d-inline-block" tabindex="0" id="complete-btn-wrapper" data-bs-toggle="tooltip"
                         data-bs-placement="bottom"
                         title="Mira al menos el {{ course.min_video_percentage }}% para completar la lección.">
-                        <button id="complete-btn" class="btn btn-sm complete-button"
-                            style="border-color: var(--course-text); color: var(--course-text);"
+                        <button id="complete-btn" class="btn btn-sm btn-outline-light complete-button"
                             data-lesson-id="{{ current_lesson.id }}" data-completed="false"
                             data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}"
                             disabled style="pointer-events: none;">
@@ -315,14 +205,16 @@
                         </button>
                     </span>
                     {% else %}
-                    <!-- Standard Button -->
-                    <button id="complete-btn" class="btn btn-sm complete-button"
-                        style="border-color: var(--course-text); color: var(--course-text);"
-                        data-lesson-id="{{ current_lesson.id }}" data-completed="false"
-                        data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}">
-                        <i class="fas fa-check-circle me-1"></i>
-                        <span id="complete-btn-text">Marcar como Completado</span>
-                    </button>
+                    <!-- Normal Version -->
+                    <span class="d-inline-block" tabindex="0" id="complete-btn-wrapper">
+                        <button id="complete-btn" class="btn btn-sm btn-outline-light complete-button"
+                            data-lesson-id="{{ current_lesson.id }}" data-completed="false"
+                            data-next-lesson-url="{% if next_lesson %}{% url 'courses:lesson_detail' course.slug next_lesson.id %}{% endif %}"
+                            >
+                            <i class="fas fa-check-circle me-1"></i>
+                            <span id="complete-btn-text">Marcar como Completado</span>
+                        </button>
+                    </span>
                     {% endif %}
 
                     {% endif %}
@@ -331,7 +223,7 @@
                     <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Completado</span>
                     {% endif %}
                     <!-- Exit Button -->
-                    <a href="{% url 'courses:detail' course.slug %}" class="btn-exit-premium"
+                    <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-light btn-sm"
                         title="Salir de la lección">
                         <i class="fas fa-times"></i> <span class="d-none d-sm-inline">Salir</span>
                     </a>
@@ -392,602 +284,421 @@
             {% endif %}
 
             <!-- 2. CONTENT SECTION (White Background, Centered Content) -->
-            <div class="content-section py-4">
+            <div class="content-section py-5">
                 <div class="lesson-content-wrapper px-4">
-                    <!-- Tabs Header -->
-                    <ul class="nav nav-tabs mb-4 border-0" id="lessonTabs" role="tablist" style="gap: 20px;">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active fw-bold px-0 border-0" id="general-tab" data-bs-toggle="tab"
-                                data-bs-target="#general" type="button" role="tab"
-                                style="background: transparent; color: inherit; border-bottom: 2px solid var(--course-accent) !important;">
-                                <i class="fas fa-info-circle me-1"></i> General
-                            </button>
-                        </li>
-                        {% if current_lesson.transcript %}
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-bold px-0 border-0" id="transcript-tab" data-bs-toggle="tab"
-                                data-bs-target="#transcript" type="button" role="tab"
-                                style="background: transparent; color: #64748b;">
-                                <i class="fas fa-closed-captioning me-1"></i> Transcripción
-                            </button>
-                        </li>
-                        {% endif %}
-                    </ul>
 
-                    <div class="tab-content" id="lessonTabContent">
-                        <!-- General Content Tab -->
-                        <div class="tab-pane fade show active" id="general" role="tabpanel">
-                            <!-- Content/Description -->
-                            {% if current_lesson.content %}
-                            <div class="mb-4">
+                    <!-- Content/Description -->
+                    {% if current_lesson.content %}
+                    <div class="mb-4">
 
 
-                                <!-- Detailed Content -->
-                                <div>
-                                    {{ current_lesson.content|safe }}
-                                </div>
-                            </div>
-                            {% endif %}
-
-                            <!-- Quiz Prompt (Tutor LMS Style) -->
-                            {% if current_lesson.type == 'quiz' %}
-
-                            <!-- Show Result if just completed -->
-                            {% if attempt %}
-                            <div class="d-flex justify-content-center my-5">
-                                <div class="card border-0 shadow-lg p-5 text-center"
-                                    style="max-width: 600px; width: 100%;">
-                                    {% if attempt.passed %}
-                                    <div class="text-success mb-3">
-                                        <i class="fas fa-check-circle fa-4x"></i>
-                                    </div>
-                                    <h3 class="card-title text-success fw-bold">¡Aprobado!</h3>
-                                    {% else %}
-                                    <div class="text-danger mb-3">
-                                        <i class="fas fa-times-circle fa-4x"></i>
-                                    </div>
-                                    <h3 class="card-title text-danger fw-bold">Reprobado</h3>
-                                    {% endif %}
-
-                                    <h2 class="display-3 fw-bold my-3">{{ attempt.score }}%</h2>
-
-                                    <p class="text-muted mb-4" style="font-size: 1.1rem; line-height: 1.6;">
-                                        Obtuviste una calificación de <strong>{{ attempt.score }}%</strong>.<br>
-                                        Se requiere un <strong>{{ current_lesson.quiz.pass_mark }}%</strong> para
-                                        aprobar.
-                                    </p>
-
-                                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-                                        <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
-                                            class="btn btn-primary px-4 py-2 themed-btn-accent"
-                                            style="border:none; font-size: 1rem;">Reintentar Cuestionario</a>
-                                    </div>
-                                </div>
-                            </div>
-                            {% else %}
-                            <!-- Show Start Quiz Card -->
-                            <div class="d-flex justify-content-center my-5">
-                                <div class="card border-0 shadow-sm p-5 text-center"
-                                    style="max-width: 600px; width: 100%;">
-                                    <h4 class="mb-4 fw-bold">{{ current_lesson.quiz.title }}</h4>
-
-                                    {% if current_lesson.quiz.description %}
-                                    <div class="card-text text-muted mb-4 text-start">
-                                        {{ current_lesson.quiz.description|safe }}
-                                    </div>
-                                    {% endif %}
-
-                                    <div class="d-flex justify-content-center gap-5 mb-4 text-start">
-                                        <div>
-                                            <small class="text-muted d-block text-uppercase"
-                                                style="letter-spacing: 1px;">Preguntas</small>
-                                            {% with quiz=current_lesson.quiz %}
-                                            <span class="fw-bold fs-5">
-                                                {% if quiz.max_questions > 0 and quiz.max_questions < quiz.questions.count %}{{ quiz.max_questions }}{% else %}{{ quiz.questions.count }}{% endif %} </span>
-                                                    {% endwith %}
-                                        </div>
-                                        <div>
-                                            <small class="text-muted d-block text-uppercase"
-                                                style="letter-spacing: 1px;">Aprobación</small>
-                                            <span class="fw-bold fs-5">{{ current_lesson.quiz.pass_mark }}%</span>
-                                        </div>
-                                    </div>
-
-                                    <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
-                                        class="btn btn-primary px-5 py-2 themed-btn-accent"
-                                        style="border: none; border-radius: 4px; font-size: 1rem;">
-                                        Iniciar Cuestionario
-                                    </a>
-                                </div>
-                            </div>
-                            {% endif %}
-
-                            <!-- Previous Attempts -->
-                            {% if previous_attempts %}
-                            <div class="mt-5 pt-4 border-top">
-                                <h5 class="mb-4 fw-bold text-dark d-flex align-items-center">
-                                    <i class="fas fa-history me-2 themed-accent-text"></i> Intentos Anteriores
-                                </h5>
-                                <div class="row g-3">
-                                    {% for prev_attempt in previous_attempts %}
-                                    <div class="col-12">
-                                        <a href="javascript:void(0)"
-                                            data-url="{% url 'quizzes:quiz_result' current_lesson.quiz.slug prev_attempt.id %}"
-                                            class="text-decoration-none transition-all view-quiz-result">
-                                            <div class="card border border-light shadow-sm hover-shadow-md transition-all h-100 p-3"
-                                                style="border-radius: 12px; border-color: #f1f5f9 !important;">
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
-                                                            style="width: 40px; height: 40px; background: #f8fafc;">
-                                                            <i class="far fa-calendar-alt text-muted"></i>
-                                                        </div>
-                                                        <div>
-                                                            <div class="fw-bold text-dark" style="font-size: 0.95rem;">
-                                                                Fecha: {{ prev_attempt.timestamp|date:"d M, Y" }}
-                                                            </div>
-                                                            <div class="text-muted" style="font-size: 0.8rem;">
-                                                                {{ prev_attempt.timestamp|date:"H:i" }} hrs
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="text-end">
-                                                        <div class="mb-1">
-                                                            {% if prev_attempt.passed %}
-                                                            <span class="badge"
-                                                                style="background-color: #f0fdf4; color: #166534; font-size: 0.75rem; padding: 0.5rem 1rem; border-radius: 20px;">
-                                                                <i class="fas fa-check-circle me-1 text-success"></i>
-                                                                Aprobado
-                                                            </span>
-                                                            {% else %}
-                                                            <span class="badge"
-                                                                style="background-color: #fef2f2; color: #991b1b; font-size: 0.75rem; padding: 0.5rem 1rem; border-radius: 20px;">
-                                                                <i class="fas fa-times-circle me-1 text-danger"></i>
-                                                                Reprobado
-                                                            </span>
-                                                            {% endif %}
-                                                        </div>
-                                                        <div class="fw-bold {% if prev_attempt.passed %}text-success{% else %}text-danger{% endif %}"
-                                                            style="font-size: 1.1rem;">
-                                                            {{ prev_attempt.score }}%
-                                                        </div>
-                                                    </div>
-                                                    <div class="ms-3 d-none d-md-block">
-                                                        <i class="fas fa-chevron-right text-muted opacity-50"></i>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                            {% endif %}
-                            <!-- End of quiz type block -->
-                            {% endif %}
+                        <!-- Detailed Content -->
+                        <div>
+                            {{ current_lesson.content|safe }}
                         </div>
-
-                        <!-- Transcript Tab -->
-                        {% if current_lesson.transcript %}
-                        <div class="tab-pane fade" id="transcript" role="tabpanel">
-                            <div class="transcript-content p-4 bg-light rounded"
-                                style="font-size: 0.95rem; line-height: 1.8; color: #334155; white-space: pre-wrap; border: 1px solid #e2e8f0;">
-                                {{ current_lesson.transcript }}
-                            </div>
-                        </div>
-                        {% endif %}
                     </div>
-                    {% endif %} <!-- End of is_locked block -->
+                    {% endif %}
+
+                    <!-- Quiz Prompt (Tutor LMS Style) -->
+                    {% if current_lesson.type == 'quiz' %}
+
+                    <!-- Show Result if just completed -->
+                    {% if attempt %}
+                    <div class="d-flex justify-content-center my-5">
+                        <div class="card border-0 shadow-lg p-5 text-center" style="max-width: 600px; width: 100%;">
+                            {% if attempt.passed %}
+                            <div class="text-success mb-4">
+                                <i class="fas fa-check-circle fa-5x"></i>
+                            </div>
+                            <h1 class="card-title text-success">¡Aprobado!</h1>
+                            {% else %}
+                            <div class="text-danger mb-4">
+                                <i class="fas fa-times-circle fa-5x"></i>
+                            </div>
+                            <h1 class="card-title text-danger">Reprobado</h1>
+                            {% endif %}
+
+                            <h2 class="display-1 fw-bold my-4">{{ attempt.score }}%</h2>
+
+                            <p class="lead text-muted mb-4">
+                                Obtuviste una calificación de <strong>{{ attempt.score }}%</strong>.
+                                Se requiere un <strong>{{ current_lesson.quiz.pass_mark }}%</strong> para aprobar.
+                            </p>
+
+                            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                                <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
+                                    class="btn btn-primary btn-lg px-4">Reintentar Cuestionario</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <!-- Show Start Quiz Card -->
+                    <div class="d-flex justify-content-center my-5">
+                        <div class="card border-0 shadow-sm p-5 text-center" style="max-width: 600px; width: 100%;">
+                            <h3 class="mb-4">{{ current_lesson.quiz.title }}</h3>
+
+                            {% if current_lesson.quiz.description %}
+                            <div class="card-text text-muted mb-4 text-start">
+                                {{ current_lesson.quiz.description|safe }}
+                            </div>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-center gap-5 mb-4 text-start">
+                                <div>
+                                    <small class="text-muted d-block text-uppercase"
+                                        style="letter-spacing: 1px;">Preguntas</small>
+                                    <span class="fw-bold fs-5">
+                                        {% if current_lesson.quiz.max_questions > 0 and current_lesson.quiz.max_questions < current_lesson.quiz.questions.count %}
+                                            {{ current_lesson.quiz.max_questions }}
+                                        {% else %}
+                                            {{ current_lesson.quiz.questions.count }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block text-uppercase"
+                                        style="letter-spacing: 1px;">Aprobación</small>
+                                    <span class="fw-bold fs-5">{{ current_lesson.quiz.pass_mark }}%</span>
+                                </div>
+                            </div>
+
+                            <a href="{% url 'quizzes:quiz_take' current_lesson.quiz.slug %}"
+                                class="btn btn-primary btn-lg px-5 py-2 themed-btn-accent"
+                                style="border: none; border-radius: 4px;">
+                                Iniciar Cuestionario
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Previous Attempts -->
+                    {% if previous_attempts %}
+                    <div class="mt-5">
+                        <h4>Intentos Anteriores</h4>
+                        <div class="list-group">
+                            {% for prev_attempt in previous_attempts %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    Fecha: {{ prev_attempt.timestamp|date:"d/m/Y H:i" }}
+                                </div>
+                                <div>
+                                    <div>
+                                        {% if prev_attempt.passed %}
+                                        <span class="badge bg-success rounded-pill">
+                                            {{ prev_attempt.score }}% - Aprobado
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-danger rounded-pill">
+                                            {{ prev_attempt.score }}% - Reprobado
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% endif %} <!-- End of quiz type -->
+
+                    {% endif %} <!-- End of is_locked check -->
 
                     <!-- Action Buttons -->
-                    <div
-                        class="d-flex {% if is_locked %}justify-content-center gap-4{% else %}justify-content-between{% endif %} align-items-center mt-5 pt-3">
+                    <div class="mt-5 d-flex justify-content-between">
                         {% if previous_lesson %}
                         <a href="{% url 'courses:lesson_detail' course.slug previous_lesson.id %}"
-                            class="btn btn-outline-secondary">Anterior</a>
+                            class="btn btn-outline-dark">Anterior</a>
                         {% else %}
-                        <div></div>
+                        <button class="btn btn-outline-secondary" disabled>Anterior</button>
                         {% endif %}
 
                         {% if next_lesson %}
                         <a href="{% url 'courses:lesson_detail' course.slug next_lesson.id %}"
-                            class="btn themed-btn-accent">Siguiente Lección <i class="fas fa-chevron-right"></i></a>
+                            class="btn btn-success">Siguiente Lección <i class="fas fa-chevron-right"></i></a>
                         {% else %}
-                        <a href="{% url 'courses:detail' course.slug %}" class="btn themed-btn-accent">Finalizar
-                            Curso</a>
+                        <a href="{% url 'courses:detail' course.slug %}" class="btn btn-primary">Finalizar Curso</a>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
-            <!-- Modal para Resultados de Cuestionario -->
-            <div class="modal fade" id="quizResultModal" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
-                        <div id="modal-loader" class="text-center py-5">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Cargando...</span>
-                            </div>
-                            <p class="mt-2 text-muted">Cargando resultados...</p>
-                        </div>
-                        <div id="modal-content-placeholder"></div>
-                    </div>
-                </div>
-            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
 
-            {% include 'courses/partials/chat_professor.html' %}
-            {% endblock %}
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Init tooltips
+        const ttList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        ttList.map(tEl => new bootstrap.Tooltip(tEl));
 
-            {% block extra_js %}
-            <script>
-                /* 
-                   Instant Theme Injection 
-                   Executes immediately to prevent Flash of Default Theme (FODT)
-                */
-                (function () {
-                    const navBg = "{{ course.color_nav_bg }}";
-                    const txtColor = "{{ course.color_text }}";
-                    const accentColor = "{{ course.color_accent }}";
-                    const borderColor = "{{ course.color_border }}";
-                    const hoverColor = "{{ course.color_hover }}";
-                    const root = document.documentElement;
+        const pEl = document.getElementById('player');
+        if (!pEl) return;
 
-                    if (navBg && navBg !== "None" && navBg.trim() !== "") root.style.setProperty('--course-nav-bg', navBg);
-                    if (txtColor && txtColor !== "None" && txtColor.trim() !== "") root.style.setProperty('--course-text', txtColor);
-                    if (accentColor && accentColor !== "None" && accentColor.trim() !== "") root.style.setProperty('--course-accent', accentColor);
-                    if (borderColor && borderColor !== "None" && borderColor.trim() !== "") root.style.setProperty('--course-border', borderColor);
-                    if (hoverColor && hoverColor !== "None" && hoverColor.trim() !== "") root.style.setProperty('--course-hover', hoverColor);
-                })();
+        // Config from Django (Safe string-wrapped variables)
+        const vProv = "{{ video_provider|default:'other' }}";
+        const mPerc = Number("{{ course.min_video_percentage|default:80 }}");
+        const isStrict = ("{{ course.is_video_strict|yesno:'true,false' }}" === "true") && vProv === 'youtube';
+        const isComp = ("{{ current_lesson_completed|yesno:'true,false' }}" === "true");
+        const uId = "{{ request.user.id|default:'anon' }}";
+        const lId = "{{ current_lesson.id }}";
+        const sKey = `video_progress_${uId}_${lId}`;
 
-                document.addEventListener('DOMContentLoaded', () => {
-                    // Sidebar Toggle Logic
-                    (function () {
-                        const mainRow = document.getElementById('main-layout-row');
-                        const openBtn = document.getElementById('open-sidebar-btn');
-                        const closeBtn = document.getElementById('close-sidebar-btn');
+        // Utility: Show Warning Toast
+        function showTutorToast() {
+            const warning = document.getElementById('seek-warning');
+            if (warning) {
+                warning.classList.add('show');
+                clearTimeout(window.warningTimeout);
+                window.warningTimeout = setTimeout(() => {
+                    warning.classList.remove('show');
+                }, 3000);
+            }
+        }
 
-                        if (!mainRow || !openBtn || !closeBtn) return;
+        console.log(`[PlayerDEBUG] Prov: ${vProv}, Strict: ${isStrict}, Comp: ${isComp}, Req: ${mPerc}%`);
 
-                        const updateUI = (collapsed) => {
-                            if (collapsed) {
-                                mainRow.classList.add('sidebar-collapsed');
-                                openBtn.classList.remove('d-none');
-                            } else {
-                                mainRow.classList.remove('sidebar-collapsed');
-                                openBtn.classList.add('d-none');
-                            }
-                        };
+        // Fetch YouTube Poster Image dynamically
+        let posterUrl = '';
+        const ytId = "{{ current_lesson.get_youtube_id }}";
+        if (vProv === 'youtube' && ytId) {
+            posterUrl = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
+        }
 
-                        // Initialize from sessionStorage (defaults to open on new tabs/sessions)
-                        const isCollapsed = sessionStorage.getItem('sidebar-collapsed') === 'true';
-                        updateUI(isCollapsed);
+        // Handle Curtain
+        const curtain = document.getElementById('video-curtain');
+        if (curtain && ytId) {
+            curtain.style.backgroundImage = `url('https://img.youtube.com/vi/${ytId}/maxresdefault.jpg')`;
+            curtain.addEventListener('click', () => {
+                curtain.classList.add('hidden');
+                if (player) {
+                    player.play();
+                }
+            });
+        }
 
-                        openBtn.addEventListener('click', () => {
-                            sessionStorage.setItem('sidebar-collapsed', 'false');
-                            updateUI(false);
-                        });
-
-                        closeBtn.addEventListener('click', () => {
-                            sessionStorage.setItem('sidebar-collapsed', 'true');
-                            updateUI(true);
-                        });
-                    })();
-
-                    // Init tooltips
-                    const ttList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-                    ttList.map(tEl => new bootstrap.Tooltip(tEl));
-
-                    const pEl = document.getElementById('player');
-                    if (!pEl) return;
-
-                    // Config from Django (Safe string-wrapped variables)
-                    const vProv = "{{ video_provider|default:'other' }}";
-                    const mPerc = Number("{{ course.min_video_percentage|default:80 }}");
-                    const isStrict = ("{{ course.is_video_strict|yesno:'true,false' }}" === "true") && vProv === 'youtube';
-                    const isComp = ("{{ current_lesson_completed|yesno:'true,false' }}" === "true");
-                    const uId = "{{ request.user.id|default:'anon' }}";
-                    const lId = "{{ current_lesson.id }}";
-                    const sKey = `video_progress_${uId}_${lId}`;
-
-                    // Utility: Show Warning Toast
-                    function showTutorToast() {
-                        const warning = document.getElementById('seek-warning');
-                        if (warning) {
-                            warning.classList.add('show');
-                            clearTimeout(window.warningTimeout);
-                            window.warningTimeout = setTimeout(() => {
-                                warning.classList.remove('show');
-
-                            }, 3000);
-                        }
-                    }
-
-                    console.log(`[PlayerDEBUG] Prov: ${vProv}, Strict: ${isStrict}, Comp: ${isComp}, Req: ${mPerc}%`);
-
-                    // Fetch YouTube Poster Image dynamically
-                    let posterUrl = '';
-                    const ytId = "{{ current_lesson.get_youtube_id }}";
-                    if (vProv === 'youtube' && ytId) {
-                        posterUrl = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
-                    }
-
-                    // Handle Curtain
-                    const curtain = document.getElementById('video-curtain');
-                    if (curtain && ytId) {
-                        curtain.style.backgroundImage = `url('https://img.youtube.com/vi/${ytId}/maxresdefault.jpg')`;
-                        curtain.addEventListener('click', () => {
-                            curtain.classList.add('hidden');
-                            if (player) {
-                                player.play();
-                            }
-                        });
-                    }
-
-                    // Init Plyr with EXPLICIT YouTube control blocking
-                    const player = new Plyr('#player', {
-                        controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay',
-                            'fullscreen'],
-                        settings: ['captions', 'quality', 'speed', 'loop'],
-                        quality: {
-                            default: 1080,
-                            // YouTube might ignore these, but we suggest them to Plyr
-                            options: [4320, 2880, 2160, 1440, 1080, 720, 576, 480, 360, 240],
-                            forced: true,
-                            onChange: (e) => console.log(`[PlayerDEBUG] Quality changed to: ${e}`)
-                        },
-                        clickToPlay: false, // We handle clicks via the shield/curtain
-                        speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
-                        youtube: {
-                            noCookie: true,
-                            rel: 0,
-                            showinfo: 0,
-                            iv_load_policy: 3,
-                            modestbranding: 1,
-                            controls: 0, // CRITICAL: Disable YouTube controls
-                            disablekb: 1, // Disable keyboard controls
-                            fs: 0, // Disable fullscreen button
-                            playsinline: 1,
-                            // Attempting to force highres via vq parameter (internal Plyr behavior varies)
-                            vq: 'hd1080'
-                        },
-                        poster: posterUrl,
-                        listeners: {
-                            seek(e) {
-                                if (isStrict && !isComp) {
-                                    let target = 0;
-                                    if (typeof e === 'object' && (e.type === 'input' || e.type === 'change')) {
-                                        target = (e.target.value / e.target.max) * (player.duration || 0);
-                                    } else {
-                                        target = Number(e);
-                                    }
-
-                                    if (target > maxW + 2) {
-                                        e.preventDefault();
-                                        showTutorToast();
-                                        return false;
-
-                                    }
-                                }
-                                return true;
-                            }
-                        }
-                    });
-
-                    // Ensure curtain hides if player starts by other means
-                    player.on('playing', () => {
-                        if (curtain && !curtain.classList.contains('hidden')) {
-                            curtain.classList.add('hidden');
-                        }
-                    });
-
-                    // Global reference for listeners
-                    let videoIframe = null;
-
-                    // ========== DEFINITIVE YOUTUBE BLOCK & SETUP ==========
-                    player.on('ready', () => {
-                        const plyrEl = document.querySelector('.plyr');
-                        videoIframe = document.querySelector('.plyr__video-embed iframe');
-
-                        if (videoIframe) {
-                            // 1. SANDBOX: Physically prevent iframe from navigating parent
-                            videoIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
-                            videoIframe.setAttribute('tabindex', '-1');
-                            videoIframe.style.pointerEvents = 'none';
-                            console.log('[PlayerDEBUG] Sandbox + pointer-events applied to iframe');
+        // Init Plyr with EXPLICIT YouTube control blocking
+        const player = new Plyr('#player', {
+            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'fullscreen'],
+            settings: ['captions', 'quality', 'speed', 'loop'],
+            quality: {
+                default: 1080,
+                // YouTube might ignore these, but we suggest them to Plyr
+                options: [4320, 2880, 2160, 1440, 1080, 720, 576, 480, 360, 240],
+                forced: true,
+                onChange: (e) => console.log(`[PlayerDEBUG] Quality changed to: ${e}`)
+            },
+            clickToPlay: false,  // We handle clicks via the shield/curtain
+            speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
+            youtube: {
+                noCookie: true,
+                rel: 0,
+                showinfo: 0,
+                iv_load_policy: 3,
+                modestbranding: 1,
+                controls: 0,  // CRITICAL: Disable YouTube controls
+                disablekb: 1, // Disable keyboard controls
+                fs: 0,        // Disable fullscreen button
+                playsinline: 1,
+                // Attempting to force highres via vq parameter (internal Plyr behavior varies)
+                vq: 'hd1080'
+            },
+            poster: posterUrl,
+            listeners: {
+                seek(e) {
+                    if (isStrict && !isComp) {
+                        let target = 0;
+                        if (typeof e === 'object' && (e.type === 'input' || e.type === 'change')) {
+                            target = (e.target.value / e.target.max) * (player.duration || 0);
+                        } else {
+                            target = Number(e);
                         }
 
-                        if (plyrEl) {
-                            // 2. Shield (Internal Click Bridge)
-                            const shield = document.createElement('div');
-                            shield.className = 'video-shield';
-                            shield.style.cssText =
-                                'position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;background:transparent;pointer-events:auto;cursor:default;';
-
-                            const controls = plyrEl.querySelector('.plyr__controls');
-                            if (controls) {
-                                plyrEl.insertBefore(shield, controls);
-                            } else {
-                                plyrEl.appendChild(shield);
-                            }
-
-                            shield.addEventListener('click', (e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                player.togglePlay();
-                            });
-
-                            shield.addEventListener('dblclick', (e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                player.fullscreen.toggle();
-                            });
-
-                            shield.addEventListener('mousemove', () => {
-                                player.toggleControls(true);
-                            });
-
-                            shield.addEventListener('contextmenu', (e) => {
-                                e.preventDefault();
-                                return false;
-                            });
-
-                            // 3. Warning Overlay
-                            const warning = document.createElement('div');
-                            warning.id = 'seek-warning';
-                            warning.className = 'plyr-warning';
-                            warning.innerHTML = '<i class="fas fa-exclamation-triangle text-danger"></i> <span>Advertencia: Adelantar está deshabilitado</span>';
-                            plyrEl.appendChild(warning);
-
-                            console.log('[PlayerDEBUG] UI Components (Shield & Warning) Injected');
-                        }
-
-                        // 4. Progress Restoration
-                        if (maxW > 0 && maxW !== Infinity && !isComp) {
-                            setTimeout(() => {
-                                player.currentTime = maxW;
-                                console.log(`[PlayerDEBUG] Restored progression to ${maxW}`);
-
-                            }, 1000);
-                        }
-                    });
-
-                    // Restore Config
-                    if (localStorage.getItem('plyr_speed')) player.speed = parseFloat(localStorage.getItem('plyr_speed'));
-                    if (localStorage.getItem('plyr_volume')) player.volume = parseFloat(localStorage.getItem('plyr_volume'));
-
-                    // Progress Variable
-                    let maxW = parseFloat(localStorage.getItem(sKey)) || 0;
-                    if (isComp) maxW = Infinity;
-
-                    player.on('ratechange', () => localStorage.setItem('plyr_speed', player.speed));
-                    player.on('volumechange', () => localStorage.setItem('plyr_volume', player.volume));
-
-                    // Progression Logic
-                    player.on('timeupdate', () => {
-                        const ct = player.currentTime;
-                        const dur = player.duration;
-
-                        // Update Max Watch
-                        if (ct > maxW && ct < (dur || Infinity)) {
-                            maxW = ct;
-                            if (!isComp) { localStorage.setItem(sKey, maxW.toFixed(2)); }
-                        }
-
-                        // Re-enforce iframe blocking
-                        if (videoIframe && videoIframe.style.pointerEvents !== 'none') {
-                            videoIframe.style.pointerEvents = 'none';
-                        }
-
-                        // Requirements Check (Complete Button)
-                        if (dur > 0 && !isComp && mPerc > 0 && vProv === 'youtube') {
-                            const perc = (ct / dur) * 100;
-                            const btn = document.getElementById('complete-btn');
-                            if (btn && btn.hasAttribute('disabled') && perc >= mPerc) {
-                                btn.removeAttribute('disabled');
-                                btn.style.pointerEvents = 'auto';
-                                btn.classList.remove('btn-outline-light');
-                                btn.classList.add('btn-light');
-                                const wrap = document.getElementById('complete-btn-wrapper');
-                                if (wrap) {
-                                    const tt = bootstrap.Tooltip.getInstance(wrap);
-                                    if (tt) tt.dispose();
-                                    wrap.removeAttribute('title');
-                                    wrap.removeAttribute('data-bs-toggle');
-                                }
-                            }
-                        }
-                    });
-
-                    // Backup Seek Block (Event Layer)
-                    player.on('seeking', () => {
-                        if (isStrict && !isComp) {
-                            if (player.currentTime > maxW + 2) {
-                                player.currentTime = maxW;
-                                showTutorToast();
-                            }
-                        }
-                    });
-
-                    // AUTO-COMPLETE & ADVANCE ON END
-                    player.on('ended', () => {
-                        console.log('[PlayerDEBUG] Video ended');
-                        const btn = document.getElementById('complete-btn');
-
-                        if (!isComp) {
-                            const canComplete = btn ? !btn.hasAttribute('disabled') : true;
-
-                            if (canComplete) {
-                                Swal.fire({
-                                    title: '¡Lección terminada!',
-                                    text: 'Marcando como completada y avanzando...',
-                                    icon: 'success',
-                                    timer: 2000,
-                                    showConfirmButton: false,
-                                    toast: true,
-                                    position: 'top-end'
-                                });
-
-                                if (window.toggleLessonCompletion) {
-                                    window.toggleLessonCompletion(btn).catch(err => {
-                                        console.error('[PlayerDEBUG] Auto-completion failed:', err);
-                                    });
-                                }
-                            } else {
-                                Swal.fire({
-                                    title: 'Atención',
-                                    text: `Debes ver al menos el ${mPerc}% del video para completar.`,
-                                    icon: 'warning',
-                                    confirmButtonText: 'Contenido entendido'
-                                });
-                            }
-                        }
-                    });
-
-                    // Logic for Quiz Results Modal (AJAX)
-                    const modalEl = document.getElementById('quizResultModal');
-                    const modalInstance = new bootstrap.Modal(modalEl);
-                    const placeholder = document.getElementById('modal-content-placeholder');
-                    const loader = document.getElementById('modal-loader');
-
-                    document.querySelectorAll('.view-quiz-result').forEach(link => {
-                        link.addEventListener('click', function (e) {
+                        if (target > maxW + 2) {
                             e.preventDefault();
-                            const url = this.getAttribute('data-url');
+                            showTutorToast();
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+            }
+        });
 
-                            // Show loader, hide placeholder
-                            loader.classList.remove('d-none');
-                            placeholder.innerHTML = '';
-                            modalInstance.show();
+        // Ensure curtain hides if player starts by other means
+        player.on('playing', () => {
+            if (curtain && !curtain.classList.contains('hidden')) {
+                curtain.classList.add('hidden');
+            }
+        });
 
-                            fetch(url, {
-                                headers: {
-                                    'X-Requested-With': 'XMLHttpRequest'
-                                }
-                            })
-                                .then(response => response.text())
-                                .then(html => {
-                                    loader.classList.add('d-none');
-                                    placeholder.innerHTML = html;
+        // Global reference for listeners
+        let videoIframe = null;
 
-                                    // Re-calculate some styles if needed after injection
-                                    // (mostly CSS animations will just trigger)
-                                })
-                                .catch(err => {
-                                    console.error('Error loading quiz result:', err);
-                                    placeholder.innerHTML = `
-                        <div class="p-5 text-center">
-                            <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
-                            <h5>Error al cargar el resultado</h5>
-                            <p class="text-muted">No se pudo obtener la información del intento. Por favor intenta de nuevo.</p>
-                            <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                        </div>
-                    `;
-                                    loader.classList.add('d-none');
-                                });
-                        });
-                    });
+        // ========== DEFINITIVE YOUTUBE BLOCK & SETUP ==========
+        player.on('ready', () => {
+            const plyrEl = document.querySelector('.plyr');
+            videoIframe = document.querySelector('.plyr__video-embed iframe');
+
+            if (videoIframe) {
+                // 1. SANDBOX: Physically prevent iframe from navigating parent
+                videoIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+                videoIframe.setAttribute('tabindex', '-1');
+                videoIframe.style.pointerEvents = 'none';
+                console.log('[PlayerDEBUG] Sandbox + pointer-events applied to iframe');
+            }
+
+            if (plyrEl) {
+                // 2. Shield (Internal Click Bridge)
+                const shield = document.createElement('div');
+                shield.className = 'video-shield';
+                shield.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;background:transparent;pointer-events:auto;cursor:default;';
+
+                const controls = plyrEl.querySelector('.plyr__controls');
+                if (controls) {
+                    plyrEl.insertBefore(shield, controls);
+                } else {
+                    plyrEl.appendChild(shield);
+                }
+
+                shield.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    player.togglePlay();
                 });
-            </script>
 
-            {% include 'courses/lesson_completion.html' %}
-            {% endblock %}
+                shield.addEventListener('dblclick', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    player.fullscreen.toggle();
+                });
+
+                shield.addEventListener('mousemove', () => {
+                    player.toggleControls(true);
+                });
+
+                shield.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    return false;
+                });
+
+                // 3. Warning Overlay
+                const warning = document.createElement('div');
+                warning.id = 'seek-warning';
+                warning.className = 'plyr-warning';
+                warning.innerHTML = '<i class="fas fa-exclamation-triangle text-danger"></i> <span>Advertencia: Adelantar está deshabilitado</span>';
+                plyrEl.appendChild(warning);
+
+                console.log('[PlayerDEBUG] UI Components (Shield & Warning) Injected');
+            }
+
+            // 4. Progress Restoration
+            if (maxW > 0 && maxW !== Infinity && !isComp) {
+                setTimeout(() => {
+                    player.currentTime = maxW;
+                    console.log(`[PlayerDEBUG] Restored progression to ${maxW}`);
+                }, 1000);
+            }
+        });
+
+        // Restore Config
+        if (localStorage.getItem('plyr_speed')) player.speed = parseFloat(localStorage.getItem('plyr_speed'));
+        if (localStorage.getItem('plyr_volume')) player.volume = parseFloat(localStorage.getItem('plyr_volume'));
+
+        // Progress Variable
+        let maxW = parseFloat(localStorage.getItem(sKey)) || 0;
+        if (isComp) maxW = Infinity;
+
+        player.on('ratechange', () => localStorage.setItem('plyr_speed', player.speed));
+        player.on('volumechange', () => localStorage.setItem('plyr_volume', player.volume));
+
+        // Progression Logic
+        player.on('timeupdate', () => {
+            const ct = player.currentTime;
+            const dur = player.duration;
+
+            // Update Max Watch
+            if (ct > maxW && ct < (dur || Infinity)) {
+                maxW = ct;
+                if (!isComp) {
+                    localStorage.setItem(sKey, maxW.toFixed(2));
+                }
+            }
+
+            // Re-enforce iframe blocking
+            if (videoIframe && videoIframe.style.pointerEvents !== 'none') {
+                videoIframe.style.pointerEvents = 'none';
+            }
+
+            // Requirements Check (Complete Button)
+            if (dur > 0 && !isComp && mPerc > 0 && vProv === 'youtube') {
+                const perc = (ct / dur) * 100;
+                const btn = document.getElementById('complete-btn');
+                if (btn && btn.hasAttribute('disabled') && perc >= mPerc) {
+                    btn.removeAttribute('disabled');
+                    btn.style.pointerEvents = 'auto';
+                    btn.classList.remove('btn-outline-light');
+                    btn.classList.add('btn-light');
+                    const wrap = document.getElementById('complete-btn-wrapper');
+                    if (wrap) {
+                        const tt = bootstrap.Tooltip.getInstance(wrap);
+                        if (tt) tt.dispose();
+                        wrap.removeAttribute('title');
+                        wrap.removeAttribute('data-bs-toggle');
+                    }
+                }
+            }
+        });
+
+        // Backup Seek Block (Event Layer)
+        player.on('seeking', () => {
+            if (isStrict && !isComp) {
+                if (player.currentTime > maxW + 2) {
+                    player.currentTime = maxW;
+                    showTutorToast();
+                }
+            }
+        });
+
+        // AUTO-COMPLETE & ADVANCE ON END
+        player.on('ended', () => {
+            console.log('[PlayerDEBUG] Video ended');
+            const btn = document.getElementById('complete-btn');
+
+            if (!isComp) {
+                const canComplete = btn ? !btn.hasAttribute('disabled') : true;
+
+                if (canComplete) {
+                    Swal.fire({
+                        title: '¡Lección terminada!',
+                        text: 'Marcando como completada y avanzando...',
+                        icon: 'success',
+                        timer: 2000,
+                        showConfirmButton: false,
+                        toast: true,
+                        position: 'top-end'
+                    });
+
+                    if (window.toggleLessonCompletion) {
+                        window.toggleLessonCompletion(btn).catch(err => {
+                            console.error('[PlayerDEBUG] Auto-completion failed:', err);
+                        });
+                    }
+                } else {
+                    Swal.fire({
+                        title: 'Atención',
+                        text: `Debes ver al menos el ${mPerc}% del video para completar.`,
+                        icon: 'warning',
+                        confirmButtonText: 'Entendido'
+                    });
+                }
+            }
+        });
+    });
+</script>
+
+{% include 'courses/lesson_completion.html' %}
+{% endblock %}
