@@ -43,7 +43,10 @@ def quiz_take(request, slug):
         return redirect('quizzes:quiz_detail', slug=quiz.slug)
 
     # Check max attempts
-    if quiz.max_attempts > 0:
+    # Staff only bypasses if supervisor mode is manually activated
+    supervisor_active = request.user.is_staff and request.GET.get('supervisor_active') == 'true'
+    
+    if quiz.max_attempts > 0 and not supervisor_active:
         attempts_count = QuizAttempt.objects.filter(user=request.user, quiz=quiz).count()
         if attempts_count >= quiz.max_attempts:
             messages.error(request, f"Has alcanzado el límite máximo de {quiz.max_attempts} intentos para este cuestionario.")

@@ -395,6 +395,11 @@
         cursor: not-allowed !important;
     }
 
+    /* Prevent clicks on the contents of the locked card from bubbling up unexpectedly, EXCEPT the A tag wrapper handles it */
+    .view-quiz-result .review-locked {
+        pointer-events: none;
+    }
+
     .card.review-locked h5,
     .card.review-locked span,
     .card.review-locked i {
@@ -404,6 +409,7 @@
     /* Force interactivity in supervisor mode */
     body.supervisor-active .view-quiz-result,
     body.supervisor-active .view-quiz-result *,
+    body.supervisor-active .view-quiz-result .review-locked,
     body.supervisor-active .card.review-locked {
         pointer-events: auto !important;
         cursor: pointer !important;
@@ -421,8 +427,8 @@
         border-radius: 50px;
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
         border: 1px solid rgba(0, 0, 0, 0.05);
-        display: none !important;
-        /* OCULTO - NO FUNCIONA CORRECTAMENTE */
+        display: flex;
+        /* VUELVE A ACTIVAR EL BOTON */
         align-items: center;
         gap: 0.75rem;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -949,14 +955,26 @@
                 e.preventDefault();
                 console.log("Quiz result link clicked:", link);
 
-                const canReview = link.dataset.canReview === 'true';
+                let canReview = link.dataset.canReview === 'true';
                 const supervisorActive = document.body.classList.contains('supervisor-active') || localStorage.getItem('supervisorMode') === 'true';
+                const reason = link.dataset.reason;
+
+                // Append supervisor bypass flag if active
+                const reviewBaseUrl = link.dataset.url;
+                if (!reviewBaseUrl) return;
+
+                let reviewUrl = `${reviewBaseUrl}${reviewBaseUrl.includes('?') ? '&' : '?'}d=${Date.now()}`;
+
+                if (supervisorActive) {
+                    reviewUrl += (reviewUrl.includes('?') ? '&' : '?') + 'supervisor_active=true';
+                    canReview = true;
+                }
 
                 if (!canReview && !supervisorActive) {
                     console.log("Review blocked: attempt is locked and supervisor mode is OFF");
                     Swal.fire({
-                        title: 'Revisión no disponible',
-                        text: link.dataset.reason || 'Has alcanzado el límite de revisiones.',
+                        title: 'Revisión Restringida',
+                        text: reason || 'Esta revisión no está disponible en este momento.',
                         icon: 'info',
                         confirmButtonText: 'Entendido',
                         customClass: {
@@ -965,18 +983,15 @@
                     });
                     return;
                 }
-                console.log("Opening review. canReview:", canReview, "supervisorActive:", supervisorActive);
 
-                const baseUrl = link.dataset.url;
-                const url = supervisorActive ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}supervisor_active=true&d=${Date.now()}` : `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}d=${Date.now()}`;
-                console.log("Final AJAX URL:", url);
+                console.log("Opening quiz result modal dynamically with URL:", reviewUrl);
 
                 // Show loader, hide placeholder
                 if (loader) loader.classList.remove('d-none');
                 if (placeholder) placeholder.innerHTML = '';
                 if (modalInstance) modalInstance.show();
 
-                fetch(url, {
+                fetch(reviewUrl, {
                     credentials: 'same-origin',
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest'
@@ -991,16 +1006,57 @@
                         console.error('Error loading quiz result:', err);
                         if (placeholder) {
                             placeholder.innerHTML = `
-                        <div class="p-5 text-center">
-                            <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
-                            <h5>Error al cargar el resultado</h5>
-                            <p class="text-muted">No se pudo obtener la información del intento. Por favor intenta de nuevo.</p>
-                            <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                        </div>
-                    `;
+                            <div class="p-5 text-center">
+                                <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+                                <h5>Error al cargar el resultado</h5>
+                                <p class="text-muted">No se pudo obtener la información del intento. Por favor intenta de nuevo.</p>
+                                <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            </div>
+                        `;
                         }
                         if (loader) loader.classList.add('d-none');
                     });
+            });
+        }
+
+        // Supervisor Mode Logic - Moved inside DOMContentLoaded
+        const supervisorBtn = document.getElementById('supervisorToggle');
+        const supervisorSwitch = document.getElementById('supervisorModeSwitch');
+
+        if (supervisorBtn && supervisorSwitch) {
+            console.log("Supervisor Mode UI detected, initializing...");
+            // Load state
+            const isActive = localStorage.getItem('supervisorMode') === 'true';
+            if (isActive) {
+                document.body.classList.add('supervisor-active');
+                supervisorBtn.classList.add('active');
+                supervisorSwitch.checked = true;
+            }
+
+            const toggleSupervisor = (state) => {
+                const active = state !== undefined ? state : !document.body.classList.contains('supervisor-active');
+                console.log("Toggling supervisor mode to:", active);
+                if (active) {
+                    document.body.classList.add('supervisor-active');
+                    supervisorBtn.classList.add('active');
+                    supervisorSwitch.checked = true;
+                    localStorage.setItem('supervisorMode', 'true');
+                } else {
+                    document.body.classList.remove('supervisor-active');
+                    supervisorBtn.classList.remove('active');
+                    supervisorSwitch.checked = false;
+                    localStorage.setItem('supervisorMode', 'false');
+                }
+            };
+
+            supervisorBtn.addEventListener('click', (e) => {
+                if (e.target !== supervisorSwitch) {
+                    toggleSupervisor();
+                }
+            });
+
+            supervisorSwitch.addEventListener('change', (e) => {
+                toggleSupervisor(e.target.checked);
             });
         }
 
@@ -1222,47 +1278,6 @@
             }
         });
     });
-
-    // Supervisor Mode Logic - Moved inside DOMContentLoaded
-    const supervisorBtn = document.getElementById('supervisorToggle');
-    const supervisorSwitch = document.getElementById('supervisorModeSwitch');
-
-    if (supervisorBtn && supervisorSwitch) {
-        console.log("Supervisor Mode UI detected, initializing...");
-        // Load state
-        const isActive = localStorage.getItem('supervisorMode') === 'true';
-        if (isActive) {
-            document.body.classList.add('supervisor-active');
-            supervisorBtn.classList.add('active');
-            supervisorSwitch.checked = true;
-        }
-
-        const toggleSupervisor = (state) => {
-            const active = state !== undefined ? state : !document.body.classList.contains('supervisor-active');
-            console.log("Toggling supervisor mode to:", active);
-            if (active) {
-                document.body.classList.add('supervisor-active');
-                supervisorBtn.classList.add('active');
-                supervisorSwitch.checked = true;
-                localStorage.setItem('supervisorMode', 'true');
-            } else {
-                document.body.classList.remove('supervisor-active');
-                supervisorBtn.classList.remove('active');
-                supervisorSwitch.checked = false;
-                localStorage.setItem('supervisorMode', 'false');
-            }
-        };
-
-        supervisorBtn.addEventListener('click', (e) => {
-            if (e.target !== supervisorSwitch) {
-                toggleSupervisor();
-            }
-        });
-
-        supervisorSwitch.addEventListener('change', (e) => {
-            toggleSupervisor(e.target.checked);
-        });
-    }
 </script>
 
 {% if request.user.is_staff or request.user.is_superuser %}

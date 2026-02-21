@@ -623,14 +623,16 @@
                             </div>
 
                             {% if not result.is_correct %}
-                            {% if result.question.question_type != 'short_answer' and result.question.question_type != 'open_ended' %}
+                            {% if result.question.question_type != 'short_answer' and result.question.question_type !=
+                            'open_ended' %}
                             <div class="ans-box ans-correct">
                                 <span
                                     style="font-size: 0.6rem; text-transform: uppercase; color: #065f46; display: block; margin-bottom: 2px;">
                                     RESPUESTA CORRECTA
                                 </span>
                                 <div>
-                                    {% if result.question.question_type == 'short_answer' or result.question.question_type == 'open_ended' %}
+                                    {% if result.question.question_type == 'short_answer' or
+                                    result.question.question_type == 'open_ended' %}
                                     {{ result.correct_text }}
                                     {% else %}
                                     {% for ca in result.correct_answers %}
@@ -738,6 +740,7 @@
                     supervisorSwitch.checked = false;
                     localStorage.setItem('supervisorMode', 'false');
                 }
+                setTimeout(() => window.location.reload(), 300); // Reload to apply logic changes
             };
 
             supervisorBtn.addEventListener('click', (e) => {
